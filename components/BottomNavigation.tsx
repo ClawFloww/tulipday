@@ -5,12 +5,12 @@
 // glijdende capsule. Hoogte = --nav-height + safe area (home-indicator).
 
 import { usePathname, useParams, useRouter } from "next/navigation";
-import { Map, CalendarDays, Flower2, Heart, User, type LucideIcon } from "lucide-react";
+import { Map, CalendarDays, Flower2, Route, User, type LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { tap } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
 
-type TabId = "map" | "plan" | "fields" | "saved" | "profile";
+type TabId = "map" | "plan" | "fields" | "routes" | "profile";
 
 interface Tab {
   id:       TabId;
@@ -23,7 +23,7 @@ const TABS: Tab[] = [
   { id: "map",     labelKey: "nav.map",     segment: "map",      Icon: Map          },
   { id: "plan",    labelKey: "nav.plan",    segment: "plan",     Icon: CalendarDays },
   { id: "fields",  labelKey: "nav.fields",  segment: "home",     Icon: Flower2      },
-  { id: "saved",   labelKey: "nav.saved",   segment: "saved",    Icon: Heart        },
+  { id: "routes",  labelKey: "nav.routes",  segment: "routes",   Icon: Route        },
   { id: "profile", labelKey: "nav.profile", segment: "settings", Icon: User         },
 ];
 
@@ -31,6 +31,7 @@ const TABS: Tab[] = [
 const SUBPAGE_TABS: Record<string, TabId> = {
   account: "profile",
   premium: "profile",
+  saved:   "profile",
 };
 
 // Welke tab is actief op basis van URL

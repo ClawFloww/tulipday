@@ -20,7 +20,6 @@ const STEP_DEFS: { selector: string; titleKey: string; bodyKey: string; position
   { selector: "[data-tour='nav-fields']",  titleKey: "tour.step1_title", bodyKey: "tour.step1_body", position: "above" },
   { selector: "[data-tour='nav-map']",     titleKey: "tour.step2_title", bodyKey: "tour.step2_body", position: "above" },
   { selector: "[data-tour='nav-routes']",  titleKey: "tour.step3_title", bodyKey: "tour.step3_body", position: "above" },
-  { selector: "[data-tour='nav-saved']",   titleKey: "tour.step4_title", bodyKey: "tour.step4_body", position: "above" },
   { selector: "[data-tour='nav-profile']", titleKey: "tour.step5_title", bodyKey: "tour.step5_body", position: "above" },
 ];
 

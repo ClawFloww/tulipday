@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Globe, Info, Mail, ShieldCheck, Flower2, Monitor, Settings,
   ChevronDown, ChevronRight, Check, Crown, Bell, BellOff, Loader2, UserRound, FileText,
-  Ban, Camera, Car, Trash2, VolumeX, Dog, CloudRain, Handshake, ShoppingBag, type LucideIcon,
+  Ban, Camera, Car, Trash2, VolumeX, Dog, CloudRain, Handshake, ShoppingBag, Heart, type LucideIcon,
 } from "lucide-react";
 import { getAccount } from "@/lib/account";
 import { tap } from "@/lib/haptics";
@@ -215,7 +215,7 @@ function PremiumRow() {
 }
 
 export default function SettingsPage() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const router = useRouter();
 
   const etiquetteRows = [
@@ -250,6 +250,12 @@ export default function SettingsPage() {
 
         <SectionLabel label={t("settings.account_label")} />
         <AccountRow />
+        <SettingsRow
+          icon={<Heart size={18} />}
+          label={t("nav.saved")}
+          accent="text-primary"
+          onClick={() => router.push(`/${locale}/saved`)}
+        />
 
         <SectionLabel label={t("settings.section_premium")} />
         <PremiumRow />
