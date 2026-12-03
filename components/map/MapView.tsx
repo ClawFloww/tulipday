@@ -324,13 +324,7 @@ function RoutesBrowserPanel({
               >
                 {showThumbs && (
                   <span className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-surface-3">
-                    {route.cover_image_url ? (
-                      <Image src={route.cover_image_url} alt="" fill sizes="56px" className="object-cover" />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center text-ink-3">
-                        <MapPin size={18} aria-hidden />
-                      </span>
-                    )}
+                    <Image src={route.cover_image_url ?? "/images/route-fallback.jpg"} alt="" fill sizes="56px" className="object-cover" />
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
