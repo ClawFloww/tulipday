@@ -19,6 +19,9 @@ interface LocationCardProps {
 export function LocationCard({ location, onClick, status }: LocationCardProps) {
   const { t } = useT();
   const fallback = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=600";
+  // "Leeweg, Noordwijkerhout · veld 3": het veldnummer op een eigen regel, zodat
+  // het bij lange straatnamen niet wegvalt achter de afkapping.
+  const [titleMain, titleSub] = location.title.split(" · ");
 
   return (
     <button
@@ -47,9 +50,9 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
            >
           {t(`category.${location.category}`)}
         </p>
-        <h3 className="text-sm font-bold leading-tight line-clamp-2 min-h-10 text-ink"
-            >
-          {location.title}
+        <h3 className="text-sm font-bold leading-tight text-ink">
+          <span className="block line-clamp-2 min-h-10">{titleMain}</span>
+          {titleSub && <span className="block pt-0.5 text-[11px] font-semibold text-ink-2">{titleSub}</span>}
         </h3>
 
         {location.address && (
