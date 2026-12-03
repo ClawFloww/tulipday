@@ -253,7 +253,9 @@
     "day_fri": "Fr",
     "day_sat": "Sa",
     "day_sun": "So",
-    "share_text": "Schauen Sie sich {title} auf TulipDay an"
+    "share_text": "Schauen Sie sich {title} auf TulipDay an",
+    "photo_by": "Foto von",
+    "photo_on": "auf"
   },
   "routes": {
     "title": "Routen",

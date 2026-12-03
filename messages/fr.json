@@ -253,7 +253,9 @@
     "day_fri": "Ve",
     "day_sat": "Sa",
     "day_sun": "Di",
-    "share_text": "Découvrez {title} sur TulipDay"
+    "share_text": "Découvrez {title} sur TulipDay",
+    "photo_by": "Photo de",
+    "photo_on": "sur"
   },
   "routes": {
     "title": "Itinéraires",

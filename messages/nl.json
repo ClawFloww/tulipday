@@ -253,7 +253,9 @@
     "day_fri": "Vr",
     "day_sat": "Za",
     "day_sun": "Zo",
-    "share_text": "Bekijk {title} op TulipDay"
+    "share_text": "Bekijk {title} op TulipDay",
+    "photo_by": "Foto:",
+    "photo_on": "op"
   },
   "routes": {
     "title": "Routes",

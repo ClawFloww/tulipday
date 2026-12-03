@@ -23,6 +23,9 @@ export interface Location {
   parking_info: string | null;
   best_visit_time: string | null;
   image_url: string | null;
+  // Naamsvermelding fotograaf (Unsplash-foto's)
+  image_credit_name?: string | null;
+  image_credit_url?: string | null;
   opening_hours: import("./openingHours").OpeningHours | null;
   website_url: string | null;
   is_featured: boolean;

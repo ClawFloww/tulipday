@@ -253,7 +253,9 @@
     "day_fri": "Vi",
     "day_sat": "Sá",
     "day_sun": "Do",
-    "share_text": "Mira {title} en TulipDay"
+    "share_text": "Mira {title} en TulipDay",
+    "photo_by": "Foto de",
+    "photo_on": "en"
   },
   "routes": {
     "title": "Rutas",

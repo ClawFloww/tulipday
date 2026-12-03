@@ -277,6 +277,24 @@ export default function LocationDetailPage() {
         )}
       </div>
 
+      {location.image_credit_name && location.image_credit_url && !imgError && !showStreetView && (
+        // Naamsvermelding volgens de Unsplash API-richtlijnen (met utm-parameters)
+        <p className="px-5 pt-2 text-caption text-ink-3">
+          {t("location.photo_by")}{" "}
+          <a href={`${location.image_credit_url}?utm_source=tulipday&utm_medium=referral`}
+             target="_blank" rel="noopener noreferrer"
+             className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            {location.image_credit_name}
+          </a>{" "}
+          {t("location.photo_on")}{" "}
+          <a href="https://unsplash.com?utm_source=tulipday&utm_medium=referral"
+             target="_blank" rel="noopener noreferrer"
+             className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            Unsplash
+          </a>
+        </p>
+      )}
+
       <div className="px-5 py-5 space-y-6">
 
         <div>

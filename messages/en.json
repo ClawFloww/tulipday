@@ -253,7 +253,9 @@
     "day_fri": "Fri",
     "day_sat": "Sat",
     "day_sun": "Sun",
-    "share_text": "Check out {title} on TulipDay"
+    "share_text": "Check out {title} on TulipDay",
+    "photo_by": "Photo by",
+    "photo_on": "on"
   },
   "routes": {
     "title": "Routes",
