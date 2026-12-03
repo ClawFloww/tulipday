@@ -51,8 +51,14 @@ export function RouteInteractiveMap({ points, stops, locations, onLocationSelect
   useEffect(() => {
     if (!containerRef.current || mapRef.current || routeCoords.length === 0) return;
 
+    // Eigen element per kaart, zodat een uitgesteld opruimen (zie cleanup) een
+    // nieuwe kaart in dezelfde container niet raakt.
+    const mapEl = document.createElement("div");
+    mapEl.style.cssText = "width:100%;height:100%";
+    containerRef.current.appendChild(mapEl);
+
     const map = new maplibregl.Map({
-      container:   containerRef.current,
+      container:   mapEl,
       style:       MAP_STYLE,
       center:      routeCoords[0],
       zoom:        12,
@@ -149,7 +155,20 @@ export function RouteInteractiveMap({ points, stops, locations, onLocationSelect
     }
 
     mapRef.current = map;
-    return () => { map.remove(); mapRef.current = null; };
+    return () => {
+      mapRef.current = null;
+      mapEl.remove();
+      // Opruimen terwijl de stijl nog laadt (o.a. de dubbele mount van React in
+      // dev) laat MapLibre daarna op een verwijderde kaart verder laden en geeft
+      // "Cannot read properties of undefined (reading 'projection')". Wacht dan.
+      if (map.isStyleLoaded()) {
+        map.remove();
+      } else {
+        const removeOnce = () => { map.off("error", removeOnce); map.remove(); };
+        map.once("style.load", removeOnce);
+        map.once("error", removeOnce);
+      }
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
