@@ -689,8 +689,14 @@ export default function MapView() {
   useEffect(() => {
     if (!mapDivRef.current) return;
 
+    // Eigen element per kaart, zodat een uitgesteld opruimen (zie cleanup) een
+    // nieuwe kaart in dezelfde container niet raakt.
+    const mapEl = document.createElement("div");
+    mapEl.style.cssText = "position:absolute;inset:0";
+    mapDivRef.current.appendChild(mapEl);
+
     const map = new maplibregl.Map({
-      container: mapDivRef.current,
+      container: mapEl,
       style: MAP_STYLE,
       center: BOLLENSTREEK_CENTER,
       zoom: 11,
@@ -914,8 +920,17 @@ export default function MapView() {
       mapReadyRef.current = false;
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
-      map.remove();
       mapRef.current = null;
+      mapEl.remove();
+      // Opruimen terwijl de stijl nog laadt laat MapLibre op een verwijderde
+      // kaart verder laden ("reading 'projection'"). Wacht dan tot hij klaar is.
+      if (map.isStyleLoaded()) {
+        map.remove();
+      } else {
+        const removeOnce = () => { map.off("error", removeOnce); map.remove(); };
+        map.once("style.load", removeOnce);
+        map.once("error", removeOnce);
+      }
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1064,7 +1079,7 @@ export default function MapView() {
       </div>
 
       {/* ── Map ── */}
-      <div ref={mapDivRef} className="flex-1 w-full" />
+      <div ref={mapDivRef} className="relative flex-1 w-full" />
 
       {/* ── Route draw toggle ── */}
       <button

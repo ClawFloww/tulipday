@@ -67,8 +67,14 @@ export default function SharedRoutePage() {
     const waypoints = route.waypoints as [number, number][];
     if (waypoints.length === 0) return;
 
+    // Eigen element per kaart, zodat een uitgesteld opruimen (zie cleanup) een
+    // nieuwe kaart in dezelfde container niet raakt.
+    const mapEl = document.createElement("div");
+    mapEl.style.cssText = "width:100%;height:100%";
+    mapContainerRef.current.appendChild(mapEl);
+
     const map = new maplibregl.Map({
-      container: mapContainerRef.current,
+      container: mapEl,
       style:     MAP_STYLE,
       center:    waypoints[0],
       zoom:      12,
@@ -108,7 +114,19 @@ export default function SharedRoutePage() {
     });
 
     mapRef.current = map;
-    return () => { map.remove(); mapRef.current = null; };
+    return () => {
+      mapRef.current = null;
+      mapEl.remove();
+      // Opruimen terwijl de stijl nog laadt laat MapLibre op een verwijderde
+      // kaart verder laden ("reading 'projection'"). Wacht dan tot hij klaar is.
+      if (map.isStyleLoaded()) {
+        map.remove();
+      } else {
+        const removeOnce = () => { map.off("error", removeOnce); map.remove(); };
+        map.once("style.load", removeOnce);
+        map.once("error", removeOnce);
+      }
+    };
   }, [route]);
 
   async function handleShare() {
