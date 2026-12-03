@@ -18,6 +18,8 @@ export type MapLocation = {
   category:          string;
   short_description: string | null;
   image_url:         string | null;
+  image_credit_name?: string | null;
+  image_credit_url?:  string | null;
   slug:              string;
   address:           string | null;
   latitude:          number;

@@ -14,6 +14,7 @@ import { RouteInteractiveMap, type MapLocation } from "@/components/map/RouteInt
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 // ── Route type helpers ────────────────────────────────────────────────────────
@@ -114,7 +115,7 @@ export default function RouteDetailClient() {
         const buf  = 0.0006; // ~65 m — ruim genoeg als pre-filter voor de 50 m-check
         const { data: locs } = await supabase
           .from("locations")
-          .select("id, title, category, latitude, longitude, short_description, image_url, slug, address, bloom_status")
+          .select("id, title, category, latitude, longitude, short_description, image_url, image_credit_name, image_credit_url, slug, address, bloom_status")
           .eq("is_active", true)
           .gte("latitude",  Math.min(...lats)  - buf)
           .lte("latitude",  Math.max(...lats)  + buf)
@@ -391,6 +392,9 @@ export default function RouteDetailClient() {
                   sizes="(max-width: 640px) 100vw, 640px"
                 />
               </div>
+            )}
+            {selectedLocation.image_url && selectedLocation.image_credit_name && selectedLocation.image_credit_url && (
+              <PhotoCredit name={selectedLocation.image_credit_name} url={selectedLocation.image_credit_url} className="-mt-3 mb-4" />
             )}
 
             <div className="flex items-start justify-between gap-3 mb-3">
