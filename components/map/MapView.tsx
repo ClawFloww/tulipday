@@ -60,12 +60,12 @@ const OSRM_BACKENDS: Record<string, string> = {
   driving: "https://routing.openstreetmap.de/routed-car",
 };
 
-const MAP_SELECT = "id,title,slug,latitude,longitude,category,bloom_status,address,image_url,access_type,crowd_score,opening_hours";
+const MAP_SELECT = "id,title,slug,latitude,longitude,category,bloom_status,address,image_url,image_credit_name,image_credit_url,access_type,crowd_score,opening_hours";
 
 type MapLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" |
   "category" | "bloom_status" | "address" | "image_url" |
-  "access_type" | "crowd_score" | "opening_hours"
+  "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours"
 >;
 
 type FilterId = "peak" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca";

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Location } from "@/lib/types";
 import { BloomBadge } from "./BloomBadge";
 import { LocationStatusBadge } from "./LocationStatusBadge";
+import { PhotoCredit } from "./PhotoCredit";
 import { MapPin, Star } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import type { LocationPartnerStatus } from "@/hooks/useLocationStatuses";
@@ -57,6 +58,10 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
             <MapPin size={10} className="flex-shrink-0" />
             <span className="truncate">{location.address}</span>
           </p>
+        )}
+
+        {location.image_url && location.image_credit_name && location.image_credit_url && (
+          <PhotoCredit name={location.image_credit_name} url={location.image_credit_url} linked={false} />
         )}
 
         <div className="flex items-center gap-0.5 pt-0.5 h-3" aria-hidden={location.photo_score == null}>

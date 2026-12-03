@@ -11,6 +11,7 @@ import { tap } from "@/lib/haptics";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { IconButton } from "@/components/ui/IconButton";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { Location } from "@/lib/types";
 
 export type SwipeLocation = Location & { distanceKm: number | null };
@@ -151,6 +152,9 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
             {location.access_type && <Badge>{t(`discover_page.access_${location.access_type}`)}</Badge>}
             {location.parking_info && <Badge>{t("discover_page.parking")}</Badge>}
           </div>
+          {location.image_url && location.image_credit_name && location.image_credit_url && (
+            <PhotoCredit name={location.image_credit_name} url={location.image_credit_url} linked={false} />
+          )}
         </div>
 
         {/* ── Knoppen ──────────────────────────────────────────── */}

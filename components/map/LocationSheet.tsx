@@ -12,11 +12,12 @@ import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Badge } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { Location } from "@/lib/types";
 
 export type SheetLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" | "category" |
-  "bloom_status" | "address" | "image_url" | "opening_hours"
+  "bloom_status" | "address" | "image_url" | "image_credit_name" | "image_credit_url" | "opening_hours"
 >;
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=800";
@@ -48,6 +49,9 @@ export function LocationSheet({
               className="object-cover"
             />
           </div>
+          {location.image_url && location.image_credit_name && location.image_credit_url && (
+            <PhotoCredit name={location.image_credit_name} url={location.image_credit_url} className="-mt-3" />
+          )}
 
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{t(`category.${location.category}`)}</Badge>
