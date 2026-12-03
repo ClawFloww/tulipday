@@ -20,7 +20,7 @@ function formatDuration(min: number) {
 
 export function RouteCard({ route, onClick }: { route: Route; onClick?: () => void }) {
   const { t } = useT();
-  const fallback = "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600";
+  const fallback = "/images/route-fallback.jpg";
   const type = route.route_type;
 
   return (

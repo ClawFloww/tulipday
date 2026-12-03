@@ -83,7 +83,7 @@ export default function RouteDetailClient() {
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [nearbyLocations,  setNearbyLocations] = useState<MapLocation[]>([]);
 
-  const fallback = "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200";
+  const fallback = "/images/route-fallback.jpg";
 
   useEffect(() => {
     if (!slug) return;

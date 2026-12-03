@@ -140,7 +140,7 @@ function RouteRow({ route, savedId, onDelete, onNavigate }: {
   route: Route; savedId: string; onDelete: (id: string) => void; onNavigate: () => void;
 }) {
   const { t, locale } = useT();
-  const fallback = "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400";
+  const fallback = "/images/route-fallback.jpg";
   const type = route.route_type as RouteType | undefined;
 
   return (

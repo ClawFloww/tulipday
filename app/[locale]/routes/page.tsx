@@ -117,7 +117,7 @@ function SkeletonRouteCard() {
 
 function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }) {
   const { t } = useT();
-  const fallback = "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900";
+  const fallback = "/images/route-fallback.jpg";
   const type = route.route_type as RouteType | undefined;
   const [imgError, setImgError] = useState(false);
 
