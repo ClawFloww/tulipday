@@ -599,6 +599,7 @@
     "step_vibe_sub": "选择一个或多个主题",
     "step_pace": "您喜欢什么节奏?",
     "cta": "创建我的路线",
+    "open_saved": "查看已保存的一日路线",
     "group": {
       "solo": "独自",
       "solo_sub": "一个人出行",
@@ -759,6 +760,7 @@
     "summary_visit": "游览 {min} 分钟",
     "summary_km": "{km} 公里",
     "adjust": "调整",
+    "saved_toast": "一日路线已保存，可在“计划”中找到。",
     "start": "开始此路线",
     "reason_photo": "绝佳拍照点",
     "reason_flowers": "缤纷花田",

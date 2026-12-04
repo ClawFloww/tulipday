@@ -599,6 +599,7 @@
     "step_vibe_sub": "Elige uno o varios temas",
     "step_pace": "¿Qué ritmo prefieres?",
     "cta": "Crear mi ruta",
+    "open_saved": "Ver tu ruta del día guardada",
     "group": {
       "solo": "Solo",
       "solo_sub": "Yo solo",
@@ -759,6 +760,7 @@
     "summary_visit": "{min} min en las paradas",
     "summary_km": "{km} km",
     "adjust": "Ajustar",
+    "saved_toast": "Ruta del día guardada. La encontrarás en Plan.",
     "start": "Empezar esta ruta",
     "reason_photo": "Gran lugar para fotos",
     "reason_flowers": "Campos de bulbos coloridos",

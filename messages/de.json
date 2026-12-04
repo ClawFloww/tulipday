@@ -599,6 +599,7 @@
     "step_vibe_sub": "Wählen Sie ein oder mehrere Themen",
     "step_pace": "Welches Tempo passt zu Ihnen?",
     "cta": "Meine Route erstellen",
+    "open_saved": "Gespeicherte Tagesroute ansehen",
     "group": {
       "solo": "Solo",
       "solo_sub": "Alleine unterwegs",
@@ -759,6 +760,7 @@
     "summary_visit": "{min} Min. vor Ort",
     "summary_km": "{km} km",
     "adjust": "Anpassen",
+    "saved_toast": "Tagesroute gespeichert. Du findest sie unter Plan.",
     "start": "Route starten",
     "reason_photo": "Toller Fotospot",
     "reason_flowers": "Bunte Blumenfelder",

@@ -599,6 +599,7 @@
     "step_vibe_sub": "Choisissez un ou plusieurs thèmes",
     "step_pace": "Quel rythme vous convient ?",
     "cta": "Créer mon itinéraire",
+    "open_saved": "Voir ton itinéraire enregistré",
     "group": {
       "solo": "Solo",
       "solo_sub": "Tout seul",
@@ -759,6 +760,7 @@
     "summary_visit": "{min} min sur place",
     "summary_km": "{km} km",
     "adjust": "Modifier",
+    "saved_toast": "Itinéraire enregistré. Tu le retrouveras sous Plan.",
     "start": "Démarrer cet itinéraire",
     "reason_photo": "Superbe spot photo",
     "reason_flowers": "Champs de bulbes colorés",

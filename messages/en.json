@@ -599,6 +599,7 @@
     "step_vibe_sub": "Pick one or more topics",
     "step_pace": "What pace suits you?",
     "cta": "Create my route",
+    "open_saved": "View your saved day route",
     "group": {
       "solo": "Solo",
       "solo_sub": "On your own",
@@ -759,6 +760,7 @@
     "summary_visit": "{min} min at stops",
     "summary_km": "{km} km",
     "adjust": "Adjust",
+    "saved_toast": "Day route saved. You'll find it under Plan.",
     "start": "Start this route",
     "reason_photo": "Great photo spot",
     "reason_flowers": "Colourful bulb fields",

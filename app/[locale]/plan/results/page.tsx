@@ -6,20 +6,22 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
-import { ArrowLeft, Bike, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
+import { ArrowLeft, Bike, Bookmark, BookmarkCheck, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
 import { isBloomStatus } from "@/lib/bloomStatus";
+import { success } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
 import { isCandidate, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute } from "@/lib/planner/routeOptimizer";
-import { PLANNER_PROFILE_KEY } from "@/lib/planner/types";
+import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { toast } from "@/components/ui/Toast";
 import type { PlannerProfile, DayPlan, LocationCandidate, Vibe } from "@/lib/planner/types";
 
 const ROUTE_KEY = "tulipday_active_route";
@@ -75,9 +77,22 @@ export default function PlanResultsPage() {
   const [plan,    setPlan]    = useState<DayPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(false);
+  const [saved,   setSaved]   = useState(false);
 
   useEffect(() => {
     async function compute() {
+      // ?saved=1: de bewaarde dagroute tonen zoals hij is opgeslagen
+      if (new URLSearchParams(window.location.search).get("saved") === "1") {
+        const stored = localStorage.getItem(PLANNER_RESULT_KEY);
+        const savedPlan = stored ? (JSON.parse(stored) as DayPlan) : null;
+        if (savedPlan?.stops?.length) {
+          setPlan(savedPlan);
+          setSaved(true);
+          setLoading(false);
+          return;
+        }
+      }
+
       const raw = localStorage.getItem(PLANNER_PROFILE_KEY);
       if (!raw) { router.replace(`/${locale}/plan`); return; }
       const profile: PlannerProfile = JSON.parse(raw);
@@ -108,6 +123,20 @@ export default function PlanResultsPage() {
       setLoading(false);
     });
   }, [locale, router]);
+
+  // Terug naar de vragen, met de keuzes van deze route ingevuld
+  function adjust() {
+    if (plan) localStorage.setItem(PLANNER_PROFILE_KEY, JSON.stringify(plan.profile));
+    router.replace(`/${locale}/plan`);
+  }
+
+  function savePlan() {
+    if (!plan) return;
+    localStorage.setItem(PLANNER_RESULT_KEY, JSON.stringify(plan));
+    setSaved(true);
+    success();
+    toast.success(t("plan_results.saved_toast"));
+  }
 
   function startRoute() {
     if (!plan) return;
@@ -175,7 +204,7 @@ export default function PlanResultsPage() {
       {/* Header */}
       <div className="border-b border-line bg-surface-2 px-5 pb-5 pt-safe">
         <div className="mb-4 flex items-center gap-3 pt-4">
-          <IconButton variant="ghost" aria-label={t("plan_results.back_to_plan")} onClick={() => router.replace(`/${locale}/plan`)}>
+          <IconButton variant="ghost" aria-label={t("plan_results.back_to_plan")} onClick={adjust}>
             <ArrowLeft size={18} />
           </IconButton>
           <div>
@@ -186,6 +215,15 @@ export default function PlanResultsPage() {
               {t("plan_results.stops_selected", { count: plan.stops.length })}
             </h1>
           </div>
+          <IconButton
+            variant="surface"
+            className="ml-auto"
+            aria-label={saved ? t("common.saved") : t("common.save")}
+            aria-pressed={saved}
+            onClick={savePlan}
+          >
+            {saved ? <BookmarkCheck size={20} className="text-primary" aria-hidden /> : <Bookmark size={20} aria-hidden />}
+          </IconButton>
         </div>
 
         {/* Samenvatting-pills */}
@@ -358,7 +396,7 @@ export default function PlanResultsPage() {
       {/* Knoppen boven de navigatiebalk */}
       <div className="fixed inset-x-0 bottom-nav z-40 border-t border-line bg-surface px-5 py-3">
         <div className="mx-auto flex max-w-[430px] gap-3">
-          <Button variant="secondary" size="lg" onClick={() => router.replace(`/${locale}/plan`)}>
+          <Button variant="secondary" size="lg" onClick={adjust}>
             {t("plan_results.adjust")}
           </Button>
           <Button size="lg" fullWidth onClick={startRoute} icon={<Play size={16} className="fill-current" aria-hidden />}>

@@ -3,12 +3,13 @@
 // 5-stappen plannerflow — animateert door vragen heen
 // Slaat profiel op in localStorage en redirect naar /plan/results
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, UserRound, Baby, Smile, Clock, Bike, Car, Footprints, Flower2, Camera, Landmark, UtensilsCrossed, Trees, Gauge, ChevronRight } from "lucide-react";
+import { Users, UserRound, Baby, Smile, Clock, Bike, Car, Footprints, Flower2, Camera, Landmark, UtensilsCrossed, Trees, Gauge, ChevronRight, Bookmark } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
-import { PLANNER_PROFILE_KEY } from "@/lib/planner/types";
+import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
+import { Button } from "@/components/ui/Button";
 import type { GroupType, TimeBudget, Transport, Vibe, Pace, PlannerProfile } from "@/lib/planner/types";
 
 // ── Stap-definitie ────────────────────────────────────────────────────────────
@@ -233,6 +234,24 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
 
   const TOTAL = 5;
 
+  // Vorige keuzes vooraf invullen (bijv. na "Aanpassen" op de resultaten)
+  const [hasSaved, setHasSaved] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PLANNER_PROFILE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw) as Partial<PlannerProfile>;
+        const ok = <T,>(defs: OptionDef<T>[], v: unknown): v is T => defs.some((d) => d.value === v);
+        if (ok(GROUP_DEFS, p.group))         setGroup(p.group);
+        if (ok(TIME_DEFS, p.time))           setTime(p.time);
+        if (ok(TRANSPORT_DEFS, p.transport)) setTransport(p.transport);
+        if (Array.isArray(p.vibes))          setVibes(p.vibes.filter((v): v is Vibe => ok(VIBE_DEFS, v)));
+        if (ok(PACE_DEFS, p.pace))           setPace(p.pace);
+      }
+      setHasSaved(!onComplete && !!localStorage.getItem(PLANNER_RESULT_KEY));
+    } catch { /* ongeldige opslag: gewoon leeg beginnen */ }
+  }, [onComplete]);
+
   function goNext() {
     setDirection(1);
     setStep((s) => s + 1);
@@ -248,14 +267,9 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
     );
   }
 
-  function finish() {
-    const profile: PlannerProfile = {
-      group:     group!,
-      time:      time!,
-      transport: transport!,
-      vibes,
-      pace:      pace!,
-    };
+  function finish(chosenPace: Pace | null = pace) {
+    if (!group || !time || !transport || !chosenPace) return;
+    const profile: PlannerProfile = { group, time, transport, vibes, pace: chosenPace };
     localStorage.setItem(PLANNER_PROFILE_KEY, JSON.stringify(profile));
     if (onComplete) {
       onComplete(profile);
@@ -274,6 +288,17 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
         <h1 className="text-lg font-bold text-ink" >
           {t("planner.header_title")}
         </h1>
+        {hasSaved && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+            icon={<Bookmark size={16} aria-hidden />}
+            onClick={() => router.push(`/${locale}/plan/results?saved=1`)}
+          >
+            {t("planner.open_saved")}
+          </Button>
+        )}
       </div>
 
       {/* Stappen */}
@@ -346,8 +371,8 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
                 title={t("planner.step_pace")}
                 options={PACE_OPTIONS}
                 selected={pace ?? ("" as Pace)}
-                onSelect={(v) => { setPace(v); }}
-                onNext={finish}
+                onSelect={(v) => { setPace(v); finish(v); }}
+                onNext={() => finish()}
                 onBack={goBack}
                 step={step}
                 total={TOTAL}

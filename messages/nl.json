@@ -599,6 +599,7 @@
     "step_vibe_sub": "Kies één of meerdere onderwerpen",
     "step_pace": "Welk tempo past bij je?",
     "cta": "Maak mijn route",
+    "open_saved": "Bekijk je bewaarde dagroute",
     "group": {
       "solo": "Solo",
       "solo_sub": "Alleen op pad",
@@ -759,6 +760,7 @@
     "summary_visit": "{min} min op locatie",
     "summary_km": "{km} km",
     "adjust": "Aanpassen",
+    "saved_toast": "Dagroute bewaard. Je vindt hem terug onder Plan.",
     "start": "Start deze route",
     "reason_photo": "Prachtige fotoplek",
     "reason_flowers": "Kleurrijke bollenvelden",
