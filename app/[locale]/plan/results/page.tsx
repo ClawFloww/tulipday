@@ -95,24 +95,17 @@ export default function PlanResultsPage() {
     };
     const activity = activityMap[plan.profile.transport] ?? "cycling";
 
-    const speedKmH =
-      plan.profile.transport === "cycling" ? 15
-      : plan.profile.transport === "car"   ? 30
-      : 5;
-    const distanceKm = Math.round((plan.totalMin / 60) * speedKmH * 10) / 10;
-
     const route = {
       name:             t("plan_results.route_name", { group: t(`planner.group.${plan.profile.group}`) }),
       fields:           plan.stops.map((s) => ({ id: s.id, name: s.name, lat: s.lat, lng: s.lng })),
       geometry: {
         type:        "LineString",
-        // Sluit de lus door het startpunt aan het einde te herhalen
-        coordinates: [
-          ...plan.stops.map((s) => [s.lng, s.lat] as [number, number]),
-          [plan.stops[0].lng, plan.stops[0].lat] as [number, number],
-        ],
+        // Van de eerste naar de laatste stop, zoals de tijdlijn; een lijn heeft
+        // minstens twee punten nodig, dus bij één stop wordt die herhaald
+        coordinates: (plan.stops.length > 1 ? plan.stops : [plan.stops[0], plan.stops[0]])
+          .map((s) => [s.lng, s.lat] as [number, number]),
       },
-      distanceKm,
+      distanceKm:       plan.distanceKm,
       estimatedMinutes: plan.totalMin,
     };
     localStorage.setItem(ROUTE_KEY, JSON.stringify({ route, activity }));

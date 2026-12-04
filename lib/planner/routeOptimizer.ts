@@ -18,6 +18,16 @@ export const TRAVEL_MIN_PER_KM: Record<Transport, number> = {
   car:       2,
 };
 
+// Wegen lopen niet hemelsbreed: echte afstand ≈ 1,3 × de rechte lijn
+export const DETOUR_FACTOR = 1.3;
+
+// Met de auto komt er per stop parkeren en naar de plek lopen bij
+export const PARKING_MIN: Record<Transport, number> = {
+  walking: 0,
+  cycling: 0,
+  car:     5,
+};
+
 // Afstandsstraf (scorepunten per km) bij het kiezen van stops: houdt de route
 // compact, vooral te voet
 const DISTANCE_PENALTY_PER_KM: Record<Transport, number> = {
@@ -37,6 +47,8 @@ const VILLAGES = [
   { id: "noordwijk",  lat: 52.237, lng: 4.441 },
   { id: "voorhout",   lat: 52.213, lng: 4.490 },
   { id: "keukenhof",  lat: 52.271, lng: 4.546 },
+  { id: "noordwijkerhout", lat: 52.262, lng: 4.493 },
+  { id: "de-zilk",    lat: 52.298, lng: 4.546 },
 ];
 
 // ── Haversine afstand in km ────────────────────────────────────────────────
@@ -115,14 +127,20 @@ function twoOpt(route: ScoredLocation[]): ScoredLocation[] {
   return best;
 }
 
-// ── Reistijd schatten (minuten) tussen twee punten ────────────────────────
-function travelMinutes(
+// ── Afstand over de weg (km) en reistijd (minuten) tussen twee punten ────
+function roadKm(
+  from: { lat: number; lng: number },
+  to:   { lat: number; lng: number },
+): number {
+  return haversineKm(from.lat, from.lng, to.lat, to.lng) * DETOUR_FACTOR;
+}
+
+export function travelMinutes(
   from: { lat: number; lng: number },
   to:   { lat: number; lng: number },
   transport: Transport,
 ): number {
-  const km = haversineKm(from.lat, from.lng, to.lat, to.lng);
-  return Math.round(km * TRAVEL_MIN_PER_KM[transport]);
+  return Math.round(roadKm(from, to) * TRAVEL_MIN_PER_KM[transport]) + PARKING_MIN[transport];
 }
 
 // ── Volgorde + totale tijd (reizen + bezoeken) van een set stops ──────────
@@ -234,6 +252,7 @@ export function buildOptimalRoute(
   // 5. Bouw tijdblokken (start om 09:00)
   const START_HOUR_MIN = 0; // t.o.v. 09:00
   let cursor = START_HOUR_MIN;
+  let distanceKm = 0;
   let prevStop: PlannedStop | null = null;
 
   const stops: PlannedStop[] = selected.map((loc) => {
@@ -245,6 +264,7 @@ export function buildOptimalRoute(
         )
       : 0;
     cursor += travel;
+    if (prevStop) distanceKm += roadKm({ lat: prevStop.lat, lng: prevStop.lng }, { lat: loc.latitude, lng: loc.longitude });
     const stop: PlannedStop = {
       id:          loc.id,
       name:        loc.title,
@@ -266,6 +286,7 @@ export function buildOptimalRoute(
     profile,
     stops,
     totalMin: cursor,
+    distanceKm: Math.round(distanceKm * 10) / 10,
     generatedAt: new Date().toISOString(),
   };
 }

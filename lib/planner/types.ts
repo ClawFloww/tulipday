@@ -53,6 +53,7 @@ export interface DayPlan {
   profile:   PlannerProfile;
   stops:     PlannedStop[];
   totalMin:  number;
+  distanceKm: number; // over de weg, van eerste tot laatste stop
   generatedAt: string; // ISO timestamp
 }
 

@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from "vitest";
 import { scoreLocation } from "@/lib/planner/scoring";
-import { buildOptimalRoute, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
+import { buildOptimalRoute, travelMinutes, DETOUR_FACTOR, PARKING_MIN, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import type { LocationCandidate, PlannerProfile, Vibe } from "@/lib/planner/types";
 
 let n = 0;
@@ -124,5 +124,31 @@ describe("buildOptimalRoute — acceptatiecriteria", () => {
 
   it("reistijd tussen stops volgt het snelheidsprofiel", () => {
     expect(TRAVEL_MIN_PER_KM).toEqual({ walking: 12, cycling: 4, car: 2 });
+  });
+
+  it("rekent reistijd over de weg, met parkeertijd voor de auto", () => {
+    const a = { lat: 52.25, lng: 4.55 };
+    const b = { lat: 52.26, lng: 4.55 }; // ~1,11 km hemelsbreed
+    const road = km(a, b) * DETOUR_FACTOR;
+    expect(travelMinutes(a, b, "walking")).toBe(Math.round(road * 12));
+    expect(travelMinutes(a, b, "car")).toBe(Math.round(road * 2) + PARKING_MIN.car);
+  });
+
+  it("geeft de afstand van eerste tot laatste stop over de weg", () => {
+    const { result } = plan({ vibes: ["bloemen", "cultuur", "eten"], time: "full", transport: "cycling" });
+    let expected = 0;
+    for (let i = 1; i < result.stops.length; i++) expected += km(result.stops[i - 1], result.stops[i]) * DETOUR_FACTOR;
+    expect(result.distanceKm).toBeCloseTo(expected, 0);
+    expect(result.distanceKm).toBeGreaterThan(0);
+  });
+
+  it("telt reistijd en bezoektijd samen op tot de totale tijd", () => {
+    const { result, profile } = plan({ vibes: ["bloemen", "eten"], time: "half", transport: "car" });
+    let total = 0;
+    result.stops.forEach((s, i) => {
+      if (i > 0) total += travelMinutes(result.stops[i - 1], s, profile.transport);
+      total += s.durationMin;
+    });
+    expect(result.totalMin).toBe(total);
   });
 });

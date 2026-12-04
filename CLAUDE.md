@@ -93,7 +93,7 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 - **Route-optimizer** (`lib/planner/routeOptimizer.ts`) — eerst één ankerstop per gekozen vibe (elk aangevinkt onderwerp komt aan bod, tenzij het tijdsbudget het onmogelijk maakt), daarna aanvullen met topscorers in de buurt (afstandsstraf per vervoer, max 2 per dorp, max 8 stops); volgorde via nearest-neighbor TSP + 2-opt
 - **Results-pagina** (`app/[locale]/plan/results/page.tsx`) — tijdblokken, "Waarom voor jou"-chips
 - **Opslag**: `PlannerProfile` in `localStorage` onder `PLANNER_PROFILE_KEY`
-- **Snelheidsprofielen (min/km):** `walking: 12, cycling: 4, car: 2`
+- **Snelheidsprofielen (min/km):** `walking: 12, cycling: 4, car: 2`; afstand = hemelsbreed × 1,3 (omwegfactor), auto + 5 min parkeren per stop. Route loopt van eerste naar laatste stop (geen lus)
 - **Tijdsbudgetten (min):** `2h: 120, half: 240, full: 420`
 - **Bezoektijden (min):** normaal `flower_field 25, photo_spot 20, attraction 45, food 50`; bij `2h` korter (`15, 10, 30, 30`) zodat alle gekozen vibes passen; daarna × tempo (`relaxed 1.25, normal 1, active 0.8`), afgerond op 5 min
 

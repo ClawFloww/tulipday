@@ -186,7 +186,7 @@ function StepCard<T>({
             className="flex-1 py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.97]"
             style={{ backgroundColor: "var(--color-surface-2)", color: "var(--color-text-2)", border: "1.5px solid var(--color-border)" }}
           >
-            Terug
+            {t("common.back")}
           </button>
         )}
         <button
