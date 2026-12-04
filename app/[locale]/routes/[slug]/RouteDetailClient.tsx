@@ -219,6 +219,10 @@ export default function RouteDetailClient() {
         )}
       </div>
 
+      {route.cover_image_url && !imgError && route.image_credit_name && route.image_credit_url && (
+        <PhotoCredit name={route.image_credit_name} url={route.image_credit_url} className="px-5 pt-2" />
+      )}
+
       <div className="px-5 py-5 space-y-5">
 
         {/* Titel + badges */}

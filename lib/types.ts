@@ -51,6 +51,9 @@ export interface Route {
   duration_minutes: number | null;
   distance_km: number | null;
   cover_image_url: string | null;
+  // Naamsvermelding fotograaf (Unsplash-foto's)
+  image_credit_name?: string | null;
+  image_credit_url?: string | null;
   is_featured: boolean;
   is_active: boolean;
   created_at: string;

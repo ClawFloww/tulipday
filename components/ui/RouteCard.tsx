@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Route } from "@/lib/types";
 import { Clock, Bike, Car, Footprints, Camera, Users } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 const ROUTE_ICON: Record<string, React.ReactNode> = {
   bike:   <Bike       size={11} />,
@@ -56,6 +57,9 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
             </span>
           )}
         </div>
+        {route.cover_image_url && route.image_credit_name && route.image_credit_url && (
+          <PhotoCredit name={route.image_credit_name} url={route.image_credit_url} linked={false} />
+        )}
         {route.attribution && (
           <p className="text-[9px] truncate" style={{ color: "var(--color-text-3)", opacity: 0.7 }}>
             {route.attribution}

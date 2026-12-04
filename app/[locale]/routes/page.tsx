@@ -12,6 +12,7 @@ import { Route, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
 import { routePath } from "@/lib/links";
 import { isPremium, refreshPremium, FREE_ROUTE_LIMIT } from "@/lib/premium";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { PremiumGate } from "@/components/ui/PremiumGate";
 import { useWeather } from "@/hooks/useWeather";
 import { useUserLocation } from "@/hooks/useUserLocation";
@@ -172,6 +173,9 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
         {route.description && (
           <p className="text-sm leading-relaxed line-clamp-2 mb-3 text-ink-2"
              >{route.description}</p>
+        )}
+        {route.cover_image_url && !imgError && route.image_credit_name && route.image_credit_url && (
+          <PhotoCredit name={route.image_credit_name} url={route.image_credit_url} linked={false} className="-mt-2 mb-3" />
         )}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
