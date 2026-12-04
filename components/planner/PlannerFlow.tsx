@@ -146,6 +146,7 @@ function StepCard<T>({
             <button
               key={String(opt.value)}
               onClick={() => onSelect(opt.value)}
+              aria-pressed={active}
               className="flex items-center gap-4 px-5 py-4 rounded-2xl text-left transition-all active:scale-[0.98]"
               style={{
                 backgroundColor: active ? "var(--color-primary)" : "var(--color-surface-2)",
