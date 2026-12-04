@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { scoreLocation } from "@/lib/planner/scoring";
+import { isCandidate, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute, travelMinutes, DETOUR_FACTOR, PARKING_MIN, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import type { LocationCandidate, PlannerProfile, Vibe } from "@/lib/planner/types";
 
@@ -19,7 +19,7 @@ function loc(category: string, lat: number, lng: number, extra: Partial<Location
   return {
     id: `loc-${n}`, title: `${category} ${n}`, slug: null,
     latitude: lat, longitude: lng, category,
-    bloom_status: null, access_type: "public_access", photo_score: 6, image_url: null,
+    bloom_status: null, access_type: "public_access", photo_score: 6, image_url: null, opening_hours: null,
     ...extra,
   };
 }
@@ -150,5 +150,66 @@ describe("buildOptimalRoute — acceptatiecriteria", () => {
       total += s.durationMin;
     });
     expect(result.totalMin).toBe(total);
+  });
+});
+
+function planWith(locations: LocationCandidate[], profile: Partial<PlannerProfile>) {
+  const full: PlannerProfile = {
+    group: "couple", time: "full", transport: "cycling", vibes: ["bloemen"], pace: "normal", ...profile,
+  };
+  return buildOptimalRoute(locations.map((l) => scoreLocation(l, full)), full);
+}
+
+describe("buildOptimalRoute — altijd een goede uitkomst", () => {
+  it("geeft geen meldingen als alles goed past", () => {
+    expect(plan({ vibes: ["bloemen", "cultuur"], time: "full", transport: "cycling" }).result.notices).toEqual([]);
+  });
+
+  it("meldt buiten het seizoen dat er niets bloeit", () => {
+    const fields = Array.from({ length: 5 }, (_, i) => loc("flower_field", 52.25 + i * 0.004, 4.55));
+    expect(planWith(fields, {}).notices).toEqual([{ key: "off_season" }]);
+  });
+
+  it("meldt als er geen veld in volle bloei in de route zit", () => {
+    const fields = Array.from({ length: 5 }, (_, i) => loc("flower_field", 52.25 + i * 0.004, 4.55, { bloom_status: "ending" }));
+    expect(planWith(fields, {}).notices).toEqual([{ key: "few_bloom" }]);
+  });
+
+  it("meldt een vibe zonder enige plek als niet beschikbaar", () => {
+    const fields = Array.from({ length: 3 }, (_, i) => loc("flower_field", 52.25 + i * 0.004, 4.55, { bloom_status: "peak" }));
+    expect(planWith(fields, { vibes: ["bloemen", "cultuur"] }).notices)
+      .toEqual([{ key: "vibe_unavailable", vibes: ["cultuur"] }]);
+  });
+
+  it("meldt een vibe die niet in de tijd past", () => {
+    const fields = Array.from({ length: 3 }, (_, i) => loc("flower_field", 52.258 + i * 0.002, 4.558, { bloom_status: "peak" }));
+    const farFood = loc("food", 52.237, 4.441); // Noordwijk, ~8 km lopen
+    const result = planWith([...fields, farFood], { vibes: ["bloemen", "eten"], time: "2h", transport: "walking" });
+    expect(result.stops.some((s) => s.category === "food")).toBe(false);
+    expect(result.notices).toContainEqual({ key: "vibe_no_time", vibes: ["eten"] });
+  });
+
+  it("vult aan tot minstens 3 stops, ook als alles in één dorp ligt", () => {
+    const fields = Array.from({ length: 4 }, (_, i) => loc("flower_field", 52.258 + i * 0.001, 4.558, { bloom_status: "peak" }));
+    expect(planWith(fields, { time: "half" }).stops.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("isCandidate", () => {
+  const monday = new Date(2026, 11, 7); // maandag
+
+  it("laat parkeerplaatsen en fietsverhuur weg", () => {
+    expect(isCandidate(loc("parking", 52.25, 4.55), monday)).toBe(false);
+    expect(isCandidate(loc("bike_rental", 52.25, 4.55), monday)).toBe(false);
+  });
+
+  it("laat plekken weg die vandaag de hele dag dicht zijn", () => {
+    const closedMon = loc("food", 52.25, 4.55, { opening_hours: { mon: null, tue: ["10:00", "17:00"] } });
+    expect(isCandidate(closedMon, monday)).toBe(false);
+    expect(isCandidate(closedMon, new Date(2026, 11, 8))).toBe(true);
+  });
+
+  it("houdt plekken zonder openingstijden", () => {
+    expect(isCandidate(loc("attraction", 52.25, 4.55), monday)).toBe(true);
   });
 });

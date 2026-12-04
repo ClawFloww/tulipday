@@ -1,5 +1,7 @@
 // Planner types — TulipDay route planner
 
+import type { OpeningHours } from "@/lib/openingHours";
+
 export type GroupType   = "solo" | "couple" | "family" | "friends";
 export type TimeBudget  = "2h" | "half" | "full";
 export type Transport   = "walking" | "cycling" | "car";
@@ -26,6 +28,7 @@ export interface LocationCandidate {
   access_type:  string | null;
   photo_score:  number | null;
   image_url:    string | null;
+  opening_hours: OpeningHours | null;
 }
 
 export interface ScoredLocation extends LocationCandidate {
@@ -49,11 +52,20 @@ export interface PlannedStop {
   reasons:     string[];
 }
 
+// Uitleg bij de uitkomst; vertaalsleutel plan_results.notice_<key>
+export type PlanNoticeKey = "off_season" | "few_bloom" | "vibe_no_time" | "vibe_unavailable";
+
+export interface PlanNotice {
+  key:    PlanNoticeKey;
+  vibes?: Vibe[];   // bij vibe_no_time / vibe_unavailable
+}
+
 export interface DayPlan {
   profile:   PlannerProfile;
   stops:     PlannedStop[];
   totalMin:  number;
   distanceKm: number; // over de weg, van eerste tot laatste stop
+  notices:   PlanNotice[];
   generatedAt: string; // ISO timestamp
 }
 

@@ -768,7 +768,11 @@
     "reason_kids": "Adapté aux enfants",
     "reason_romantic": "Ambiance romantique",
     "reason_public": "Accès libre",
-    "reason_unique": "Lieu unique, peu fréquenté"
+    "reason_unique": "Lieu unique, peu fréquenté",
+    "notice_off_season": "Aucun champ de fleurs n'est en floraison pour le moment ; la saison va environ de mars à mi-mai. Ton itinéraire montre où se trouvent les champs et les lieux qui valent la visite maintenant.",
+    "notice_few_bloom": "Aucun champ en pleine floraison sur cet itinéraire pour le moment. Avec plus de temps ou un moyen de transport plus rapide, tu atteindras des champs en pleine floraison.",
+    "notice_vibe_no_time": "Pas assez de temps pour : {vibes}. Choisis plus de temps ou un transport plus rapide pour l'inclure.",
+    "notice_vibe_unavailable": "Ouvert ou disponible nulle part aujourd'hui : {vibes}."
   },
   "shared_route": {
     "not_found_title": "Itinéraire introuvable",

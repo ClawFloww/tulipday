@@ -768,7 +768,11 @@
     "reason_kids": "Kindvriendelijk",
     "reason_romantic": "Romantische sfeer",
     "reason_public": "Vrij toegankelijk",
-    "reason_unique": "Unieke plek, weinig bezoekers"
+    "reason_unique": "Unieke plek, weinig bezoekers",
+    "notice_off_season": "Er staan nu geen bollenvelden in bloei; het bloeiseizoen loopt ongeveer van maart tot half mei. Je route laat zien waar de velden liggen en welke plekken nu de moeite waard zijn.",
+    "notice_few_bloom": "Langs deze route staat nu geen veld in volle bloei. Met meer tijd of een sneller vervoer kom je bij velden die wel volop bloeien.",
+    "notice_vibe_no_time": "Paste niet in je tijd: {vibes}. Kies meer tijd of een sneller vervoer om dit mee te nemen.",
+    "notice_vibe_unavailable": "Vandaag nergens open of beschikbaar: {vibes}."
   },
   "shared_route": {
     "not_found_title": "Route niet gevonden",

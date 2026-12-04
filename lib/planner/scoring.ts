@@ -1,7 +1,19 @@
 // Scoring engine — berekent een score per locatie op basis van het plannerprofield
 // Gewichten: bloom 0.30 | interest 0.25 | group 0.20 | accessibility 0.10 | uniqueness 0.15
 
+import { isClosedAllDay } from "@/lib/openingHours";
 import type { LocationCandidate, PlannerProfile, ScoredLocation, Vibe } from "./types";
+
+// Geen bestemming op zich
+const EXCLUDED_CATEGORIES = ["parking", "bike_rental"];
+
+/** Komt een locatie in aanmerking voor een dagroute op deze dag? */
+export function isCandidate(loc: LocationCandidate, date: Date = new Date()): boolean {
+  if (EXCLUDED_CATEGORIES.includes(loc.category ?? "")) return false;
+  // Horeca/attractie die vandaag de hele dag dicht is
+  if (isClosedAllDay(loc.opening_hours, date)) return false;
+  return true;
+}
 
 // ── Gemiddelde bezoektijd per categorie (minuten) ─────────────────────────
 const AVG_VISIT_MINUTES: Record<string, number> = {

@@ -768,7 +768,11 @@
     "reason_kids": "Child-friendly",
     "reason_romantic": "Romantic atmosphere",
     "reason_public": "Free access",
-    "reason_unique": "Unique spot, few visitors"
+    "reason_unique": "Unique spot, few visitors",
+    "notice_off_season": "No bulb fields are in bloom right now; the season runs roughly from March to mid-May. Your route shows where the fields are and which places are worth a visit now.",
+    "notice_few_bloom": "No field along this route is in full bloom right now. With more time or faster transport you can reach fields that are.",
+    "notice_vibe_no_time": "Didn't fit in your time: {vibes}. Choose more time or faster transport to include it.",
+    "notice_vibe_unavailable": "Not open or available anywhere today: {vibes}."
   },
   "shared_route": {
     "not_found_title": "Route not found",

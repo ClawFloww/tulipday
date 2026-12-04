@@ -6,11 +6,11 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
-import { ArrowLeft, Bike, Car, Check, Clock, Flower2, Footprints, MapPin, MapPinOff, Play } from "lucide-react";
+import { ArrowLeft, Bike, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
-import { scoreLocation } from "@/lib/planner/scoring";
+import { isCandidate, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute } from "@/lib/planner/routeOptimizer";
 import { PLANNER_PROFILE_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
@@ -18,9 +18,17 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { PlannerProfile, DayPlan, LocationCandidate } from "@/lib/planner/types";
+import type { PlannerProfile, DayPlan, LocationCandidate, Vibe } from "@/lib/planner/types";
 
 const ROUTE_KEY = "tulipday_active_route";
+
+const VIBE_LABEL: Record<Vibe, string> = {
+  bloemen:    "planner.vibe.flowers",
+  fotografie: "planner.vibe.photography",
+  cultuur:    "planner.vibe.culture",
+  eten:       "planner.vibe.food",
+  natuur:     "planner.vibe.nature",
+};
 
 function formatTime(minutesAfter9: number): string {
   const total = 9 * 60 + minutesAfter9;
@@ -58,7 +66,7 @@ export default function PlanResultsPage() {
 
       const { data: locations, error: dbError } = await supabase
         .from("locations")
-        .select("id, title, slug, latitude, longitude, category, bloom_status, access_type, photo_score, image_url")
+        .select("id, title, slug, latitude, longitude, category, bloom_status, access_type, photo_score, image_url, opening_hours")
         .eq("is_active", true)
         .not("latitude", "is", null)
         .not("longitude", "is", null);
@@ -69,9 +77,7 @@ export default function PlanResultsPage() {
         return;
       }
 
-      const candidates = (locations as LocationCandidate[]).filter(
-        (l) => l.category !== "parking" && l.category !== "bike_rental",
-      );
+      const candidates = (locations as LocationCandidate[]).filter((l) => isCandidate(l));
       const scored  = candidates.map((loc) => scoreLocation(loc, profile));
       const dayPlan = buildOptimalRoute(scored, profile);
 
@@ -194,6 +200,22 @@ export default function PlanResultsPage() {
           {t("plan_results.timing", { start: formatTime(0), end: formatTime(endMin) })}
         </p>
       </div>
+
+      {/* Uitleg bij de uitkomst */}
+      {plan.notices.length > 0 && (
+        <div role="note" className="mx-5 mt-4 space-y-2 rounded-2xl border border-line bg-surface-2 p-4">
+          {plan.notices.map((n) => (
+            <p key={n.key} className="flex gap-2 text-body text-ink-2">
+              <Info size={18} className="mt-0.5 flex-shrink-0 text-info" aria-hidden />
+              <span>
+                {t(`plan_results.notice_${n.key}`, {
+                  vibes: (n.vibes ?? []).map((v) => t(VIBE_LABEL[v])).join(", "),
+                })}
+              </span>
+            </p>
+          ))}
+        </div>
+      )}
 
       {/* Stops-tijdlijn */}
       <div className="px-5 pt-2 space-y-0">

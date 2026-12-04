@@ -19,6 +19,11 @@ export function isCurrentlyOpen(hours: OpeningHours | null | undefined): boolean
   return cur >= toMin(openStr) && cur < toMin(closeStr);
 }
 
+/** true als de plek op deze dag bewust de hele dag gesloten is (geen data → false) */
+export function isClosedAllDay(hours: OpeningHours | null | undefined, date: Date = new Date()): boolean {
+  return !!hours && hours[DAY_ORDER[date.getDay()]] === null;
+}
+
 export type OpeningStatus =
   | { type: "open" }
   | { type: "opens_at"; time: string }

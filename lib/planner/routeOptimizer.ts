@@ -2,7 +2,7 @@
 // Strategie: eerst één ankerstop per gekozen vibe, daarna aanvullen met topscorers
 // in de buurt (max 2 per dorp); volgorde via nearest-neighbor TSP + 2-opt
 
-import type { ScoredLocation, PlannedStop, DayPlan, PlannerProfile, TimeBudget, Transport, Vibe } from "./types";
+import type { ScoredLocation, PlannedStop, DayPlan, PlanNotice, PlannerProfile, TimeBudget, Transport, Vibe } from "./types";
 
 // ── Tijdsbudgetten (in minuten) ───────────────────────────────────────────
 const BUDGET_MINUTES: Record<TimeBudget, number> = {
@@ -38,6 +38,8 @@ const DISTANCE_PENALTY_PER_KM: Record<Transport, number> = {
 
 const MAX_STOPS            = 8;
 const MAX_STOPS_PER_VILLAGE = 2;
+// Minder stops dan dit: nog een ronde zonder het maximum per dorp
+const MIN_STOPS            = 3;
 
 // ── Preset dorpen voor clustering ─────────────────────────────────────────
 const VILLAGES = [
@@ -197,6 +199,34 @@ function pickVibeAnchors(scored: ScoredLocation[], profile: PlannerProfile): Sco
   return anchors;
 }
 
+// ── Uitleg: bloei buiten het seizoen / mager, en vibes die ontbreken ──────
+function buildNotices(
+  scored:   ScoredLocation[],
+  selected: ScoredLocation[],
+  profile:  PlannerProfile,
+): PlanNotice[] {
+  const notices: PlanNotice[] = [];
+  const isField = (l: ScoredLocation) => l.category === "flower_field";
+
+  const fields = scored.filter(isField);
+  const wantsFlowers = profile.vibes.includes("bloemen") || selected.some(isField);
+  if (wantsFlowers && fields.length > 0) {
+    if (!fields.some((l) => l.bloom_status)) {
+      notices.push({ key: "off_season" });
+    } else if (!selected.some((l) => isField(l) && (l.bloom_status === "peak" || l.bloom_status === "blooming"))) {
+      notices.push({ key: "few_bloom" });
+    }
+  }
+
+  const missing = profile.vibes.filter((v) => !selected.some((l) => l.vibeTags.includes(v)));
+  const noTime      = missing.filter((v) => scored.some((l) => l.vibeTags.includes(v)));
+  const unavailable = missing.filter((v) => !noTime.includes(v));
+  if (noTime.length)      notices.push({ key: "vibe_no_time",     vibes: noTime });
+  if (unavailable.length) notices.push({ key: "vibe_unavailable", vibes: unavailable });
+
+  return notices;
+}
+
 // ── Hoofd-functie: bouw optimale dagroute ─────────────────────────────────
 export function buildOptimalRoute(
   scored: ScoredLocation[],
@@ -226,28 +256,36 @@ export function buildOptimalRoute(
     const v = nearestVillage(loc.latitude, loc.longitude);
     perVillage[v] = (perVillage[v] ?? 0) + 1;
   }
-  const rejected = new Set<string>();
+  function fill(maxPerVillage: number) {
+    const rejected = new Set<string>();
+    while (selected.length < MAX_STOPS) {
+      let next: ScoredLocation | null = null;
+      let nextRank = -Infinity;
+      for (const loc of scored) {
+        if (rejected.has(loc.id) || selected.includes(loc)) continue;
+        if ((perVillage[nearestVillage(loc.latitude, loc.longitude)] ?? 0) >= maxPerVillage) continue;
+        const rank = rankNear(loc, selected, profile.transport);
+        if (rank > nextRank) { nextRank = rank; next = loc; }
+      }
+      if (!next) break;
 
-  while (selected.length < MAX_STOPS) {
-    let next: ScoredLocation | null = null;
-    let nextRank = -Infinity;
-    for (const loc of scored) {
-      if (rejected.has(loc.id) || selected.includes(loc)) continue;
-      if ((perVillage[nearestVillage(loc.latitude, loc.longitude)] ?? 0) >= MAX_STOPS_PER_VILLAGE) continue;
-      const rank = rankNear(loc, selected, profile.transport);
-      if (rank > nextRank) { nextRank = rank; next = loc; }
-    }
-    if (!next) break;
-
-    const route = orderStops([...selected, next]);
-    if (routeMinutes(route, profile.transport) <= budget) {
-      selected = route;
-      const v = nearestVillage(next.latitude, next.longitude);
-      perVillage[v] = (perVillage[v] ?? 0) + 1;
-    } else {
-      rejected.add(next.id);
+      const route = orderStops([...selected, next]);
+      if (routeMinutes(route, profile.transport) <= budget) {
+        selected = route;
+        const v = nearestVillage(next.latitude, next.longitude);
+        perVillage[v] = (perVillage[v] ?? 0) + 1;
+      } else {
+        rejected.add(next.id);
+      }
     }
   }
+
+  fill(MAX_STOPS_PER_VILLAGE);
+  // Te mager (weinig plekken, of alles in één dorp): variatie mag dan wijken
+  if (selected.length < MIN_STOPS) fill(Infinity);
+
+  // 3. Uitleg bij de uitkomst
+  const notices = buildNotices(scored, selected, profile);
 
   // 5. Bouw tijdblokken (start om 09:00)
   const START_HOUR_MIN = 0; // t.o.v. 09:00
@@ -287,6 +325,7 @@ export function buildOptimalRoute(
     stops,
     totalMin: cursor,
     distanceKm: Math.round(distanceKm * 10) / 10,
+    notices,
     generatedAt: new Date().toISOString(),
   };
 }
