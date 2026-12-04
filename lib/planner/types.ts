@@ -26,7 +26,8 @@ export interface LocationCandidate {
   category:     string | null;
   bloom_status: string | null;
   access_type:  string | null;
-  photo_score:  number | null;
+  photo_score:  number | null;   // 1-5
+  crowd_score:  number | null;   // 1 (heel rustig) - 5 (zeer druk)
   image_url:    string | null;
   opening_hours: OpeningHours | null;
 }
@@ -47,6 +48,10 @@ export interface PlannedStop {
   lng:         number;
   category:    string;
   image_url:   string | null;
+  bloom_status: string | null;
+  access_type: string | null;
+  crowd_score: number | null;
+  photo_score: number | null;
   startMin:    number;   // minuten na 09:00
   durationMin: number;
   reasons:     string[];

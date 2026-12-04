@@ -106,10 +106,10 @@ function accessibilityScore(accessType: string | null, group: PlannerProfile["gr
   return isPublic ? 0.8 : 0.5;
 }
 
-// ── Uniekheids-score uit photo_score (genormaliseerd 0-10 → 0-1) ──────────
+// ── Uniekheids-score uit photo_score (schaal 1-5 → 0-1) ───────────────────
 function uniquenessScore(photoScore: number | null): number {
   if (photoScore === null) return 0.5;
-  return Math.min(photoScore / 10, 1.0);
+  return Math.min(photoScore / 5, 1.0);
 }
 
 // ── Publieksgerichte reden-zinnen (NL) ────────────────────────────────────
@@ -120,11 +120,6 @@ function buildReasons(
 ): string[] {
   const reasons: string[] = [];
   const cat = loc.category ?? "";
-
-  // Bloei
-  if (loc.bloom_status === "peak")     reasons.push("reason_peak");
-  else if (loc.bloom_status === "blooming") reasons.push("reason_blooming");
-  else if (loc.bloom_status === "early")    reasons.push("reason_early");
 
   // Vibe-match
   const hits = vibeTags.filter((v) => profile.vibes.includes(v));
@@ -138,11 +133,8 @@ function buildReasons(
   if (profile.group === "family" && cat === "flower_field") reasons.push("reason_kids");
   if (profile.group === "couple"  && cat === "photo_spot")  reasons.push("reason_romantic");
 
-  // Toegankelijkheid
-  if (loc.access_type === "public_access") reasons.push("reason_public");
-
-  // Uniciteit
-  if ((loc.photo_score ?? 0) >= 8) reasons.push("reason_unique");
+  // Uniciteit: mooi én rustig (bloei en toegang staan als eigen badge bij de stop)
+  if ((loc.photo_score ?? 0) >= 4 && (loc.crowd_score ?? 5) <= 2) reasons.push("reason_unique");
 
   return reasons.slice(0, 3); // max 3 redenen tonen
 }

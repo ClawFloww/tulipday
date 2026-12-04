@@ -6,7 +6,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
-import { ArrowLeft, Bike, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play } from "lucide-react";
+import { ArrowLeft, Bike, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
+import { isBloomStatus } from "@/lib/bloomStatus";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
@@ -14,6 +15,7 @@ import { isCandidate, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute } from "@/lib/planner/routeOptimizer";
 import { PLANNER_PROFILE_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
+import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -21,6 +23,22 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import type { PlannerProfile, DayPlan, LocationCandidate, Vibe } from "@/lib/planner/types";
 
 const ROUTE_KEY = "tulipday_active_route";
+
+// Toegangstype: label (bestaande access.*-sleutels) en toon
+const ACCESS: Record<string, { key: string; tone: "success" | "neutral" | "warning" }> = {
+  public_access:     { key: "access.public",   tone: "success" },
+  roadside_only:     { key: "access.roadside", tone: "neutral" },
+  private_view_only: { key: "access.private",  tone: "warning" },
+};
+
+// Drukte 1-5 → bestaande location.crowd_*-sleutels
+const CROWD: { key: string; tone: "success" | "warning" | "danger" }[] = [
+  { key: "location.crowd_very_quiet", tone: "success" },
+  { key: "location.crowd_quiet",      tone: "success" },
+  { key: "location.crowd_moderate",   tone: "warning" },
+  { key: "location.crowd_busy",       tone: "warning" },
+  { key: "location.crowd_very_busy",  tone: "danger"  },
+];
 
 const VIBE_LABEL: Record<Vibe, string> = {
   bloemen:    "planner.vibe.flowers",
@@ -66,7 +84,7 @@ export default function PlanResultsPage() {
 
       const { data: locations, error: dbError } = await supabase
         .from("locations")
-        .select("id, title, slug, latitude, longitude, category, bloom_status, access_type, photo_score, image_url, opening_hours")
+        .select("id, title, slug, latitude, longitude, category, bloom_status, access_type, photo_score, crowd_score, image_url, opening_hours")
         .eq("is_active", true)
         .not("latitude", "is", null)
         .not("longitude", "is", null);
@@ -148,6 +166,8 @@ export default function PlanResultsPage() {
   const totalH    = Math.floor(endMin / 60);
   const totalM    = endMin % 60;
   const totalHStr = t("navigation.duration_hm", { h: totalH, m: totalM });
+  const visitTotal  = plan.stops.reduce((sum, s) => sum + s.durationMin, 0);
+  const travelTotal = endMin - visitTotal;
 
   return (
     <div className="min-h-screen pb-40 bg-surface" >
@@ -194,10 +214,26 @@ export default function PlanResultsPage() {
         </div>
       </div>
 
-      {/* Start-tijd label */}
+      {/* Start-tijd en verdeling reizen / bezoeken */}
       <div className="px-5 pt-5 pb-1">
         <p className="text-xs font-bold text-ink-3" >
           {t("plan_results.timing", { start: formatTime(0), end: formatTime(endMin) })}
+        </p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-3">
+          <span className="flex items-center gap-1">
+            <TravelIcon transport={plan.profile.transport} />
+            {t("plan_results.summary_travel", { min: travelTotal })}
+          </span>
+          <span className="flex items-center gap-1">
+            <MapPin size={12} aria-hidden />
+            {t("plan_results.summary_visit", { min: visitTotal })}
+          </span>
+          {plan.distanceKm > 0 && (
+            <span className="flex items-center gap-1">
+              <Route size={12} aria-hidden />
+              <span className="font-mono">{t("plan_results.summary_km", { km: plan.distanceKm.toLocaleString(locale) })}</span>
+            </span>
+          )}
         </p>
       </div>
 
@@ -269,6 +305,25 @@ export default function PlanResultsPage() {
                     >
                       {stop.name}
                     </button>
+                  </div>
+
+                  {/* Bloei, toegang, drukte, fotoscore */}
+                  <div className="mb-1.5 flex flex-wrap gap-1">
+                    {isBloomStatus(stop.bloom_status) && <BloomBadge status={stop.bloom_status} />}
+                    {stop.access_type && ACCESS[stop.access_type] && (
+                      <Badge tone={ACCESS[stop.access_type].tone}>{t(ACCESS[stop.access_type].key)}</Badge>
+                    )}
+                    {stop.crowd_score != null && CROWD[stop.crowd_score - 1] && (
+                      <Badge tone={CROWD[stop.crowd_score - 1].tone} icon={<Users size={11} aria-hidden />}>
+                        {t(CROWD[stop.crowd_score - 1].key)}
+                      </Badge>
+                    )}
+                    {stop.photo_score != null && (
+                      <Badge icon={<Camera size={11} aria-hidden />}>
+                        <span className="sr-only">{t("location.photo_score")} </span>
+                        <span className="font-mono">{stop.photo_score}/5</span>
+                      </Badge>
+                    )}
                   </div>
 
                   {/* Redenen */}

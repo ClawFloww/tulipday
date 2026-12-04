@@ -19,7 +19,7 @@ function loc(category: string, lat: number, lng: number, extra: Partial<Location
   return {
     id: `loc-${n}`, title: `${category} ${n}`, slug: null,
     latitude: lat, longitude: lng, category,
-    bloom_status: null, access_type: "public_access", photo_score: 6, image_url: null, opening_hours: null,
+    bloom_status: null, access_type: "public_access", photo_score: 3, crowd_score: null, image_url: null, opening_hours: null,
     ...extra,
   };
 }
@@ -28,9 +28,9 @@ function loc(category: string, lat: number, lng: number, extra: Partial<Location
 // Zonder vibe-ankers verdringen de velden alle andere categorieën.
 const LOCATIONS: LocationCandidate[] = [
   ...Array.from({ length: 12 }, (_, i) =>
-    loc("flower_field", 52.25 + i * 0.004, 4.55 + (i % 4) * 0.004, { bloom_status: "peak", photo_score: 9 })),
+    loc("flower_field", 52.25 + i * 0.004, 4.55 + (i % 4) * 0.004, { bloom_status: "peak", photo_score: 5 })),
   ...Array.from({ length: 8 }, (_, i) =>
-    loc("flower_field", 52.29 + i * 0.003, 4.575 + (i % 3) * 0.003, { bloom_status: "blooming", photo_score: 8 })),
+    loc("flower_field", 52.29 + i * 0.003, 4.575 + (i % 3) * 0.003, { bloom_status: "blooming", photo_score: 4 })),
   loc("photo_spot", 52.262, 4.561),
   loc("attraction", 52.271, 4.546), // Keukenhof-gebied
   loc("attraction", 52.228, 4.522), // Sassenheim
@@ -211,5 +211,28 @@ describe("isCandidate", () => {
 
   it("houdt plekken zonder openingstijden", () => {
     expect(isCandidate(loc("attraction", 52.25, 4.55), monday)).toBe(true);
+  });
+});
+
+describe("stopgegevens en fotoscore", () => {
+  it("geeft bloei, toegang, drukte en fotoscore door aan elke stop", () => {
+    const field = loc("flower_field", 52.25, 4.55, { bloom_status: "peak", access_type: "roadside_only", crowd_score: 2, photo_score: 4 });
+    const stop = planWith([field], {}).stops[0];
+    expect(stop).toMatchObject({ bloom_status: "peak", access_type: "roadside_only", crowd_score: 2, photo_score: 4 });
+  });
+
+  it("rekent fotoscore op een schaal van 1-5", () => {
+    const profile: PlannerProfile = { group: "couple", time: "full", transport: "cycling", vibes: ["bloemen"], pace: "normal" };
+    const top = scoreLocation(loc("flower_field", 52.25, 4.55, { photo_score: 5 }), profile);
+    const low = scoreLocation(loc("flower_field", 52.25, 4.55, { photo_score: 1 }), profile);
+    expect(top.score - low.score).toBeCloseTo(0.15 * (5 - 1) / 5);
+  });
+
+  it("noemt een plek alleen uniek als hij mooi én rustig is", () => {
+    const profile: PlannerProfile = { group: "solo", time: "full", transport: "cycling", vibes: [], pace: "normal" };
+    const reasons = (extra: Partial<LocationCandidate>) => scoreLocation(loc("photo_spot", 52.25, 4.55, extra), profile).reasons;
+    expect(reasons({ photo_score: 5, crowd_score: 1 })).toContain("reason_unique");
+    expect(reasons({ photo_score: 5, crowd_score: 4 })).not.toContain("reason_unique");
+    expect(reasons({ photo_score: 2, crowd_score: 1 })).not.toContain("reason_unique");
   });
 });
