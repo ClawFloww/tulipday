@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BackButton } from "./BackButton";
 
 export const metadata = {
   title: "Privacy Policy — TulipDay",
@@ -58,12 +58,12 @@ export default function PrivacyPage() {
     }}>
       {/* Header */}
       <div style={{
+        position: "relative",
         backgroundColor: BRAND,
-        padding: "48px 24px 32px",
+        padding: "calc(env(safe-area-inset-top) + 48px) 24px 32px",
         textAlign: "center",
       }}>
-        <Image src="/logo.png" alt="" width={56} height={56}
-               style={{ margin: "0 auto 8px", borderRadius: 14 }} />
+        <BackButton />
         <h1 style={{ fontSize: 28, fontWeight: 800, color: "#fff", margin: 0 }}>
           TulipDay
         </h1>
