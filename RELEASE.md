@@ -258,6 +258,8 @@ Maak ze in de simulator **iPhone 17 Pro Max** (1320 × 2868), in het Nederlands 
 In de simulator: **File → Save Screen** of `xcrun simctl io booted screenshot scherm.png`.
 De app is alleen voor iPhone, dus geen iPad-screenshots nodig.
 
+**Klaar (5 december 2026):** `store-assets/ios/nl/` en `store-assets/ios/en/`, 6 per taal, 1320 × 2868, JPEG zonder alfakanaal (Apple weigert screenshots met transparantie). Gemaakt buiten het bloeiseizoen, dus zonder bloeistatus. Maak ze in april opnieuw voor een kleurrijkere set. Bij Engels is de locatiekaart op de kaart gebruikt i.p.v. de detailpagina, omdat beschrijvingen uit de database alleen in het Nederlands zijn.
+
 ### Android (minimaal 2)
 - Dezelfde schermen, minimaal 1080 × 1920 px
 
