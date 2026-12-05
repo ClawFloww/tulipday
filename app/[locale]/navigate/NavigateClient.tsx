@@ -4,7 +4,8 @@
 // NavigationView. Drie ingangen:
 //  • ?slug=…            presetroute uit Supabase; de BRouter-lijn wordt ongewijzigd
 //                        gevolgd en de afslagen komen uit diezelfde lijn
-//  • ?generated=true    plannerroute uit localStorage; OSRM legt de weg langs de stops
+//  • ?generated=true    planner- of zelf getekende route uit localStorage; OSRM legt
+//                        de weg langs de punten
 //  • ?dest=lat,lng&name=…  één locatie (vanaf "Navigeer hierheen"), via OSRM
 // Bij route en planner kiest de gebruiker eerst het startpunt; daarna komt er
 // een aanrijdroute (OSRM) van dat punt naar het begin van de route.
@@ -96,7 +97,8 @@ export default function NavigateClient() {
         const { route, activity } = JSON.parse(stored) as {
           route: {
             name: string;
-            fields: Array<{ id: string; name: string; lat: number; lng: number }>;
+            // category ontbreekt bij de planner (bollenvelden); "destination" bij een getekende route
+            fields: Array<{ id: string; name: string; lat: number; lng: number; category?: string }>;
             geometry: { coordinates: LngLat[] };
             estimatedMinutes: number;
           };
@@ -104,7 +106,9 @@ export default function NavigateClient() {
         };
         const mode: TravelMode = activity === "cycling" ? "bike" : activity === "walking" ? "walk" : "car";
         const stops: NavStop[] = route.fields.map((f) => ({
-          id: f.id, name: f.name, lat: f.lat, lng: f.lng, category: "flower_field", location_id: f.id,
+          id: f.id, name: f.name, lat: f.lat, lng: f.lng,
+          category:    f.category ?? "flower_field",
+          location_id: f.category ? undefined : f.id,
         }));
         // De opgeslagen geometrie zijn rechte lijnen tussen de stops; OSRM legt de echte weg
         const routed = await fetchOsrmRoute(route.geometry.coordinates, mode);

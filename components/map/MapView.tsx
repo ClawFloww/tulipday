@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import type { Location } from "@/lib/types";
 import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
-  Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Image as ImageIcon, type LucideIcon,
+  Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, Image as ImageIcon, type LucideIcon,
 } from "lucide-react";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { useT } from "@/lib/i18n-context";
@@ -35,6 +35,9 @@ const HALO_LAYER_ID    = "selected-halo";
 
 // Ruimte voor de zwevende filterbalk bovenaan
 const TOP_PADDING = 110;
+
+// Zelfde sleutel als de planner: de navigatiepagina leest hem via ?generated=true
+const ACTIVE_ROUTE_KEY = "tulipday_active_route";
 
 // ─── Route browser constants ──────────────────────────────────────────────────
 
@@ -192,14 +195,20 @@ function RoutesPanel({
   result,
   loading,
   waypointCount,
+  travel,
+  onTravelChange,
   onClear,
   onSave,
+  onStart,
 }: {
   result: RouteResult | null;
   loading: boolean;
   waypointCount: number;
+  travel: keyof RouteResult;
+  onTravelChange: (travel: keyof RouteResult) => void;
   onClear: () => void;
   onSave: () => void;
+  onStart: () => void;
 }) {
   const { t } = useT();
   return (
@@ -232,9 +241,19 @@ function RoutesPanel({
           <div className="space-y-1.5 pb-1">
             {TRAVEL_ROWS.map(({ key, label, Icon }) => {
               const r = result?.[key];
+              const active = key === travel;
               return (
-                <div key={key} className="flex items-center gap-3 rounded-xl bg-surface-3 px-3 py-2.5">
-                  <Icon size={18} className="text-ink-2" aria-hidden />
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onTravelChange(key)}
+                  disabled={!r}
+                  aria-pressed={active}
+                  className={`flex min-h-touch w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition-colors duration-fast
+                              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50
+                              ${active ? "border-primary bg-primary-subtle" : "border-transparent bg-surface-3"}`}
+                >
+                  <Icon size={18} className={active ? "text-primary" : "text-ink-2"} aria-hidden />
                   <span className="flex-1 text-label text-ink">{t(label)}</span>
                   {r ? (
                     <span className="font-mono text-label text-ink">
@@ -244,11 +263,16 @@ function RoutesPanel({
                   ) : (
                     <span className="text-caption text-ink-3">—</span>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
         )}
+
+        <Button fullWidth className="mt-2" onClick={onStart} disabled={loading || !result?.[travel]}
+                icon={<Navigation size={16} aria-hidden />}>
+          {t("map.start_route")}
+        </Button>
       </div>
     </div>
   );
@@ -379,6 +403,7 @@ export default function MapView() {
   const [waypoints,    setWaypoints]    = useState<[number, number][]>([]);
   const [routeResult,  setRouteResult]  = useState<RouteResult | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
+  const [drawTravel,   setDrawTravel]   = useState<keyof RouteResult>("cycling");
 
   // Save sheet state
   const [showSaveSheet, setShowSaveSheet] = useState(false);
@@ -539,17 +564,18 @@ export default function MapView() {
     ]).then(([walking, cycling, driving]) => {
       setRouteResult({ walking, cycling, driving });
       setRouteLoading(false);
-
-      // Draw cycling route geometry on map
-      const map = mapRef.current;
-      if (!map || !mapReadyRef.current) return;
-      if (cycling?.geometry.type === "LineString") {
-        setRouteLines(map, DRAW_SOURCE_ID, [
-          { id: "draw", coords: cycling.geometry.coordinates as [number, number][], selected: true },
-        ]);
-      }
     });
   }, [waypoints, drawMode]);
+
+  // ── Getekende route tonen voor het gekozen vervoer ──
+  useEffect(() => {
+    const map = mapRef.current;
+    const geometry = routeResult?.[drawTravel]?.geometry;
+    if (!map || !mapReadyRef.current || geometry?.type !== "LineString") return;
+    setRouteLines(map, DRAW_SOURCE_ID, [
+      { id: "draw", coords: geometry.coordinates as [number, number][], selected: true },
+    ]);
+  }, [routeResult, drawTravel]);
 
   // ── Clear drawing ──
   const clearDrawing = useCallback(() => {
@@ -649,10 +675,10 @@ export default function MapView() {
   const openSaveSheet = useCallback(() => {
     const d = new Date();
     const label = d.toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
-    setSaveName(`Mijn route · ${label}`);
+    setSaveName(`${t("map.my_route")} · ${label}`);
     setSaveConfirmed(false);
     setShowSaveSheet(true);
-  }, []);
+  }, [t]);
 
   const confirmSave = useCallback(() => {
     if (!routeResult || !saveName.trim()) return;
@@ -666,6 +692,23 @@ export default function MapView() {
     setSaveConfirmed(true);
     setTimeout(() => setShowSaveSheet(false), 1200);
   }, [routeResult, saveName, waypoints]);
+
+  // ── Getekende route direct navigeren (zelfde ingang als de planner) ──
+  const startDrawnRoute = useCallback(() => {
+    const chosen = routeResult?.[drawTravel];
+    const end = waypoints[waypoints.length - 1];
+    if (!chosen || !end) return;
+    localStorage.setItem(ACTIVE_ROUTE_KEY, JSON.stringify({
+      route: {
+        name:             t("map.my_route"),
+        fields:           [{ id: "custom-end", name: t("navigation.destination"), lng: end[0], lat: end[1], category: "destination" }],
+        geometry:         { coordinates: waypoints },
+        estimatedMinutes: Math.round(chosen.duration / 60),
+      },
+      activity: drawTravel,
+    }));
+    router.push(`/${locale}/navigate?generated=true`);
+  }, [routeResult, drawTravel, waypoints, t, router, locale]);
 
   // ── Routes op de kaart: geselecteerde in merkrood, de rest gedimd ──
   const syncRouteLines = useCallback(() => {
@@ -1120,8 +1163,11 @@ export default function MapView() {
           result={routeResult}
           loading={routeLoading}
           waypointCount={waypoints.length}
+          travel={drawTravel}
+          onTravelChange={setDrawTravel}
           onClear={clearDrawing}
           onSave={openSaveSheet}
+          onStart={startDrawnRoute}
         />
       )}
 

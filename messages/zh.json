@@ -196,6 +196,7 @@
     "travel_times": "行程时间",
     "points_count": "地图上 {count} 个点",
     "clear_route": "清除路线",
+    "my_route": "我的路线",
     "routes_count": "{count} 条路线",
     "hide_photos": "隐藏照片",
     "show_photos": "显示照片",
