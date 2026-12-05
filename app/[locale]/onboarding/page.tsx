@@ -242,7 +242,7 @@ export default function OnboardingPage() {
                 {tl("continue")}
               </Button>
               <p className="text-center text-caption pb-4 text-ink-3">
-                v{TERMS_VERSION} · {TERMS_DATE} · info@tulipday.online
+                v{TERMS_VERSION} · {TERMS_DATE} · hello@tulipday.online
               </p>
             </motion.div>
 

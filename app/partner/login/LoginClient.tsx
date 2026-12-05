@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PartnerHeader } from "@/components/partner/PartnerHeader";
 
-const CONTACT_EMAIL = "info@tulipday.online";
+const CONTACT_EMAIL = "hello@tulipday.online";
 
 type Status = "idle" | "sending" | "sent";
 

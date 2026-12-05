@@ -22,7 +22,7 @@ import { OperationalUpdateForm } from "@/components/partner/OperationalUpdateFor
 import { BloomUpdateForm } from "@/components/partner/BloomUpdateForm";
 import type { CurrentBloomStatus, CurrentOperationalStatus, PartnerSession } from "@/lib/partner/types";
 
-const CONTACT_EMAIL = "info@tulipday.online";
+const CONTACT_EMAIL = "hello@tulipday.online";
 
 interface Props {
   session: PartnerSession;

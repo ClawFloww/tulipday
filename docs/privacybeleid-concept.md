@@ -5,7 +5,7 @@
 >
 > **Nog in te vullen of te beslissen** (gemarkeerd met ⚠️ in de tekst):
 > 1. Bedrijfsgegevens: handelsnaam, adres, KvK-nummer (§1).
-> 2. Eén contactadres kiezen: de app gebruikt nu zowel `info@tulipday.online` als `hello@tulipday.online`.
+> 2. ~~Eén contactadres kiezen~~ — besloten op 5 december 2026: `hello@tulipday.online`.
 > 3. Supabase-regio bevestigen (Supabase-dashboard → Project Settings → General → Region). Dit concept gaat uit van een EU-regio.
 > 4. Bewaartermijnen (§7): er bestaat nu **geen enkele automatische opschoning**. De termijnen hieronder zijn voorstellen; ze moeten nog gebouwd worden óf de tekst moet worden aangepast.
 > 5. Resend en In-App Purchase (RevenueCat) staan erin omdat ze gepland zijn. Haal ze weg als ze bij publicatie nog niet live zijn.
@@ -20,7 +20,7 @@
 TulipDay is een app en website (tulipday.online) waarmee je bollenvelden, bloeistatussen en routes in de Bollenstreek ontdekt.
 
 Verwerkingsverantwoordelijke: ⚠️ [handelsnaam], [adres], [postcode en plaats], KvK-nummer [nummer].
-Contact over privacy: ⚠️ [info@tulipday.online of hello@tulipday.online].
+Contact over privacy: hello@tulipday.online.
 
 ## 2. Kort samengevat
 

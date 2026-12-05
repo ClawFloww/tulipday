@@ -29,7 +29,7 @@ Zie: openstreetmap.org/copyright
 TulipDay is niet aansprakelijk voor onjuiste bloeistatus-informatie, schade door routes, technische storingen of inhoud van andere gebruikers.
 
 8. Toepasselijk recht
-Nederlands recht is van toepassing. Contact: info@tulipday.online`;
+Nederlands recht is van toepassing. Contact: hello@tulipday.online`;
 
 export const PRIVACYBELEID = `Dit is een samenvatting. Het volledige privacybeleid staat op tulipday.online/privacy.
 
@@ -50,7 +50,7 @@ Wij verkopen geen gegevens en delen ze niet voor commerciële doeleinden. Wij ge
 
 4. Jouw rechten (AVG)
 Je hebt recht op inzage, verbetering, verwijdering, bezwaar en dataportabiliteit.
-Ben je ingelogd, dan verwijder je je account en wat eraan hangt zelf via Account → Account verwijderen. Andere verzoeken via: info@tulipday.online (reactie binnen 30 dagen).
+Ben je ingelogd, dan verwijder je je account en wat eraan hangt zelf via Account → Account verwijderen. Andere verzoeken via: hello@tulipday.online (reactie binnen 30 dagen).
 
 5. Bewaartermijnen
 - Je account, opgeslagen plekken en seizoenspas: tot je je account verwijdert.
@@ -60,7 +60,7 @@ Ben je ingelogd, dan verwijder je je account en wat eraan hangt zelf via Account
 TulipDay gebruikt geen tracking-cookies en deelt geen data met advertentienetwerken.
 
 7. Contact en klachten
-Vragen of klachten? Mail naar info@tulipday.online of dien een klacht in bij de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl).`;
+Vragen of klachten? Mail naar hello@tulipday.online of dien een klacht in bij de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl).`;
 
 // ── Engelse versies (voor alle niet-NL locales) ───────────────────────────────
 
@@ -88,7 +88,7 @@ See: openstreetmap.org/copyright
 TulipDay is not liable for incorrect bloom-status information, damage caused by routes, technical failures, or content uploaded by other users.
 
 8. Applicable law
-Dutch law applies. Contact: info@tulipday.online`;
+Dutch law applies. Contact: hello@tulipday.online`;
 
 export const PRIVACY_POLICY = `This is a summary. The full privacy policy is at tulipday.online/privacy.
 
@@ -109,7 +109,7 @@ We do not sell data or share it for commercial purposes. We use Supabase (databa
 
 4. Your rights (GDPR)
 You have the right to access, correction, deletion, objection and data portability.
-If you are signed in, you can delete your account and everything linked to it yourself via Account → Delete account. Other requests via: info@tulipday.online (response within 30 days).
+If you are signed in, you can delete your account and everything linked to it yourself via Account → Delete account. Other requests via: hello@tulipday.online (response within 30 days).
 
 5. Retention periods
 - Your account, saved places and season pass: until you delete your account.
@@ -119,7 +119,7 @@ If you are signed in, you can delete your account and everything linked to it yo
 TulipDay does not use tracking cookies and does not share data with advertising networks.
 
 7. Contact and complaints
-Questions or complaints? Email info@tulipday.online or file a complaint with the Dutch Data Protection Authority (autoriteitpersoonsgegevens.nl).`;
+Questions or complaints? Email hello@tulipday.online or file a complaint with the Dutch Data Protection Authority (autoriteitpersoonsgegevens.nl).`;
 
 // ── Veldetiquette ─────────────────────────────────────────────────────────────
 
