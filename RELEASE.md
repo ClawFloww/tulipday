@@ -13,11 +13,11 @@ npm run release:android  # Next build → cap sync → opent Android Studio
 
 ### 1. Apple Developer account
 - Ga naar [developer.apple.com](https://developer.apple.com) → inloggen met Apple ID
-- Koop membership (€99/jaar) als je die nog niet hebt
+- Koop membership ($99/jaar) als je die nog niet hebt
 - Maak een **App ID** aan: `nl.tulipday.app`
 
 ### 2. Xcode signing
-1. Open `ios/App/App.xcworkspace` in Xcode (niet `.xcodeproj`)
+1. Open `ios/App/App.xcodeproj` in Xcode (Capacitor 8 gebruikt Swift Package Manager, er is geen `.xcworkspace`)
 2. Klik op **App** in de Project Navigator
 3. Tab **Signing & Capabilities**
 4. Vink **Automatically manage signing** aan
@@ -88,90 +88,179 @@ npm run release:android  # Next build → cap sync → opent Android Studio
 
 ## Store listing teksten
 
-### App naam
+Bijgewerkt op 5 december 2026. Geen emoji, geen merknamen van anderen (dus geen Keukenhof of Tinder:
+richtlijn 2.3.7) en geen woord over de seizoenspas of de website-betaling (richtlijn 3.1.1).
+Limieten tussen haakjes; de huidige lengte staat erachter.
+
+### App Store Connect: algemeen
+| Veld | Waarde |
+|---|---|
+| Naam (30) | `TulipDay` |
+| Bundle ID | `nl.tulipday.app` |
+| SKU | `tulipday-nl-001` |
+| Primaire taal | Nederlands |
+| Extra taal | Engels (VK). Controleer in App Store Connect of die in de Nederlandse winkel meetelt voor zoekwoorden; anders Engels (VS) |
+| Categorie | Reizen (primair), Navigatie (secundair) |
+| Prijs | Gratis, geen in-app aankopen |
+| Apparaten | Alleen iPhone |
+| Privacybeleid-URL | `https://tulipday.online/privacy` |
+| Support-URL | `https://tulipday.online/privacy` (bevat het contactadres) — beter: een eigen supportpagina |
+| Marketing-URL | `https://tulipday.online` |
+| Copyright | `2026 TulipDay` |
+
+### Nederlands
+
+**Ondertitel (30)** — 28
 ```
-TulipDay
-```
-
-### Ondertitel (iOS, max 30 tekens)
-```
-Ontdek bloeiende bollenvelden
-```
-
-### Beschrijving (NL)
-```
-Ontdek de mooiste bloeiende bollenvelden in de Bollenstreek. TulipDay laat je in één oogopslag zien welke velden nu in volle bloei staan, bijna bloeien of al uitgebloeid zijn.
-
-✦ SWIPE-KAARTEN — Veeg rechts voor velden die je wil bezoeken, links voor overslaan. Net als Tinder, maar dan voor tulpenvelden.
-
-✦ INTERACTIEVE KAART — Bekijk alle velden op een kaart met bloom-status filters. Clusters zoomen automatisch in bij aanraken.
-
-✦ ECHTE FOTO'S — Bekijk en upload foto's van actieve bezoekers. Bloei-bevestigingen helpen de statussen actueel te houden.
-
-✦ ROUTES — Volg samengestelde dagroutes langs de mooiste velden in de regio.
-
-✦ NAVIGATIE — Eén tik voor routebeschrijving via Google Maps.
-
-✦ MEERDERE TALEN — Nederlands, Engels, Duits, Frans, Spaans en Chinees.
-
-Perfect voor toeristen én locals tijdens het tulpenseizoen (maart–mei).
+Bollenvelden, bloei & routes
 ```
 
-### Beschrijving (EN)
+**Promotietekst (170)** — los aan te passen zonder nieuwe review
 ```
-Discover the most beautiful blooming bulb fields in the Dutch Bollenstreek flower region. TulipDay shows you at a glance which fields are in full bloom, almost blooming, or already past their peak.
-
-✦ SWIPE CARDS — Swipe right for fields you want to visit, left to skip. Like Tinder, but for tulip fields.
-
-✦ INTERACTIVE MAP — View all fields on a map with bloom status filters and automatic clustering.
-
-✦ REAL PHOTOS — Browse and upload photos from active visitors. Bloom confirmations keep statuses up to date.
-
-✦ ROUTES — Follow curated day routes along the most beautiful fields in the region.
-
-✦ NAVIGATION — One tap to get directions via Google Maps.
-
-✦ MULTI-LANGUAGE — Dutch, English, German, French, Spanish, and Chinese.
-
-Perfect for tourists and locals during tulip season (March–May).
+Krokussen vanaf februari, hyacinten en tulpen in april en mei. Plan nu al je dag in de Bollenstreek en zie straks live welke velden in bloei staan.
 ```
 
-### Keywords (iOS, komma-gescheiden, max 100 tekens)
+**Trefwoorden (100)** — woorden uit naam en ondertitel tellen al mee, dus niet herhaald
 ```
-tulpen,bollenvelden,bloei,bollenstreek,keukenhof,lisse,tulip,bloemen,flower fields
+tulpen,tulpenvelden,bollenstreek,lisse,hillegom,noordwijk,sassenheim,fietsroute,wandelroute,bloemen
 ```
 
-### Privacy Policy URL
-> Maak een simpele pagina aan op bijv. `tulipday.app/privacy` of gebruik Termly/iubenda.
-> De app verzamelt: anonieme session-ID, locatie (alleen in-app), vrijwillig geüploade foto's.
+**Beschrijving (4000)**
+```
+TulipDay is je gids voor de Bollenstreek. Zie welke bollenvelden nu bloeien, plan in een paar tikken je dag en laat je met gesproken aanwijzingen langs de mooiste velden leiden.
 
-### Support URL
-> Bijv. `tulipday.app/support` of een e-mailadres
+ZIEN WAT ER NU BLOEIT
+Bezoekers en kwekers geven de bloei door: net begonnen, in bloei, op z'n mooist of uitgebloeid. Zo weet je voor vertrek waar het de moeite waard is.
+
+VELDEN ONTDEKKEN
+Veeg door foto's van bollenvelden en bewaar de plekken die je wilt zien. Op de kaart vind je velden, fotoplekken, horeca en parkeerplaatsen rond Lisse, Hillegom, Sassenheim, Noordwijk, Noordwijkerhout, Voorhout en De Zilk.
+
+JE DAG IN VIJF VRAGEN
+Met wie ga je, hoeveel tijd heb je, loop, fiets of rijd je, waar heb je zin in en in welk tempo? De planner maakt er een route van die in je tijd past.
+
+ROUTES EN NAVIGATIE
+Wandel- en fietsroutes langs de velden, met navigatie in de app: gesproken afslagen, een nieuwe route als je een afslag mist en een seintje als je een bollenveld nadert.
+
+FIETSWEER EN MEER
+Zie hoe het fietsweer vandaag en de komende dagen is, vind een fietsverhuur en volg de Bloemencorso.
+
+DEEL WAT JE ZIET
+Upload je eigen foto's van een veld en meld de bloei, zodat anderen weten wat ze kunnen verwachten.
+
+MET RESPECT VOOR DE VELDEN
+Bollenvelden zijn het werk van kwekers. TulipDay geeft tips om ze te bekijken zonder schade: blijf op de paden en pluk geen bloemen.
+
+In zes talen: Nederlands, Engels, Duits, Frans, Spaans en Chinees. Je hebt geen account nodig.
+```
+
+### English (U.K.)
+
+**Subtitle (30)**
+```
+Tulip fields, bloom & routes
+```
+
+**Promotional text (170)**
+```
+Crocuses from February, hyacinths and tulips in April and May. Plan your day in the Dutch bulb region now and see live which fields are in bloom.
+```
+
+**Keywords (100)**
+```
+tulips,flowers,netherlands,holland,lisse,bulb region,cycling,bike route,walking,day trip,spring
+```
+
+**Description (4000)**
+```
+TulipDay is your guide to the Dutch bulb region (Bollenstreek). See which flower fields are blooming right now, plan your day in a few taps and let spoken directions lead you past the most beautiful fields.
+
+SEE WHAT'S BLOOMING NOW
+Visitors and growers report the bloom: just starting, blooming, at its peak or fading. So you know before you leave where it's worth going.
+
+DISCOVER FIELDS
+Swipe through photos of flower fields and save the places you want to see. The map shows fields, photo spots, places to eat and parking around Lisse, Hillegom, Sassenheim, Noordwijk, Noordwijkerhout, Voorhout and De Zilk.
+
+YOUR DAY IN FIVE QUESTIONS
+Who are you going with, how much time do you have, will you walk, cycle or drive, what are you in the mood for and at what pace? The planner turns it into a route that fits your time.
+
+ROUTES AND NAVIGATION
+Walking and cycling routes past the fields, with in-app navigation: spoken turns, a new route when you miss a turn and a heads-up when you approach a flower field.
+
+CYCLING WEATHER AND MORE
+Check the cycling weather for today and the coming days, find a bike rental and follow the Flower Parade (Bloemencorso).
+
+SHARE WHAT YOU SEE
+Upload your own photos of a field and report the bloom, so others know what to expect.
+
+RESPECT THE FIELDS
+Flower fields are the work of growers. TulipDay gives tips for enjoying them without damage: stay on the paths and don't pick the flowers.
+
+Available in six languages: Dutch, English, German, French, Spanish and Chinese. No account needed.
+```
+
+### Notities voor de reviewer (App Review Information, Engels)
+Geen demo-account nodig: zet "Sign-in required" uit.
+```
+TulipDay works without signing in: open the app, choose a language and everything is available. Sign in with Apple and email sign-in are optional (Profile > Account) and only sync saved places between devices. To test account deletion: sign in, then Profile > Account > Delete account.
+
+Location is requested only when a feature needs it (nearby fields, weather, navigation), "while using the app" only. To try navigation: Routes > open a route > Start route. The app is made for the Bollenstreek in the Netherlands; with a location far away, set the simulated location to Lisse, Netherlands (52.257, 4.557) for realistic directions.
+
+Photos uploaded by users are reviewed by us before they become visible.
+
+Bloom statuses are reported by visitors and growers from February to May. Outside the season fields show no bloom status and the home screen shows a countdown to the season.
+
+The app contains no purchases and no links to purchases. Users who bought a season pass on our website see a few extra routes when signed in with the same account.
+```
+De laatste alinea is eerlijk tegenover Apple, maar kan vragen oproepen over richtlijn 3.1.3. Weglaten mag;
+dan ziet de reviewer gewoon de gratis routes.
+
+### Leeftijdsclassificatie
+Alle vragen "Geen" / "Nee" → **4+**. Bij "Door gebruikers gegenereerde inhoud" eerlijk "Ja": gebruikers
+uploaden foto's. Die verschijnen pas na goedkeuring in het beheerpaneel (`status = 'approved'`), wat
+past bij richtlijn 1.2.
+
+### Privacylabel (App Privacy)
+Gelijk houden met `app/privacy/page.tsx` en `ios/App/App/PrivacyInfo.xcprivacy`. Tracking: **Nee**.
+
+| Gegevenstype | Gekoppeld aan gebruiker | Doel |
+|---|---|---|
+| Contactgegevens → E-mailadres | Ja | App-functionaliteit (alleen bij inloggen) |
+| Identificatoren → Gebruikers-ID | Ja | App-functionaliteit |
+| Gebruikersinhoud → Foto's of video's | Ja | App-functionaliteit |
+| Gebruikersinhoud → Overige (bloeimeldingen) | Ja | App-functionaliteit |
+| Aankopen → Aankoopgeschiedenis (seizoenspas) | Ja | App-functionaliteit |
+| Gebruiksgegevens → Productinteractie | Nee | Analyse |
+
+Locatie: **niet** opgeven. De app bewaart geen locatie; de positie gaat alleen in het moment zelf naar
+de routeservice en het weer, en Apple telt dat niet als verzamelen.
+
+### Open punten vóór indienen
+- **Support-URL**: nu de privacypagina; een eigen pagina met contact en veelgestelde vragen is netter.
+- **Gebruiksvoorwaarden en korte privacytekst bij de eerste start** (`constants/legal.ts`) noemen nog
+  betalingen via de App Store en "locatie wordt nooit gedeeld". Dat klopt niet meer.
+- **Foto's melden**: foto's worden vooraf gekeurd en het contactadres staat in de app. Een meldknop bij
+  een foto heeft de app niet; vraagt Apple erom (richtlijn 1.2), dan is dat het eerste wat erbij moet.
+- **Concept-privacybeleid** `docs/privacybeleid-concept.md` (v1.1) heeft nog open beslissingen
+  (bedrijfsgegevens, één contactadres, Supabase-regio, bewaartermijnen).
 
 ---
 
 ## Screenshot vereisten
 
-### iPhone (vereist: 6.9" = iPhone 16 Pro Max)
-Maak screenshots in de Simulator of op een echte iPhone 16 Pro Max:
-1. Discover swipe-kaarten (met een mooi veld bovenaan)
-2. Kaartpagina met clusters
-3. Locatie detail met foto's
-4. Routes overzicht
+### iPhone 6,9" (verplicht)
+Maak ze in de simulator **iPhone 17 Pro Max** (1320 × 2868), in het Nederlands en in het Engels:
+1. Home met de bloei van vandaag
+2. Velden ontdekken (veegkaarten)
+3. Kaart met velden en een route
+4. Planner-resultaat ("Jouw dag")
+5. Navigatie onderweg
+6. Locatie met foto's en bloeistatus
 
-### iPad (optioneel maar aangeraden)
-Als je iPad wil ondersteunen: 12.9" screenshots
+In de simulator: **File → Save Screen** of `xcrun simctl io booted screenshot scherm.png`.
+De app is alleen voor iPhone, dus geen iPad-screenshots nodig.
 
-### Android (vereist: min 2 screenshots)
-- Dezelfde schermen als iOS
-- Formaat: min 1080×1920 px
-
----
-
-## App Store categorieën
-
-- **Primary**: Travel
-- **Secondary**: Reference
+### Android (minimaal 2)
+- Dezelfde schermen, minimaal 1080 × 1920 px
 
 ---
 
