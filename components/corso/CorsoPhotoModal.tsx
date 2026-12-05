@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { X, Heart, Flag, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence, type PanInfo } from "framer-motion";
+import { useT } from "@/lib/i18n-context";
 import type { CorsoPhoto } from "@/hooks/useCorsoPhotos";
 
 interface Props {
@@ -17,16 +18,19 @@ interface Props {
   likedIds:     Set<string>;
 }
 
-function timeAgo(iso: string): string {
+type T = (key: string, params?: Record<string, string | number>) => string;
+
+function timeAgo(iso: string, t: T): string {
   const secs = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (secs < 60)   return `${secs}s geleden`;
-  if (secs < 3600) return `${Math.floor(secs / 60)}m geleden`;
-  return `${Math.floor(secs / 3600)}u geleden`;
+  if (secs < 60)   return t("corso.seconds_ago", { n: secs });
+  if (secs < 3600) return t("corso.minutes_ago", { n: Math.floor(secs / 60) });
+  return t("corso.hours_ago", { n: Math.floor(secs / 3600) });
 }
 
 export function CorsoPhotoModal({
   photos, initialIndex, onClose, onLike, onReport, likedIds,
 }: Props) {
+  const { t } = useT();
   const [index, setIndex] = useState(initialIndex);
   const photo   = photos[index];
   const canPrev = index > 0;
@@ -65,12 +69,12 @@ export function CorsoPhotoModal({
               </p>
             )}
             <p className="text-white/50 text-xs mt-0.5">
-              {photo.stop_naam && `${photo.stop_naam} · `}{timeAgo(photo.created_at)}
+              {photo.stop_naam && `${photo.stop_naam} · `}{timeAgo(photo.created_at, t)}
             </p>
           </div>
           <button
             onClick={onClose}
-            aria-label="Sluiten"
+            aria-label={t("common.close")}
             className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white flex-shrink-0"
           >
             <X size={18} />
@@ -87,7 +91,7 @@ export function CorsoPhotoModal({
         >
           <Image
             src={photo.image_url}
-            alt={photo.caption ?? "Corso foto"}
+            alt={photo.caption ?? t("corso.photo_alt")}
             width={800}
             height={1000}
             className="w-full h-auto max-h-[70vh] object-contain rounded-xl"
@@ -101,6 +105,7 @@ export function CorsoPhotoModal({
           {canPrev ? (
             <button
               onClick={() => setIndex((i) => i - 1)}
+              aria-label={t("corso.previous_photo")}
               className="w-10 h-10 rounded-full bg-black/40 flex items-center justify-center text-white pointer-events-auto active:scale-90 transition-transform"
             >
               <ChevronLeft size={20} />
@@ -109,6 +114,7 @@ export function CorsoPhotoModal({
           {canNext ? (
             <button
               onClick={() => setIndex((i) => i + 1)}
+              aria-label={t("corso.next_photo")}
               className="w-10 h-10 rounded-full bg-black/40 flex items-center justify-center text-white pointer-events-auto active:scale-90 transition-transform"
             >
               <ChevronRight size={20} />
@@ -125,7 +131,7 @@ export function CorsoPhotoModal({
             }`}
           >
             <Heart size={22} className={likedIds.has(photo.id) ? "fill-red-400" : ""} />
-            {photo.likes > 0 ? photo.likes : "Like"}
+            {photo.likes > 0 ? photo.likes : t("corso.like")}
           </button>
 
           <span className="text-white/30 text-xs tabular-nums">
@@ -136,7 +142,7 @@ export function CorsoPhotoModal({
             onClick={() => { onReport(photo.id); onClose(); }}
             className="flex items-center gap-2 text-sm font-bold text-white/40 hover:text-danger transition-colors active:scale-90"
           >
-            <Flag size={18} /> Melden
+            <Flag size={18} /> {t("corso.report")}
           </button>
         </div>
       </motion.div>

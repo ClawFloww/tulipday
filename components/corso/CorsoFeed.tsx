@@ -6,16 +6,19 @@ import { useState, useCallback } from "react";
 import Image from "next/image";
 import { Camera, Heart, Flag, MoreHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useT } from "@/lib/i18n-context";
 import { useCorsoPhotos, type CorsoPhoto } from "@/hooks/useCorsoPhotos";
 import { CorsoPhotoModal } from "./CorsoPhotoModal";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function timeAgo(iso: string): string {
+type T = (key: string, params?: Record<string, string | number>) => string;
+
+function timeAgo(iso: string, t: T): string {
   const secs = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (secs < 60)   return `${secs}s geleden`;
-  if (secs < 3600) return `${Math.floor(secs / 60)}m geleden`;
-  return `${Math.floor(secs / 3600)}u geleden`;
+  if (secs < 60)   return t("corso.seconds_ago", { n: secs });
+  if (secs < 3600) return t("corso.minutes_ago", { n: Math.floor(secs / 60) });
+  return t("corso.hours_ago", { n: Math.floor(secs / 3600) });
 }
 
 // ── Foto-kaart ────────────────────────────────────────────────────────────────
@@ -29,6 +32,7 @@ function PhotoCard({
   onOpen:   (photo: CorsoPhoto) => void;
   liked:    boolean;
 }) {
+  const { t } = useT();
   const [showMenu, setShowMenu] = useState(false);
 
   return (
@@ -43,7 +47,7 @@ function PhotoCard({
       <button className="relative w-full block" onClick={() => onOpen(photo)}>
         <Image
           src={photo.image_url}
-          alt={photo.caption ?? "Corso foto"}
+          alt={photo.caption ?? t("corso.photo_alt")}
           width={400}
           height={600}
           className="w-full h-auto object-cover"
@@ -65,6 +69,7 @@ function PhotoCard({
             {/* Like */}
             <button
               onClick={() => { if (!liked) onLike(photo.id); }}
+              aria-label={t("corso.like")}
               className={`flex items-center gap-1 text-xs font-semibold transition-all active:scale-90 ${
                 liked ? "text-corso" : "hover:text-corso"
               }`}
@@ -75,7 +80,7 @@ function PhotoCard({
             </button>
 
             <span className="text-[10px]" style={{ color: "var(--color-text-3)" }}>
-              {timeAgo(photo.created_at)}
+              {timeAgo(photo.created_at, t)}
             </span>
           </div>
 
@@ -83,6 +88,7 @@ function PhotoCard({
           <div className="relative">
             <button
               onClick={() => setShowMenu((v) => !v)}
+              aria-label={t("corso.more_options")}
               className="w-6 h-6 flex items-center justify-center rounded-full transition-colors hover:bg-surface-3"
               style={{ color: "var(--color-text-3)" }}
             >
@@ -98,14 +104,14 @@ function PhotoCard({
                   onClick={() => { onReport(photo.id); setShowMenu(false); }}
                   className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-corso hover:bg-corso-light transition-colors"
                 >
-                  <Flag size={12} /> Foto melden
+                  <Flag size={12} /> {t("corso.report_photo")}
                 </button>
                 <button
                   onClick={() => setShowMenu(false)}
                   className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold hover:bg-surface-3 transition-colors"
                   style={{ color: "var(--color-text-2)" }}
                 >
-                  <X size={12} /> Annuleren
+                  <X size={12} /> {t("common.cancel")}
                 </button>
               </div>
             )}
@@ -140,6 +146,7 @@ function SkeletonGrid() {
 // ── Hoofd-component ───────────────────────────────────────────────────────────
 
 export function CorsoFeed() {
+  const { t } = useT();
   const {
     photos, totalCount, isLoading, hasMore,
     newPhotoCount, loadMore, refreshWithNew,
@@ -190,7 +197,7 @@ export function CorsoFeed() {
         </span>
         <span className={`text-xs font-bold transition-all ${totalCount > 0 ? "scale-105" : ""}`}
               style={{ color: "var(--color-text-2)" }}>
-          {totalCount} foto{totalCount !== 1 ? "'s" : ""} gedeeld vandaag · LIVE
+          {t(totalCount === 1 ? "corso.feed_count_one" : "corso.feed_count_other", { count: totalCount })}
         </span>
       </div>
 
@@ -208,7 +215,7 @@ export function CorsoFeed() {
               className="w-full py-2.5 rounded-xl text-xs font-bold text-white active:scale-95 transition-all"
               style={{ backgroundColor: "var(--color-corso)" }}
             >
-              ↑ {newPhotoCount} nieuwe foto{newPhotoCount !== 1 ? "'s" : ""} · Tik om te vernieuwen
+              ↑ {t(newPhotoCount === 1 ? "corso.new_photos_one" : "corso.new_photos_other", { count: newPhotoCount })}
             </button>
           </motion.div>
         )}
@@ -219,10 +226,10 @@ export function CorsoFeed() {
         <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
           <Camera size={44} className="mb-4 text-corso" aria-hidden />
           <p className="text-base font-bold" style={{ color: "var(--color-text)" }}>
-            Wees de eerste die een foto deelt!
+            {t("corso.empty_title")}
           </p>
           <p className="text-sm mt-1" style={{ color: "var(--color-text-3)" }}>
-            Deel je beleving van het Bloemencorso
+            {t("corso.empty_body")}
           </p>
         </div>
       )}
@@ -268,7 +275,7 @@ export function CorsoFeed() {
             className="w-full py-3 rounded-xl border text-sm font-bold transition-colors hover:bg-surface-2 active:scale-95"
             style={{ borderColor: "var(--color-border)", color: "var(--color-text-2)" }}
           >
-            Meer laden
+            {t("corso.load_more")}
           </button>
         </div>
       )}

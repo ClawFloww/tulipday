@@ -6,7 +6,8 @@ export interface CorsoStopData {
   tijd: string;       // "HH:MM" — local NL time
   lat: number;
   lng: number;
-  info: string | null;
+  /** Sleutel onder corso.stop_info in messages/*.json */
+  infoKey: string | null;
   tribune: boolean;
   pauze?: boolean;
 }
@@ -16,14 +17,14 @@ export type StopStatus = "passed" | "current" | "upcoming" | "future_day";
 // ─── Route data ───────────────────────────────────────────────────────────────
 
 export const CORSO_STOPS: CorsoStopData[] = [
-  { id: 1, plaats: "Noordwijk",  tijd: "09:00", lat: 52.2466, lng: 4.4317, info: "Officiële start op de Koningin Wilhelmina Boulevard", tribune: true },
-  { id: 2, plaats: "Voorhout",   tijd: "11:00", lat: 52.2205, lng: 4.4812, info: "Rijdt de Herenstraat binnen", tribune: true },
-  { id: 3, plaats: "Sassenheim", tijd: "12:00", lat: 52.2296, lng: 4.5240, info: "Pauze ~1,5 uur rond 13:00. Corso zichtbaar 12:00–14:30", tribune: true, pauze: true },
-  { id: 4, plaats: "Lisse",      tijd: "15:15", lat: 52.2579, lng: 4.5527, info: "Langs Gemeentehuis & Keukenhof boulevard — populairste kijkplek", tribune: true },
-  { id: 5, plaats: "Hillegom",   tijd: "16:25", lat: 52.2952, lng: 4.5791, info: "Verlaat de Bollenstreek rond 17:30", tribune: true },
-  { id: 6, plaats: "Bennebroek", tijd: "18:05", lat: 52.3221, lng: 4.5920, info: null, tribune: false },
-  { id: 7, plaats: "Heemstede",  tijd: "19:40", lat: 52.3529, lng: 4.6248, info: null, tribune: false },
-  { id: 8, plaats: "Haarlem",    tijd: "21:30", lat: 52.3813, lng: 4.6363, info: "Feestelijke avondintocht in het centrum", tribune: false },
+  { id: 1, plaats: "Noordwijk",  tijd: "09:00", lat: 52.2466, lng: 4.4317, infoKey: "noordwijk", tribune: true },
+  { id: 2, plaats: "Voorhout",   tijd: "11:00", lat: 52.2205, lng: 4.4812, infoKey: "voorhout", tribune: true },
+  { id: 3, plaats: "Sassenheim", tijd: "12:00", lat: 52.2296, lng: 4.5240, infoKey: "sassenheim", tribune: true, pauze: true },
+  { id: 4, plaats: "Lisse",      tijd: "15:15", lat: 52.2579, lng: 4.5527, infoKey: "lisse", tribune: true },
+  { id: 5, plaats: "Hillegom",   tijd: "16:25", lat: 52.2952, lng: 4.5791, infoKey: "hillegom", tribune: true },
+  { id: 6, plaats: "Bennebroek", tijd: "18:05", lat: 52.3221, lng: 4.5920, infoKey: null, tribune: false },
+  { id: 7, plaats: "Heemstede",  tijd: "19:40", lat: 52.3529, lng: 4.6248, infoKey: null, tribune: false },
+  { id: 8, plaats: "Haarlem",    tijd: "21:30", lat: 52.3813, lng: 4.6363, infoKey: "haarlem", tribune: false },
 ];
 
 export const LICHTJES_CORSO = {
@@ -31,7 +32,7 @@ export const LICHTJES_CORSO = {
   tijd: "21:00",
   lat: 52.2556,
   lng: 4.5025,
-  info: "Vrijdagavond verlicht corso — duizenden lampjes op de praalwagens",
+  infoKey: "lichtjes",
 };
 
 // ─── Annual dates & visibility periods ───────────────────────────────────────

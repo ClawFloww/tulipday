@@ -8,6 +8,10 @@ import {
   getStopStatuses, getCorsoPhase, msUntilCorso, getCorsoDate,
 } from "@/lib/corsoData";
 import { Clock, X, Star } from "lucide-react";
+import { useT } from "@/lib/i18n-context";
+
+// Taalcode voor datumnotatie per app-taal
+const DATE_LOCALE: Record<string, string> = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN" };
 
 // ─── Color palette ─────────────────────────────────────────────────────────
 
@@ -23,6 +27,7 @@ const LICHTJES_COLOR = "#eab308"; // amber/gold
 // ─── Countdown component ───────────────────────────────────────────────────
 
 function Countdown({ targetMs }: { targetMs: number }) {
+  const { t } = useT();
   const [ms, setMs] = useState(targetMs);
   useEffect(() => {
     const id = setInterval(() => setMs((prev) => Math.max(0, prev - 1000)), 1000);
@@ -35,17 +40,18 @@ function Countdown({ targetMs }: { targetMs: number }) {
   const m = Math.floor((totalS % 3600) / 60);
   const s = totalS % 60;
 
-  if (d > 0) return <span>{d}d {h}u {String(m).padStart(2, "0")}m</span>;
+  if (d > 0) return <span>{t("corso.countdown_days", { d, h, m: String(m).padStart(2, "0") })}</span>;
   return <span>{String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}</span>;
 }
 
 // ─── Header banner ─────────────────────────────────────────────────────────
 
 function CorsoHeader() {
+  const { t, locale } = useT();
   const now = new Date();
   const year = now.getFullYear();
   const corsoDate = getCorsoDate(year);
-  const dateStr = corsoDate.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+  const dateStr = corsoDate.toLocaleDateString(DATE_LOCALE[locale] ?? "nl-NL", { day: "numeric", month: "long", year: "numeric" });
   const phase = getCorsoPhase(now);
   const remaining = msUntilCorso(now);
 
@@ -57,19 +63,19 @@ function CorsoHeader() {
     >
       <div>
         <p className={`text-xs font-semibold uppercase tracking-widest ${phase === "live" ? "text-white/70" : "text-ink-3"}`}>
-          Bloemencorso Bollenstreek
+          {t("corso.header_label")}
         </p>
         <p className={`text-sm font-extrabold ${phase === "live" ? "text-white" : "text-ink"}`}>
-          {phase === "live"      && "Corso rijdt nu!"}
-          {phase === "ended"     && `Corso ${year} afgelopen`}
+          {phase === "live"      && t("corso.live_now")}
+          {phase === "ended"     && t("corso.ended", { year })}
           {phase === "before"    && dateStr}
-          {phase === "today_countdown" && "Start vandaag om 09:00"}
+          {phase === "today_countdown" && t("corso.starts_today")}
         </p>
       </div>
 
       {(phase === "before" || phase === "today_countdown") && remaining > 0 && (
         <div className="text-right flex-shrink-0">
-          <p className="text-[10px] text-ink-3 font-medium">Nog</p>
+          <p className="text-[10px] text-ink-3 font-medium">{t("corso.remaining")}</p>
           <p className="text-sm font-extrabold text-corso tabular-nums">
             <Countdown targetMs={remaining} />
           </p>
@@ -78,7 +84,7 @@ function CorsoHeader() {
 
       {phase === "live" && (
         <span className="flex-shrink-0 px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-bold animate-pulse">
-          LIVE
+          {t("corso.live")}
         </span>
       )}
     </div>
@@ -90,12 +96,12 @@ function CorsoHeader() {
 interface SheetStop extends CorsoStopData { status: StopStatus }
 
 function StopSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) {
+  const { t } = useT();
   const color = STATUS_COLOR[stop.status];
   const statusLabel =
-    stop.status === "passed"     ? "Gepasseerd" :
-    stop.status === "current"    ? "Corso is hier nu" :
-    stop.status === "future_day" ? `Aankomsttijd` :
-                                    "Aankomsttijd";
+    stop.status === "passed"  ? t("corso.status_passed") :
+    stop.status === "current" ? t("corso.status_current") :
+                                t("corso.status_arrival");
 
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-surface-2 rounded-t-3xl shadow-2xl z-20 p-5 pb-8">
@@ -112,7 +118,7 @@ function StopSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) 
             <p className="text-xs text-ink-3">{statusLabel}</p>
           </div>
         </div>
-        <button onClick={onClose} aria-label="Sluiten" className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-3">
+        <button onClick={onClose} aria-label={t("common.close")} className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-3">
           <X size={18} />
         </button>
       </div>
@@ -123,24 +129,25 @@ function StopSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) 
         </span>
         {stop.tribune && (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-surface-3 text-ink-2">
-            Tribune
+            {t("corso.tribune")}
           </span>
         )}
         {stop.pauze && (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-surface-3 text-ink-2">
-            Pauze
+            {t("corso.pause")}
           </span>
         )}
       </div>
 
-      {stop.info && (
-        <p className="text-sm text-ink-2 leading-relaxed">{stop.info}</p>
+      {stop.infoKey && (
+        <p className="text-sm text-ink-2 leading-relaxed">{t(`corso.stop_info.${stop.infoKey}`)}</p>
       )}
     </div>
   );
 }
 
 function LichtjesSheet({ onClose }: { onClose: () => void }) {
+  const { t } = useT();
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-surface-2 rounded-t-3xl shadow-2xl z-20 p-5 pb-8">
       <div className="flex items-start justify-between mb-3">
@@ -150,17 +157,17 @@ function LichtjesSheet({ onClose }: { onClose: () => void }) {
           </div>
           <div>
             <h3 className="text-base font-extrabold text-ink">{LICHTJES_CORSO.plaats}</h3>
-            <p className="text-xs text-warning font-semibold">Lichtjescorso — vrijdagavond</p>
+            <p className="text-xs text-warning font-semibold">{t("corso.lichtjes_subtitle")}</p>
           </div>
         </div>
-        <button onClick={onClose} aria-label="Sluiten" className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-3"><X size={18} /></button>
+        <button onClick={onClose} aria-label={t("common.close")} className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-3"><X size={18} /></button>
       </div>
       <div className="mb-3">
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-surface-3 text-ink-2">
-          {LICHTJES_CORSO.tijd} uur
+          {t("corso.time_hour", { time: LICHTJES_CORSO.tijd })}
         </span>
       </div>
-      <p className="text-sm text-ink-2 leading-relaxed">{LICHTJES_CORSO.info}</p>
+      <p className="text-sm text-ink-2 leading-relaxed">{t(`corso.stop_info.${LICHTJES_CORSO.infoKey}`)}</p>
     </div>
   );
 }
@@ -173,6 +180,9 @@ type ActiveSheet =
   | null;
 
 export function CorsoRouteMap() {
+  const { t } = useT();
+  // Als string (stabiel), zodat buildMarkers niet bij elke render opnieuw draait
+  const tribuneLabel = t("corso.tribune");
   const mapRef     = useRef<HTMLDivElement>(null);
   const mapInst    = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -252,7 +262,7 @@ export function CorsoRouteMap() {
           background:#a855f7; border:1.5px solid white;
           display:flex; align-items:center; justify-content:center;
         `;
-        badge.setAttribute("aria-label", "Tribune");
+        badge.setAttribute("aria-label", tribuneLabel);
         el.style.position = "relative";
         el.appendChild(badge);
       }
@@ -288,7 +298,7 @@ export function CorsoRouteMap() {
     lichtjesMarkerRef.current = new maplibregl.Marker({ element: lEl })
       .setLngLat([LICHTJES_CORSO.lng, LICHTJES_CORSO.lat])
       .addTo(map);
-  }, [statuses]);
+  }, [statuses, tribuneLabel]);
 
   // Re-build markers when statuses change or map loads
   useEffect(() => {
@@ -309,10 +319,10 @@ export function CorsoRouteMap() {
       {/* Legend */}
       <div className="absolute top-16 left-3 z-10 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-sm space-y-1.5">
         {[
-          { color: STATUS_COLOR.passed,  label: "Gepasseerd" },
-          { color: STATUS_COLOR.current, label: "Nu hier"    },
-          { color: STATUS_COLOR.upcoming,label: "Nog komen"  },
-          { color: LICHTJES_COLOR,       label: "Lichtjes"   },
+          { color: STATUS_COLOR.passed,  label: t("corso.legend_passed")   },
+          { color: STATUS_COLOR.current, label: t("corso.legend_now")      },
+          { color: STATUS_COLOR.upcoming,label: t("corso.legend_upcoming") },
+          { color: LICHTJES_COLOR,       label: t("corso.legend_lichtjes") },
         ].map(({ color, label }) => (
           <div key={label} className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: color }} />
@@ -321,7 +331,7 @@ export function CorsoRouteMap() {
         ))}
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 flex-shrink-0 rounded-full border border-white" style={{ background: "#a855f7" }} aria-hidden />
-          <span className="text-[11px] text-ink-2 font-medium">Tribune</span>
+          <span className="text-[11px] text-ink-2 font-medium">{t("corso.tribune")}</span>
         </div>
       </div>
 

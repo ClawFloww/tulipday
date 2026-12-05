@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n-context";
 
 export function CorsoLiveBanner() {
   const router = useRouter();
-  const { locale } = useT();
+  const { t, locale } = useT();
   const [photoCount, setPhotoCount] = useState<number | null>(null);
 
   // Haal actueel aantal foto's op
@@ -59,16 +59,16 @@ export function CorsoLiveBanner() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-surface-2" />
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest opacity-90">
-              Live · {new Date().getFullYear()}
+              {t("corso.banner_live", { year: new Date().getFullYear() })}
             </span>
           </div>
 
-          <p className="text-base font-extrabold leading-tight">Bloemencorso Live</p>
+          <p className="text-base font-extrabold leading-tight">{t("corso.banner_title")}</p>
 
           <p className="text-xs opacity-80 mt-0.5">
             {photoCount !== null
-              ? `${photoCount} foto${photoCount !== 1 ? "'s" : ""} gedeeld · Deel de jouwe!`
-              : "Deel je foto's van de stoet"}
+              ? t(photoCount === 1 ? "corso.banner_count_one" : "corso.banner_count_other", { count: photoCount })
+              : t("corso.banner_cta")}
           </p>
         </div>
 
