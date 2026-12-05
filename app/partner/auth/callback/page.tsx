@@ -2,15 +2,19 @@
 
 // Callback voor de magic-link-redirect. @supabase/supabase-js detecteert de
 // tokens in de URL en zet de sessie zelf op. Wij checken vervolgens of de
-// ingelogde user een partner_users-koppeling heeft. Zo niet: terug naar de
-// login-pagina met een Nederlandse foutmelding.
+// ingelogde user een koppeling met een actieve partner heeft. Zo niet: terug
+// naar de login-pagina met een foutmelding.
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n-context";
 import { supabase } from "@/lib/supabase";
+import { getPartnerSession } from "@/lib/partner/auth";
+import { PartnerSkeleton } from "@/components/partner/PartnerSkeleton";
 
 export default function PartnerAuthCallback() {
   const router = useRouter();
+  const { t } = useT();
 
   useEffect(() => {
     let cancelled = false;
@@ -49,16 +53,11 @@ export default function PartnerAuthCallback() {
         return;
       }
 
-      // RLS limiteert deze SELECT tot de eigen rij van de huidige user.
-      const { data: link } = await supabase
-        .from("partner_users")
-        .select("partner_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-
+      // Koppeling met een actieve partner (RLS: alleen de eigen rij)
+      const partner = await getPartnerSession();
       if (cancelled) return;
 
-      if (!link) {
+      if (!partner) {
         await supabase.auth.signOut();
         router.replace("/partner/login?error=no_partner_account");
         return;
@@ -71,13 +70,5 @@ export default function PartnerAuthCallback() {
     return () => { cancelled = true; };
   }, [router]);
 
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-3 px-4">
-      <div
-        className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin"
-        style={{ borderColor: "#E8102A", borderTopColor: "transparent" }}
-      />
-      <p className="text-sm" style={{ color: "var(--color-text-2)" }}>Even inloggen…</p>
-    </div>
-  );
+  return <PartnerSkeleton label={t("partner_portal.signing_in")} />;
 }

@@ -1,45 +1,36 @@
 "use client";
 
-// Volledig dashboard: begroeting, huidige status, update-knop met bottom
-// sheet (BloomUpdateForm voor bollenveld, OperationalUpdateForm voor de
-// rest). Na een succesvolle insert herladen we de huidige-status-view
-// en tonen we een toast.
+// Volledig dashboard: begroeting, huidige status en een knop die een
+// BottomSheet opent (BloomUpdateForm voor bollenvelden, OperationalUpdateForm
+// voor de rest). Na een geslaagde update herladen we de status en tonen we
+// een toast.
 
 import { useCallback, useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Pencil, X } from "lucide-react";
-import toast from "react-hot-toast";
-
+import { MapPin, Pencil, Store, Tag } from "lucide-react";
+import { useT } from "@/lib/i18n-context";
+import { isBloomSeason } from "@/lib/bloomStatus";
+import { getCurrentBloomStatus, getCurrentOperationalStatus } from "@/lib/partner/queries";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { toast } from "@/components/ui/Toast";
 import { PartnerHeader } from "@/components/partner/PartnerHeader";
 import { StatusBadge } from "@/components/partner/StatusBadge";
 import { OperationalUpdateForm } from "@/components/partner/OperationalUpdateForm";
 import { BloomUpdateForm } from "@/components/partner/BloomUpdateForm";
+import type { CurrentBloomStatus, CurrentOperationalStatus, PartnerSession } from "@/lib/partner/types";
 
-import {
-  getCurrentBloomStatus,
-  getCurrentOperationalStatus,
-} from "@/lib/partner/queries";
-import type {
-  CurrentBloomStatus,
-  CurrentOperationalStatus,
-  PartnerSession,
-} from "@/lib/partner/types";
-
-const CATEGORY_LABEL: Record<string, string> = {
-  horeca:        "Horeca",
-  fietsverhuur:  "Fietsverhuur",
-  attractie:     "Attractie",
-  recreatiepark: "Recreatiepark",
-  accommodatie:  "Accommodatie",
-  bollenveld:    "Bollenveld",
-  evenement:     "Evenement",
-};
+const CONTACT_EMAIL = "info@tulipday.online";
 
 interface Props {
   session: PartnerSession;
 }
 
 export function DashboardClient({ session }: Props) {
+  const { t } = useT();
+
   // Een partner kan meerdere locaties beheren (bv. een horecaketen met twee
   // vestigingen). Standaard staat de eerste geselecteerd; bij één locatie
   // tonen we de kiezer niet.
@@ -48,15 +39,18 @@ export function DashboardClient({ session }: Props) {
   const loc = locations.find((l) => l.id === selectedId) ?? locations[0];
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [loading,   setLoading]   = useState(true);
   const [op,    setOp]    = useState<CurrentOperationalStatus | null>(null);
   const [bloom, setBloom] = useState<CurrentBloomStatus | null>(null);
 
-  const isBloom = loc?.category === "bollenveld";
+  const isBloom   = loc?.category === "bollenveld";
+  const canReport = !isBloom || isBloomSeason();
 
   const refresh = useCallback(async () => {
     if (!loc) return;
     // Reset allebei, zodat er bij het wisselen van locatie geen status van de
     // vorige locatie blijft staan terwijl de nieuwe nog laadt.
+    setLoading(true);
     setBloom(null);
     setOp(null);
     if (isBloom) {
@@ -64,6 +58,7 @@ export function DashboardClient({ session }: Props) {
     } else {
       setOp(await getCurrentOperationalStatus(loc.id));
     }
+    setLoading(false);
   }, [loc, isBloom]);
 
   useEffect(() => { refresh(); }, [refresh]);
@@ -72,161 +67,101 @@ export function DashboardClient({ session }: Props) {
     return (
       <div className="min-h-screen">
         <PartnerHeader />
-        <main className="px-4 py-10 max-w-md mx-auto text-center">
-          <p className="text-sm" style={{ color: "var(--color-text-2)" }}>
-            Geen gekoppelde locatie gevonden. Neem contact op via{" "}
-            <a href="mailto:info@tulipday.online" className="text-tulip-500 font-bold">
-              info@tulipday.online
-            </a>.
-          </p>
-        </main>
+        <EmptyState
+          icon={<Store size={28} />}
+          title={t("partner_portal.no_location_title")}
+          description={t("partner_portal.no_location", { email: CONTACT_EMAIL })}
+          className="mt-10"
+        />
       </div>
     );
   }
 
   function handleUpdated() {
     setSheetOpen(false);
-    toast.success("Status bijgewerkt ✓");
+    toast.success(t("partner_portal.updated_toast"));
     refresh();
   }
+
+  const category = t(`partner_portal.category.${loc.category}`);
 
   return (
     <div className="min-h-screen">
       <PartnerHeader />
-      <main className="px-4 py-6 max-w-md mx-auto">
-        {/* Begroeting */}
-        <p className="text-xl font-extrabold mb-1" style={{ color: "var(--color-text)" }}>
-          👋 Hallo, {session.partner.name}
-        </p>
+      <main className="px-4 pt-6 pb-safe max-w-md mx-auto">
+        <h1 className="text-title text-ink mb-1">
+          {t("partner_portal.greeting", { name: session.partner.name })}
+        </h1>
+
         {locations.length > 1 ? (
           <>
-            <p className="text-sm mb-2" style={{ color: "var(--color-text-2)" }}>
-              Welke locatie wil je bijwerken?
-            </p>
+            <p className="text-body text-ink-2 mb-3">{t("partner_portal.choose_location")}</p>
             {/* Horizontaal scrollbare kiezer — past ook bij 5+ vestigingen op 390px */}
-            <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 scrollbar-hide">
-              {locations.map((l) => {
-                const active = l.id === loc.id;
-                return (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => setSelectedId(l.id)}
-                    aria-pressed={active}
-                    className="shrink-0 px-3.5 py-2 rounded-full text-sm font-bold transition-transform active:scale-95"
-                    style={
-                      active
-                        ? { backgroundColor: "#E8102A", color: "#fff" }
-                        : {
-                            backgroundColor: "var(--color-surface-3)",
-                            color: "var(--color-text-2)",
-                            border: "1px solid var(--color-border)",
-                          }
-                    }
-                  >
-                    {l.location?.title ?? "Locatie"}
-                  </button>
-                );
-              })}
+            <div className="flex gap-2 overflow-x-auto -mx-4 px-4 py-1 scrollbar-hide">
+              {locations.map((l) => (
+                <Chip key={l.id} selected={l.id === loc.id} onClick={() => setSelectedId(l.id)}>
+                  {l.location?.title ?? t("partner_portal.location_fallback")}
+                </Chip>
+              ))}
             </div>
-            <p className="text-xs mt-2" style={{ color: "var(--color-text-3)" }}>
-              🏷️ {CATEGORY_LABEL[loc.category] ?? loc.category}
-            </p>
           </>
         ) : (
-          <>
-            {loc.location && (
-              <p className="text-sm" style={{ color: "var(--color-text-2)" }}>
-                📍 {loc.location.title}
-              </p>
-            )}
-            <p className="text-xs mt-0.5" style={{ color: "var(--color-text-3)" }}>
-              🏷️ {CATEGORY_LABEL[loc.category] ?? loc.category}
+          loc.location && (
+            <p className="text-body text-ink-2 flex items-center gap-1.5">
+              <MapPin size={16} className="text-ink-3 flex-shrink-0" aria-hidden />
+              {loc.location.title}
             </p>
-          </>
+          )
         )}
+        <p className="text-label font-normal text-ink-3 mt-1.5 flex items-center gap-1.5">
+          <Tag size={14} className="flex-shrink-0" aria-hidden />
+          {category}
+        </p>
 
         {/* Huidige status */}
         <div className="mt-6">
-          <StatusBadge
-            mode={isBloom ? "bloom" : "operational"}
-            op={op}
-            bloom={bloom}
-          />
+          {loading ? (
+            <Skeleton className="h-32 rounded-2xl" />
+          ) : (
+            <StatusBadge mode={isBloom ? "bloom" : "operational"} op={op} bloom={bloom} />
+          )}
         </div>
 
-        {/* CTA */}
-        <button
-          type="button"
+        {/* CTA — bloei melden kan alleen februari t/m mei (zie partner_report_bloom) */}
+        <Button
+          size="lg"
+          fullWidth
+          className="mt-5"
+          icon={<Pencil size={18} aria-hidden />}
+          disabled={!canReport}
           onClick={() => setSheetOpen(true)}
-          className="w-full mt-5 flex items-center justify-center gap-2 py-4 rounded-2xl font-extrabold text-white text-base active:scale-[0.98] transition-transform"
-          style={{
-            backgroundColor: "#E8102A",
-            boxShadow: "0 6px 18px rgba(232,16,42,0.32)",
-          }}
         >
-          <Pencil size={16} />
-          Status bijwerken
-        </button>
+          {t(isBloom ? "partner_portal.update_bloom" : "partner_portal.update_status")}
+        </Button>
+        {!canReport && (
+          <p className="text-label font-normal text-ink-3 text-center mt-3">{t("partner_portal.off_season")}</p>
+        )}
       </main>
 
-      {/* Bottom sheet met update-form */}
-      <AnimatePresence>
-        {sheetOpen && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setSheetOpen(false)}
-            className="fixed inset-0 z-[60] bg-black/60 flex items-end justify-center"
-          >
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 300 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-t-3xl shadow-2xl"
-              style={{
-                backgroundColor: "var(--color-surface)",
-                paddingBottom: "max(env(safe-area-inset-bottom), 16px)",
-              }}
-            >
-              <div className="flex items-center justify-between px-5 pt-4 pb-2">
-                <p className="text-base font-extrabold" style={{ color: "var(--color-text)" }}>
-                  {isBloom ? "Bloeistatus bijwerken" : "Status bijwerken"}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSheetOpen(false)}
-                  className="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition-transform"
-                  style={{ backgroundColor: "var(--color-surface-3)", color: "var(--color-text-3)" }}
-                  aria-label="Sluiten"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="px-5 pb-5 pt-2">
-                {isBloom ? (
-                  <BloomUpdateForm
-                    key={loc.id}
-                    partnerLocationId={loc.id}
-                    locationId={loc.location_id}
-                    userId={session.userId}
-                    onDone={handleUpdated}
-                  />
-                ) : (
-                  <OperationalUpdateForm
-                    key={loc.id}
-                    partnerLocationId={loc.id}
-                    userId={session.userId}
-                    onDone={handleUpdated}
-                  />
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={t(isBloom ? "partner_portal.update_bloom" : "partner_portal.update_status")}
+        showClose
+      >
+        <div className="pt-2">
+          {isBloom ? (
+            <BloomUpdateForm key={loc.id} partnerLocationId={loc.id} onDone={handleUpdated} />
+          ) : (
+            <OperationalUpdateForm
+              key={loc.id}
+              partnerLocationId={loc.id}
+              userId={session.userId}
+              onDone={handleUpdated}
+            />
+          )}
+        </div>
+      </BottomSheet>
     </div>
   );
 }

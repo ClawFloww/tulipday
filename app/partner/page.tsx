@@ -7,6 +7,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { PartnerSkeleton } from "@/components/partner/PartnerSkeleton";
 
 export default function PartnerIndex() {
   const router = useRouter();
@@ -21,12 +22,5 @@ export default function PartnerIndex() {
     return () => { cancelled = true; };
   }, [router]);
 
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div
-        className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
-        style={{ borderColor: "#E8102A", borderTopColor: "transparent" }}
-      />
-    </div>
-  );
+  return <PartnerSkeleton />;
 }

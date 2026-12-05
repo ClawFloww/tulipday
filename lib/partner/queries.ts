@@ -2,12 +2,13 @@
 
 // Query-helpers voor de Partner Portal — uitsluitend client-side. RLS-policies
 // in de database garanderen dat een ingelogde partner enkel eigen data ziet
-// en kan inserten. Insert-mutators throwen op fouten zodat de aanroepende
-// component netjes een vriendelijke melding kan tonen.
+// en kan inserten. Bloei melden gaat via de Supabase-functie
+// partner_report_bloom, die ook locations.bloom_status bijwerkt.
 
 import { supabase } from "@/lib/supabase";
+import { isBloomStatus } from "@/lib/bloomStatus";
+import type { BloomStatus } from "@/lib/types";
 import type {
-  BloomPhase,
   CrowdLevel,
   CurrentBloomStatus,
   CurrentOperationalStatus,
@@ -27,17 +28,28 @@ export async function getCurrentOperationalStatus(
   return data;
 }
 
-/** Haalt de meest recente bloeistatus voor één locatie op. */
-export async function getCurrentBloomStatus(
-  locationId: string,
-): Promise<CurrentBloomStatus | null> {
-  const { data, error } = await supabase
-    .from("current_bloom_status")
-    .select("*")
-    .eq("location_id", locationId)
-    .maybeSingle<CurrentBloomStatus>();
-  if (error) return null;
-  return data;
+/**
+ * Bloeistatus zoals bezoekers hem zien (locations.bloom_status), met tijd en
+ * opmerking van de laatste regel in bloom_updates (kan ook een gebruiker of
+ * de nachtelijke doorschuif zijn).
+ */
+export async function getCurrentBloomStatus(locationId: string): Promise<CurrentBloomStatus | null> {
+  const [loc, last] = await Promise.all([
+    supabase.from("locations").select("bloom_status").eq("id", locationId).maybeSingle<{ bloom_status: string | null }>(),
+    supabase
+      .from("current_bloom_status")
+      .select("notes, updated_at")
+      .eq("location_id", locationId)
+      .maybeSingle<{ notes: string | null; updated_at: string }>(),
+  ]);
+  if (loc.error) return null;
+  const status = isBloomStatus(loc.data?.bloom_status) ? loc.data.bloom_status : null;
+  return {
+    status,
+    // Een opmerking hoort bij de melding; na het leegmaken van de status niet meer tonen
+    notes:      status ? last.data?.notes ?? null : null,
+    updated_at: last.data?.updated_at ?? null,
+  };
 }
 
 export async function insertOperationalUpdate(input: {
@@ -57,20 +69,19 @@ export async function insertOperationalUpdate(input: {
   if (error) throw new Error(error.message);
 }
 
-export async function insertBloomUpdate(input: {
+export type PartnerBloomResult = "ok" | "off_season" | "too_often" | "error";
+
+/** Meldt de bloeistatus van een eigen bollenveld (Supabase-functie partner_report_bloom). */
+export async function reportPartnerBloom(input: {
   partnerLocationId: string;
-  locationId:        string;
-  phase:             BloomPhase;
+  status:            BloomStatus;
   notes:             string | null;
-  createdBy:         string;
-}): Promise<void> {
-  const { error } = await supabase.from("bloom_updates").insert({
-    partner_location_id: input.partnerLocationId,
-    location_id:         input.locationId,
-    phase:               input.phase,
-    notes:               input.notes,
-    source:              "partner",
-    created_by:          input.createdBy,
+}): Promise<PartnerBloomResult> {
+  const { data, error } = await supabase.rpc("partner_report_bloom", {
+    p_partner_location_id: input.partnerLocationId,
+    p_status:              input.status,
+    p_notes:               input.notes,
   });
-  if (error) throw new Error(error.message);
+  if (error) return "error";
+  return data === "ok" || data === "off_season" || data === "too_often" ? data : "error";
 }

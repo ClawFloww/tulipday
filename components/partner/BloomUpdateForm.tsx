@@ -1,128 +1,89 @@
 "use client";
 
-// Bottom-sheet formulier voor bollenveld-partners. Vijf grote tap-knoppen
-// met een bloeifase + optionele opmerking. Schrijft naar bloom_updates met
-// source = 'partner' zodat de hoofd-app onderscheid kan maken met user-
-// submitted bloom-updates.
+// Formulier voor bollenveld-partners: dezelfde vier bloeistatussen als de
+// app (early → blooming → peak → ending) + optionele opmerking. Gaat via
+// partner_report_bloom, die ook locations.bloom_status bijwerkt.
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { insertBloomUpdate } from "@/lib/partner/queries";
-import type { BloomPhase } from "@/lib/partner/types";
+import { useT } from "@/lib/i18n-context";
+import { BLOOM_STATUSES, BLOOM_TONE } from "@/lib/bloomStatus";
+import { success, warning } from "@/lib/haptics";
+import { reportPartnerBloom } from "@/lib/partner/queries";
+import { Button } from "@/components/ui/Button";
+import { NotesField } from "@/components/partner/NotesField";
+import type { BloomStatus } from "@/lib/types";
 
 interface Props {
   partnerLocationId: string;
-  locationId:        string;
-  userId:            string;
   onDone:            () => void;
 }
 
-const PHASE_OPTIONS: { value: BloomPhase; emoji: string; label: string }[] = [
-  { value: "not_yet",    emoji: "🌱",      label: "Nog niet in bloei" },
-  { value: "first_buds", emoji: "🌿",      label: "Eerste knoppen"    },
-  { value: "starting",   emoji: "🌷",      label: "Beginnende bloei"  },
-  { value: "peak",       emoji: "🌷🌷🌷", label: "Volle bloei"        },
-  { value: "fading",     emoji: "🥀",      label: "Uitgebloeid"       },
-];
-
-export function BloomUpdateForm({
-  partnerLocationId, locationId, userId, onDone,
-}: Props) {
-  const [phase,      setPhase]      = useState<BloomPhase | null>(null);
+export function BloomUpdateForm({ partnerLocationId, onDone }: Props) {
+  const { t } = useT();
+  const [status,     setStatus]     = useState<BloomStatus | null>(null);
   const [notes,      setNotes]      = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error,      setError]      = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!phase) return;
+    if (!status) return;
     setSubmitting(true);
     setError(null);
-    try {
-      await insertBloomUpdate({
-        partnerLocationId,
-        locationId,
-        phase,
-        notes:     notes.trim() || null,
-        createdBy: userId,
-      });
+    const result = await reportPartnerBloom({ partnerLocationId, status, notes: notes.trim() || null });
+    if (result === "ok") {
+      success();
       onDone();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Onbekende fout";
-      setError(`Kon bloeistatus niet opslaan: ${msg}`);
-      setSubmitting(false);
+      return;
     }
+    warning();
+    setError(t(result === "error" ? "partner_portal.save_error" : `partner_portal.${result}`));
+    setSubmitting(false);
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div>
-        <p className="text-[11px] font-extrabold tracking-wider uppercase mb-2" style={{ color: "var(--color-text-3)" }}>
-          Bloeifase
-        </p>
+      <fieldset>
+        <legend className="text-caption font-bold uppercase tracking-wider text-ink-3 mb-2">
+          {t("partner_portal.field_bloom")}
+        </legend>
         <div className="grid grid-cols-1 gap-2">
-          {PHASE_OPTIONS.map((opt) => {
-            const active = phase === opt.value;
+          {BLOOM_STATUSES.map((value) => {
+            const active = status === value;
             return (
               <button
-                key={opt.value}
+                key={value}
                 type="button"
-                onClick={() => setPhase(opt.value)}
-                className="rounded-xl py-3 px-4 text-sm font-bold text-left transition-transform active:scale-[0.99] flex items-center gap-3"
-                style={{
-                  backgroundColor: active ? "rgba(232,16,42,0.12)" : "var(--color-surface-3)",
-                  color:           active ? "#E8102A" : "var(--color-text)",
-                  border:          active ? "1.5px solid #E8102A" : "1.5px solid transparent",
-                }}
+                aria-pressed={active}
+                onClick={() => setStatus(value)}
+                className={[
+                  "min-h-touch rounded-xl px-4 py-3 text-body font-bold text-left flex items-center gap-3 border-[1.5px]",
+                  "transition-transform duration-fast ease-out-soft active:scale-[0.99]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  active ? "border-primary bg-primary-subtle text-primary" : "border-transparent bg-surface-3 text-ink",
+                ].join(" ")}
               >
-                <span className="text-lg">{opt.emoji}</span>
-                {opt.label}
+                <span className={`block h-2.5 w-2.5 rounded-full ${BLOOM_TONE[value].dot}`} aria-hidden />
+                {t(`bloom.${value}`)}
               </button>
             );
           })}
         </div>
-      </div>
+      </fieldset>
 
-      <div>
-        <p className="text-[11px] font-extrabold tracking-wider uppercase mb-2" style={{ color: "var(--color-text-3)" }}>
-          Korte opmerking (optioneel)
-        </p>
-        <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value.slice(0, 100))}
-          rows={2}
-          placeholder="Bv. 'Mooie rode tulpen, drukker dan vorige week'"
-          className="w-full px-3 py-2 rounded-xl text-sm outline-none resize-none"
-          style={{
-            backgroundColor: "var(--color-surface-3)",
-            color:           "var(--color-text)",
-            border:          "1px solid var(--color-border)",
-          }}
-        />
-        <p className="text-[10px] mt-1 text-right" style={{ color: "var(--color-text-3)" }}>
-          {notes.length}/100
-        </p>
-      </div>
+      <NotesField
+        value={notes}
+        onChange={setNotes}
+        placeholder={t("partner_portal.notes_placeholder_bloom")}
+      />
 
       {error && (
-        <p className="text-xs font-semibold p-3 rounded-lg"
-           style={{ backgroundColor: "rgba(232,16,42,0.08)", color: "#E8102A" }}>
-          {error}
-        </p>
+        <p role="alert" className="text-label text-danger">{error}</p>
       )}
 
-      <button
-        type="submit"
-        disabled={!phase || submitting}
-        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-extrabold text-white text-sm active:scale-[0.98] transition-transform disabled:opacity-50"
-        style={{
-          backgroundColor: "#E8102A",
-          boxShadow: "0 4px 14px rgba(232,16,42,0.32)",
-        }}
-      >
-        {submitting && <Loader2 size={15} className="animate-spin" />}
-        Bijwerken
-      </button>
+      <Button type="submit" size="lg" fullWidth loading={submitting} disabled={!status || submitting}>
+        {t("partner_portal.submit")}
+      </Button>
     </form>
   );
 }

@@ -2,6 +2,8 @@
 // gedeeld door de client- en server-helpers in lib/partner/* en door de
 // componenten in components/partner/*.
 
+import type { BloomStatus } from "@/lib/types";
+
 export type PartnerCategory =
   | "horeca"
   | "fietsverhuur"
@@ -16,7 +18,7 @@ export type PartnerTier = "free" | "featured" | "premium";
 export type OperationalStatus = "open" | "closing_soon" | "closed";
 export type CrowdLevel        = "quiet" | "normal" | "busy" | "full";
 export type BloomPhase        = "not_yet" | "first_buds" | "starting" | "peak" | "fading";
-export type BloomSource       = "partner" | "user" | "admin";
+export type BloomSource       = "partner" | "user" | "admin" | "system";
 
 export interface Partner {
   id:            string;
@@ -82,12 +84,11 @@ export interface CurrentOperationalStatus {
   updated_at:          string;
 }
 
+/** Bloeistatus zoals de app hem toont (locations.bloom_status) + laatste melding. */
 export interface CurrentBloomStatus {
-  location_id: string;
-  phase:       BloomPhase;
-  notes:       string | null;
-  source:      BloomSource;
-  updated_at:  string;
+  status:     BloomStatus | null;
+  notes:      string | null;
+  updated_at: string | null;
 }
 
 // ─── Admin-view types ─────────────────────────────────────────────────────────

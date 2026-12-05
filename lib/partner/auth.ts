@@ -9,8 +9,9 @@ import type { Partner, PartnerLocation, PartnerSession } from "./types";
 
 /**
  * Haalt de huidige Supabase-sessie op én leest de gekoppelde partner +
- * partner_locations. Returnt null als de gebruiker niet ingelogd is of als
- * er geen partner_users-koppeling bestaat voor het auth-id.
+ * partner_locations. Returnt null als de gebruiker niet ingelogd is, als
+ * er geen partner_users-koppeling bestaat voor het auth-id of als de partner
+ * gedeactiveerd is.
  */
 export async function getPartnerSession(): Promise<PartnerSession | null> {
   const { data: { session } } = await supabase.auth.getSession();
@@ -34,7 +35,8 @@ export async function getPartnerSession(): Promise<PartnerSession | null> {
     .eq("id", link.partner_id)
     .maybeSingle<Partner>();
 
-  if (partnerErr || !partner) return null;
+  // Een gedeactiveerde partner kan niet meer inloggen (RLS blokkeert ook updates)
+  if (partnerErr || !partner || !partner.active) return null;
 
   // Partner_locations met geneste location-info voor de kop van het dashboard
   const { data: locs } = await supabase

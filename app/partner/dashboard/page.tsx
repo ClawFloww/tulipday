@@ -7,8 +7,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getPartnerSession } from "@/lib/partner/auth";
-import type { PartnerSession } from "@/lib/partner/types";
+import { PartnerSkeleton } from "@/components/partner/PartnerSkeleton";
 import { DashboardClient } from "./DashboardClient";
+import type { PartnerSession } from "@/lib/partner/types";
 
 export default function PartnerDashboardPage() {
   const router = useRouter();
@@ -30,16 +31,7 @@ export default function PartnerDashboardPage() {
     return () => { cancelled = true; };
   }, [router]);
 
-  if (!loaded || !session) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div
-          className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
-          style={{ borderColor: "#E8102A", borderTopColor: "transparent" }}
-        />
-      </div>
-    );
-  }
+  if (!loaded || !session) return <PartnerSkeleton />;
 
   return <DashboardClient session={session} />;
 }

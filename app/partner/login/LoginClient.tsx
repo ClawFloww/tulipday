@@ -5,150 +5,120 @@
 // /partner/auth/callback. Geen wachtwoord-flow — partners zijn niet-tech-
 // savvy en moeten in 2 taps kunnen inloggen.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Loader2, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { useT } from "@/lib/i18n-context";
 import { supabase } from "@/lib/supabase";
+import { success, warning } from "@/lib/haptics";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { PartnerHeader } from "@/components/partner/PartnerHeader";
+
+const CONTACT_EMAIL = "info@tulipday.online";
 
 type Status = "idle" | "sending" | "sent";
 
+const CALLBACK_ERRORS: Record<string, string> = {
+  no_partner_account: "partner_portal.error_no_account",
+  no_session:         "partner_portal.error_no_session",
+};
+
 export default function LoginClient() {
+  const { t } = useT();
   const searchParams = useSearchParams();
-  const errorCode    = searchParams.get("error");
+  const callbackError = CALLBACK_ERRORS[searchParams.get("error") ?? ""];
 
   const [email,  setEmail]  = useState("");
   const [status, setStatus] = useState<Status>("idle");
-  const [error,  setError]  = useState<string | null>(null);
-
-  // Toon eventuele callback-foutmelding (bv. no_partner_account)
-  useEffect(() => {
-    if (errorCode === "no_partner_account") {
-      setError(
-        "Geen partner-account gevonden voor dit emailadres. Neem contact op via info@tulipday.online.",
-      );
-    } else if (errorCode === "no_session") {
-      setError("Inloglink is verlopen of ongeldig. Stuur opnieuw een link.");
-    }
-  }, [errorCode]);
+  const [sendFailed, setSendFailed] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
+    setSendFailed(false);
     setStatus("sending");
-    try {
-      const callbackUrl = `${window.location.origin}/partner/auth/callback`;
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: callbackUrl },
-      });
-      if (otpError) throw new Error(otpError.message);
-      setStatus("sent");
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Onbekende fout";
-      setError(`Kon geen inloglink versturen: ${msg}`);
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/partner/auth/callback` },
+    });
+    if (error) {
+      warning();
+      setSendFailed(true);
       setStatus("idle");
+      return;
     }
+    success();
+    setStatus("sent");
   }
 
+  // Een fout van de callback blijft staan tot er opnieuw verstuurd is
+  const error = sendFailed
+    ? t("partner_portal.error_send")
+    : status === "idle" && callbackError
+      ? t(callbackError, { email: CONTACT_EMAIL })
+      : null;
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10">
-      <div
-        className="w-full max-w-sm rounded-3xl p-6 shadow-xl"
-        style={{ backgroundColor: "var(--color-surface-2)", border: "1px solid var(--color-border)" }}
-      >
-        {/* Logo + titel */}
-        <div className="flex items-center gap-2 mb-6">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-lg"
-            style={{ backgroundColor: "#E8102A" }}
-            aria-hidden
-          >
-            🌷
-          </div>
-          <div>
-            <p className="text-xs font-extrabold tracking-wider uppercase text-tulip-500">TulipDay</p>
-            <p className="text-base font-extrabold leading-none" style={{ color: "var(--color-text)" }}>
-              Partner Portal
-            </p>
-          </div>
-        </div>
-
-        {status === "sent" ? (
-          <div className="text-center py-4">
-            <div
-              className="w-12 h-12 rounded-full mx-auto flex items-center justify-center mb-3"
-              style={{ backgroundColor: "rgba(45,125,70,0.15)" }}
-            >
-              <Mail size={22} style={{ color: "#2D7D46" }} />
-            </div>
-            <p className="text-sm font-extrabold mb-1" style={{ color: "var(--color-text)" }}>
-              Check je inbox
-            </p>
-            <p className="text-xs" style={{ color: "var(--color-text-2)" }}>
-              We hebben een inloglink gestuurd naar <span className="font-semibold">{email}</span>.
-            </p>
-            <button
-              type="button"
-              onClick={() => { setStatus("idle"); setEmail(""); }}
-              className="mt-5 text-xs font-bold text-tulip-500 underline underline-offset-2"
-            >
-              Ander mailadres gebruiken
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <p className="text-sm mb-4" style={{ color: "var(--color-text-2)" }}>
-              Log in om je status bij te werken.
-            </p>
-
-            <label className="block text-[11px] font-extrabold tracking-wider uppercase mb-1"
-                   style={{ color: "var(--color-text-3)" }}>
-              E-mailadres
-            </label>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="naam@bedrijf.nl"
-              className="w-full px-3 py-3 rounded-xl text-sm outline-none mb-3"
-              style={{
-                backgroundColor: "var(--color-surface-3)",
-                color: "var(--color-text)",
-                border: "1px solid var(--color-border)",
-              }}
-            />
-
-            <button
-              type="submit"
-              disabled={status === "sending" || !email}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-extrabold text-sm text-white transition-transform active:scale-[0.98] disabled:opacity-50"
-              style={{
-                backgroundColor: "#E8102A",
-                boxShadow: "0 4px 14px rgba(232,16,42,0.32)",
-              }}
-            >
-              {status === "sending" && <Loader2 size={15} className="animate-spin" />}
-              Stuur inloglink
-            </button>
-
-            {error && (
-              <p
-                className="mt-4 text-xs font-semibold p-3 rounded-lg"
-                style={{
-                  backgroundColor: "rgba(232,16,42,0.08)",
-                  color: "#E8102A",
-                  border: "1px solid rgba(232,16,42,0.2)",
-                }}
-              >
-                {error}
+    <div className="min-h-screen flex flex-col">
+      <PartnerHeader showLogout={false} />
+      <main className="flex-1 flex items-start justify-center px-4 pt-10 pb-safe">
+        <Card padding="lg" className="w-full max-w-sm">
+          {status === "sent" ? (
+            <div className="text-center py-2">
+              <div className="relative w-12 h-12 mx-auto mb-3 flex items-center justify-center">
+                <span className="absolute inset-0 rounded-full bg-success opacity-[0.15]" aria-hidden />
+                <Mail size={22} className="relative text-success" aria-hidden />
+              </div>
+              <h1 className="text-headline text-ink mb-1">{t("partner_portal.check_inbox")}</h1>
+              <p className="text-label font-normal text-ink-2 break-words">
+                {t("partner_portal.link_sent", { email })}
               </p>
-            )}
-          </form>
-        )}
-      </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-4"
+                onClick={() => { setStatus("idle"); setEmail(""); }}
+              >
+                {t("partner_portal.other_email")}
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <h1 className="text-title text-ink mb-1">{t("partner_portal.title")}</h1>
+              <p className="text-body text-ink-2 mb-5">{t("partner_portal.login_intro")}</p>
+
+              <label htmlFor="partner-email" className="block text-caption font-bold uppercase tracking-wider text-ink-3 mb-2">
+                {t("partner_portal.email_label")}
+              </label>
+              <input
+                id="partner-email"
+                type="email"
+                required
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("partner_portal.email_placeholder")}
+                className="w-full min-h-touch px-3 py-3 rounded-xl text-body mb-4 bg-surface-3 text-ink border border-line placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              />
+
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                loading={status === "sending"}
+                disabled={status === "sending" || !email}
+              >
+                {t("partner_portal.send_link")}
+              </Button>
+
+              {error && (
+                <p role="alert" className="mt-4 text-label text-danger">{error}</p>
+              )}
+            </form>
+          )}
+        </Card>
+      </main>
     </div>
   );
 }
