@@ -17,7 +17,8 @@ Instructies voor Claude Code. Lees dit bestand volledig voordat je iets wijzigt.
 - **Stijl**: Tailwind CSS + CSS custom properties voor theming
 - **Mobile**: Capacitor voor iOS/Android builds
 - **Talen**: 6 (nl, en, de, fr, es, zh) via next-intl
-- **Betalingen**: Stripe voor premium
+- **Betalingen**: Stripe voor premium, **alleen op de website**. In de app (iOS/Android) geen prijs, banner of kooplink: Apple en Google eisen daar hun eigen in-app aankoop. Gebruik `CAN_BUY_PREMIUM` uit `lib/premium.ts`; wie op de website kocht, heeft premium via zijn account ook in de app
+- **Privacy**: wijzigt wat de app verstuurt of opslaat, werk dan `app/privacy/page.tsx`, `settings.privacy_*` (6 talen), `ios/App/App/PrivacyInfo.xcprivacy` en het privacylabel in App Store Connect bij
 
 Zie `ARCHITECTURE.md` voor een volledig overzicht van de codebase.
 
