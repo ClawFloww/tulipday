@@ -50,6 +50,8 @@ export default function PremiumPage() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [premium, setPremium] = useState(false);
+  // Afstand van het herroepingsrecht (art. 6:230p BW); de server controleert het ook
+  const [waiver, setWaiver] = useState(false);
 
   useEffect(() => { setPremium(isPremium()); refreshPremium().then(setPremium); }, []);
 
@@ -66,7 +68,7 @@ export default function PremiumPage() {
       const res = await fetch(apiUrl("/api/premium/checkout"), {
         method:  "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body:    JSON.stringify({ locale }),
+        body:    JSON.stringify({ locale, waiver }),
       });
       const { url } = await res.json();
       if (!res.ok || !url) throw new Error("checkout failed");
@@ -153,10 +155,25 @@ export default function PremiumPage() {
             </p>
           ) : (
             <>
+              <label className="relative flex items-start gap-3 mb-4 min-h-touch cursor-pointer text-label font-normal leading-relaxed text-white/90">
+                <input
+                  type="checkbox"
+                  checked={waiver}
+                  onChange={(e) => setWaiver(e.target.checked)}
+                  className="mt-0.5 w-5 h-5 flex-shrink-0 accent-white cursor-pointer"
+                />
+                <span>
+                  {t("premium.waiver_label")}{" "}
+                  <a href="/terms" target="_blank" rel="noopener" className="underline font-semibold text-white">
+                    {t("premium.terms_link")}
+                  </a>
+                </span>
+              </label>
+
               {/* Witte knop op rood vlak: omgekeerde primaire knop */}
               <button
                 onClick={handleCheckout}
-                disabled={busy}
+                disabled={busy || !waiver}
                 className="relative w-full min-h-[54px] rounded-2xl bg-white text-primary text-headline
                            flex items-center justify-center gap-2 shadow-md
                            active:scale-[0.97] transition-transform duration-fast disabled:opacity-60

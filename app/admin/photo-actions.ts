@@ -2,15 +2,21 @@
 
 import { getAdminClient } from "@/lib/supabase-admin-client";
 import { requireAdmin } from "@/lib/adminAuth";
-import { LocationPhoto } from "@/lib/types";
+import { LocationPhoto, PhotoStatus } from "@/lib/types";
 
-export async function adminGetPhotos(status: string): Promise<LocationPhoto[]> {
+// "reported" = goedgekeurd maar door een bezoeker gemeld (en daardoor verborgen)
+export type AdminPhotoTab = PhotoStatus | "reported";
+
+export async function adminGetPhotos(tab: AdminPhotoTab): Promise<LocationPhoto[]> {
   requireAdmin();
   const sb = getAdminClient();
-  const { data, error } = await sb
+  let q = sb
     .from("location_photos")
     .select("*, locations(title)")
-    .eq("status", status)
+    .eq("status", tab === "reported" ? "approved" : tab);
+  if (tab === "reported") q = q.eq("is_reported", true);
+  if (tab === "approved") q = q.eq("is_reported", false);
+  const { data, error } = await q
     .order("uploaded_at", { ascending: false })
     .limit(100);
   if (error) throw error;
@@ -25,6 +31,26 @@ export async function adminGetPendingCount(): Promise<number> {
     .select("*", { count: "exact", head: true })
     .eq("status", "pending");
   return count ?? 0;
+}
+
+export async function adminGetReportedCount(): Promise<number> {
+  requireAdmin();
+  const { count } = await getAdminClient()
+    .from("location_photos")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "approved")
+    .eq("is_reported", true);
+  return count ?? 0;
+}
+
+/** Melding ongegrond: de foto wordt weer zichtbaar. */
+export async function adminDismissReport(id: string): Promise<void> {
+  requireAdmin();
+  const { error } = await getAdminClient()
+    .from("location_photos")
+    .update({ is_reported: false, report_reason: null, reported_at: null })
+    .eq("id", id);
+  if (error) throw error;
 }
 
 export async function adminApprovePhoto(id: string): Promise<void> {

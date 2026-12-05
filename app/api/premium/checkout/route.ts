@@ -17,8 +17,13 @@ export async function POST(req: NextRequest) {
   const user = await getUserFromToken(createAdminClient(), bearerToken(req));
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  const { locale = "nl" } = await req.json().catch(() => ({}));
+  const { locale = "nl", waiver = false } = await req.json().catch(() => ({}));
   const origin = req.headers.get("origin") ?? "https://tulipday.online";
+
+  // Digitale inhoud die meteen geleverd wordt: zonder uitdrukkelijke toestemming
+  // en afstand van het herroepingsrecht (art. 6:230p BW) geen verkoop.
+  if (waiver !== true) return NextResponse.json({ error: "Withdrawal waiver required" }, { status: 400 });
+  const nl = locale === "nl";
 
   const stripe = new Stripe(secretKey);
   const session = await stripe.checkout.sessions.create({
@@ -29,8 +34,20 @@ export async function POST(req: NextRequest) {
     customer_email:       user.email || undefined,
     success_url:          `${origin}/${locale}/premium/success`,
     cancel_url:           `${origin}/${locale}/premium`,
-    metadata:             { user_id: user.id, season: String(CURRENT_SEASON_YEAR), locale },
-    locale:               locale === "nl" ? "nl" : "en",
+    // Bewijs van de toestemming, terug te vinden bij de betaling in Stripe
+    metadata:             {
+      user_id: user.id, season: String(CURRENT_SEASON_YEAR), locale,
+      withdrawal_waiver: new Date().toISOString(),
+    },
+    payment_intent_data:  { metadata: { withdrawal_waiver: "accepted" } },
+    custom_text:          {
+      submit: {
+        message: nl
+          ? "Je hebt ingestemd met directe levering en ziet af van je herroepingsrecht. Voorwaarden: tulipday.online/terms"
+          : "You agreed to immediate delivery and waive your right of withdrawal. Terms: tulipday.online/terms",
+      },
+    },
+    locale:               nl ? "nl" : "en",
   });
 
   return NextResponse.json({ url: session.url });

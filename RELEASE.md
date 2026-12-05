@@ -236,8 +236,10 @@ de routeservice en het weer, en Apple telt dat niet als verzamelen.
 
 ### Open punten vóór indienen
 - **Support-URL**: nu de privacypagina; een eigen pagina met contact en veelgestelde vragen is netter.
-- **Foto's melden**: foto's worden vooraf gekeurd en het contactadres staat in de app. Een meldknop bij
-  een foto heeft de app niet; vraagt Apple erom (richtlijn 1.2), dan is dat het eerste wat erbij moet.
+- **Foto's melden**: geregeld. Foto's worden vooraf gekeurd en hebben een meldknop (vlag); een gemelde foto
+  verdwijnt meteen en staat in het beheerpaneel onder Foto's → Gemeld (migratie `20261205000011`).
+- **Bedrijfsgegevens**: handelsnaam, adres, KvK- en btw-nummer ontbreken nog op `/privacy` en `/terms`
+  (wettelijk verplicht bij verkoop online) en zijn nodig voor de handelaarsstatus (DSA) in App Store Connect.
 - **Concept-privacybeleid** `docs/privacybeleid-concept.md` (v1.1) heeft nog open beslissingen
   (bedrijfsgegevens, één contactadres, Supabase-regio, bewaartermijnen).
 

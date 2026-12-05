@@ -2,7 +2,7 @@
 // NL-teksten voor locale "nl", EN voor alle overige locales.
 // Inhoudelijk gelijk houden met app/privacy/page.tsx (het volledige beleid).
 
-export const TERMS_VERSION = "1.1";
+export const TERMS_VERSION = "1.2";
 export const TERMS_DATE    = "5 december 2026";
 
 export const GEBRUIKSVOORWAARDEN = `1. Wie zijn wij?
@@ -14,9 +14,12 @@ Het is niet toegestaan om de app te gebruiken voor illegale activiteiten, inhoud
 
 3. Seizoenspas
 Sommige extra's horen bij de TulipDay Seizoenspas. Die is alleen op tulipday.online te koop; de betaling loopt via Stripe. In de app zelf kun je niets kopen. Een gekochte pas hoort bij je account en werkt ook in de app als je met hetzelfde account bent ingelogd.
+De pas geldt voor het seizoen waarvoor je hem koopt, tot en met 31 mei van dat jaar. De prijs is inclusief btw.
+Herroepingsrecht: je kunt de pas meteen na betaling gebruiken. Daarvoor vragen we bij het afrekenen je uitdrukkelijke toestemming en je bevestiging dat je daarmee je herroepingsrecht van 14 dagen verliest (artikel 6:230p BW). Zonder die toestemming kun je de pas niet kopen. Is er iets mis met je aankoop, mail ons dan.
 
 4. Door gebruikers geplaatste inhoud
 Door foto's of updates te uploaden behoud je het auteursrecht, maar geef je TulipDay toestemming deze te tonen in de app. Je garandeert dat de inhoud geen rechten van derden schendt.
+Foto's verschijnen pas nadat wij ze hebben bekeken. Zie je toch een foto die er niet hoort, bijvoorbeeld omdat hij onrechtmatig is, iemands privacy schendt of niet van de uploader is? Meld hem met de vlag bij de foto of mail ons. Een gemelde foto verdwijnt meteen uit de app tot wij hem hebben beoordeeld. Foto's die in strijd zijn met de wet of deze voorwaarden verwijderen we.
 
 5. Locatiedata
 TulipDay bewaart je locatie niet. Om een route of het weer te berekenen, gaat je positie op dat moment, zonder je account, naar de routeservice van OpenStreetMap en naar Open-Meteo.
@@ -26,7 +29,8 @@ TulipDay gebruikt OpenStreetMap-data (ODbL licentie).
 Zie: openstreetmap.org/copyright
 
 7. Aansprakelijkheid
-TulipDay is niet aansprakelijk voor onjuiste bloeistatus-informatie, schade door routes, technische storingen of inhoud van andere gebruikers.
+Bloeistatus, routes en andere informatie stellen we met zorg samen, maar ze kunnen onjuist of verouderd zijn: de bloei wordt grotendeels door bezoekers gemeld. Let onderweg altijd zelf op het verkeer en volg verkeersregels en borden; die gaan voor de aanwijzingen in de app. Bollenvelden zijn privéterrein.
+TulipDay is niet aansprakelijk voor schade door onjuiste informatie, technische storingen of inhoud van andere gebruikers, tenzij die schade het gevolg is van onze opzet of grove nalatigheid. Je wettelijke rechten als consument blijven altijd gelden.
 
 8. Toepasselijk recht
 Nederlands recht is van toepassing. Contact: hello@tulipday.online`;
@@ -73,9 +77,12 @@ You may not use the app for illegal activities, upload content that infringes th
 
 3. Season pass
 Some extras are part of the TulipDay Season Pass. It can only be bought on tulipday.online; payment is handled by Stripe. Nothing can be bought in the app itself. A purchased pass belongs to your account and also works in the app when you sign in with the same account.
+The pass is valid for the season you buy it for, until 31 May of that year. The price includes VAT.
+Right of withdrawal: you can use the pass immediately after payment. To make that possible, we ask at checkout for your express consent and your acknowledgement that you thereby lose your 14-day right of withdrawal. You cannot buy the pass without that consent. If something is wrong with your purchase, email us.
 
 4. User-generated content
 By uploading photos or updates you retain copyright, but grant TulipDay permission to display them in the app. You guarantee the content does not infringe third-party rights.
+Photos only appear after we have reviewed them. If you still see a photo that does not belong there, for example because it is unlawful, violates someone's privacy or was not taken by the uploader, report it with the flag on the photo or email us. A reported photo disappears from the app straight away until we have reviewed it. We remove photos that break the law or these terms.
 
 5. Location data
 TulipDay does not store your location. To calculate a route or the weather, your position is sent at that moment, without your account, to the OpenStreetMap routing service and to Open-Meteo.
@@ -85,7 +92,8 @@ TulipDay uses OpenStreetMap data (ODbL licence).
 See: openstreetmap.org/copyright
 
 7. Liability
-TulipDay is not liable for incorrect bloom-status information, damage caused by routes, technical failures, or content uploaded by other users.
+We compile bloom statuses, routes and other information with care, but they can be wrong or out of date: bloom is largely reported by visitors. On the way, always watch the traffic yourself and follow traffic rules and signs; they take precedence over directions in the app. Flower fields are private property.
+TulipDay is not liable for damage caused by incorrect information, technical failures or content from other users, unless that damage results from our intent or gross negligence. Your statutory consumer rights always apply.
 
 8. Applicable law
 Dutch law applies. Contact: hello@tulipday.online`;

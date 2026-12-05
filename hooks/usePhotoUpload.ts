@@ -53,10 +53,13 @@ export function usePhotoUpload() {
         const { data: urlData } = supabase.storage.from("location-photos").getPublicUrl(path);
         const publicUrl         = urlData.publicUrl;
 
-        // 4. Sla record op in DB
-        const { data: record, error: dbError } = await supabase
+        // 4. Sla record op in DB. Het id maken we zelf: wachtende foto's zijn
+        //    niet leesbaar (RLS), dus .select() na de insert zou niets teruggeven.
+        const photoId = crypto.randomUUID();
+        const { error: dbError } = await supabase
           .from("location_photos")
           .insert({
+            id:              photoId,
             location_id:     locationId,
             session_id:      sessionId,
             storage_path:    path,
@@ -64,14 +67,12 @@ export function usePhotoUpload() {
             caption:         caption.trim() || null,
             bloom_confirmed: bloomConfirmed,
             status:          "pending",
-          })
-          .select("id")
-          .single();
+          });
         if (dbError) throw new Error(dbError.message);
 
         track("photo_upload", { location_id: locationId, bloom_confirmed: bloomConfirmed });
         setProgress(null);
-        return { photoId: record.id, publicUrl };
+        return { photoId, publicUrl };
       } catch (err) {
         setProgress(null);
         console.error(err);

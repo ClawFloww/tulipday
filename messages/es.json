@@ -452,7 +452,17 @@
     "next_photo": "Siguiente foto",
     "photo_added": "Foto añadida",
     "note_placeholder": "Opcional: escribe algo sobre este campo…",
-    "from_unsplash": "Fotos de Unsplash"
+    "from_unsplash": "Fotos de Unsplash",
+    "report": "Denunciar foto",
+    "report_title": "¿Qué problema tiene esta foto?",
+    "report_body": "La foto desaparece de la app de inmediato hasta que la revisemos.",
+    "report_reason_inappropriate": "Inapropiada u ofensiva",
+    "report_reason_privacy": "Aparecen personas reconocibles",
+    "report_reason_copyright": "No es de quien la subió (derechos de autor)",
+    "report_reason_wrong_place": "No corresponde a este lugar",
+    "report_submit": "Denunciar",
+    "report_done": "Gracias, revisaremos la foto.",
+    "report_error": "Ahora no se puede denunciar. Inténtalo más tarde."
   },
   "tour": {
     "step1_title": "Inicio",
@@ -696,7 +706,9 @@
     "gate_eyebrow": "Pase de Temporada {year}",
     "gate_period": "toda la temporada de tulipanes",
     "gate_activate": "Activar pase de temporada",
-    "gate_early_bird": "Anticipado: {price} para usuarios existentes en {month} de {year}"
+    "gate_early_bird": "Anticipado: {price} para usuarios existentes en {month} de {year}",
+    "waiver_label": "Quiero usar el pase de temporada nada más pagar y sé que así pierdo mi derecho de desistimiento de 14 días.",
+    "terms_link": "Condiciones"
   },
   "partner_status": {
     "open": "Abierto",

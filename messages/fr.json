@@ -452,7 +452,17 @@
     "next_photo": "Photo suivante",
     "photo_added": "Photo ajoutée",
     "note_placeholder": "Facultatif : écrivez quelque chose sur ce champ…",
-    "from_unsplash": "Photos Unsplash"
+    "from_unsplash": "Photos Unsplash",
+    "report": "Signaler la photo",
+    "report_title": "Quel est le problème avec cette photo ?",
+    "report_body": "La photo disparaît immédiatement de l'app jusqu'à ce que nous l'ayons examinée.",
+    "report_reason_inappropriate": "Inappropriée ou choquante",
+    "report_reason_privacy": "Des personnes sont reconnaissables",
+    "report_reason_copyright": "Pas prise par l'auteur de l'envoi (droit d'auteur)",
+    "report_reason_wrong_place": "Ne correspond pas à ce lieu",
+    "report_submit": "Signaler",
+    "report_done": "Merci, nous allons examiner la photo.",
+    "report_error": "Le signalement est impossible pour le moment. Réessayez plus tard."
   },
   "tour": {
     "step1_title": "Accueil",
@@ -696,7 +706,9 @@
     "gate_eyebrow": "Pass Saison {year}",
     "gate_period": "toute la saison des tulipes",
     "gate_activate": "Activer le pass saison",
-    "gate_early_bird": "Lève-tôt : {price} pour les utilisateurs existants en {month} {year}"
+    "gate_early_bird": "Lève-tôt : {price} pour les utilisateurs existants en {month} {year}",
+    "waiver_label": "Je souhaite utiliser le pass saison dès le paiement et je sais que je perds ainsi mon droit de rétractation de 14 jours.",
+    "terms_link": "Conditions"
   },
   "partner_status": {
     "open": "Ouvert",

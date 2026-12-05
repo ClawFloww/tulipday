@@ -452,7 +452,17 @@
     "next_photo": "下一张照片",
     "photo_added": "已添加照片",
     "note_placeholder": "可选: 写一些关于这片花田的内容…",
-    "from_unsplash": "Unsplash 图片"
+    "from_unsplash": "Unsplash 图片",
+    "report": "举报照片",
+    "report_title": "这张照片有什么问题？",
+    "report_body": "在我们审核之前，这张照片会立即从应用中隐藏。",
+    "report_reason_inappropriate": "不当或冒犯性内容",
+    "report_reason_privacy": "照片中有可识别的人",
+    "report_reason_copyright": "并非上传者本人拍摄（版权）",
+    "report_reason_wrong_place": "与此地点不符",
+    "report_submit": "举报",
+    "report_done": "谢谢，我们会审核这张照片。",
+    "report_error": "暂时无法举报，请稍后再试。"
   },
   "tour": {
     "step1_title": "首页",
@@ -696,7 +706,9 @@
     "gate_eyebrow": "{year} 季票",
     "gate_period": "整个郁金香季",
     "gate_activate": "激活季票",
-    "gate_early_bird": "早鸟:现有用户 {year} 年 {month} 享 {price}"
+    "gate_early_bird": "早鸟:现有用户 {year} 年 {month} 享 {price}",
+    "waiver_label": "我希望付款后立即使用季票，并知悉因此将失去 14 天的撤销权。",
+    "terms_link": "条款"
   },
   "partner_status": {
     "open": "营业中",

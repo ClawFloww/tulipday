@@ -1,11 +1,17 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Camera, ChevronLeft, ChevronRight, Flower2 } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Flag, Flower2 } from "lucide-react";
+import { success } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { LocationPhoto } from "@/lib/types";
 import { getOrCreateSessionId } from "@/lib/session";
 import { useT } from "@/lib/i18n-context";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { IconButton } from "@/components/ui/IconButton";
+import { toast } from "@/components/ui/Toast";
 
 interface Props {
   locationId: string;
@@ -18,6 +24,10 @@ export interface PendingPhoto {
 }
 
 const MAX_PHOTOS = 10;
+
+// Zelfde lijst als in report_location_photo (migratie 20261205000011)
+const REPORT_REASONS = ["inappropriate", "privacy", "copyright", "wrong_place"] as const;
+type ReportReason = typeof REPORT_REASONS[number];
 
 function isToday(dateStr: string): boolean {
   const d = new Date(dateStr);
@@ -38,6 +48,9 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
   const [photos, setPhotos] = useState<LocationPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reason, setReason] = useState<ReportReason | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   const sessionId = typeof window !== "undefined" ? getOrCreateSessionId() : "";
 
@@ -70,12 +83,29 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
     uploaded_at: new Date().toISOString(),
     approved_at: null,
     approved_by: null,
+    is_reported: false,
+    report_reason: null,
   }));
 
   const allPhotos = [...optimisticPhotos, ...photos];
 
   function prev() { setActiveIdx((i) => Math.max(0, i - 1)); }
   function next() { setActiveIdx((i) => Math.min(allPhotos.length - 1, i + 1)); }
+
+  // Melden verbergt de foto meteen voor iedereen, tot de beheerder hem bekeken heeft
+  async function submitReport(id: string) {
+    if (!reason) return;
+    setReporting(true);
+    const { error } = await supabase.rpc("report_location_photo", { p_id: id, p_reason: reason });
+    setReporting(false);
+    if (error) { toast.error(t("photos.report_error")); return; }
+    success();
+    toast.success(t("photos.report_done"));
+    setReportOpen(false);
+    setReason(null);
+    setPhotos((list) => list.filter((p) => p.id !== id));
+    setActiveIdx(0);
+  }
 
   if (loading) {
     return (
@@ -136,6 +166,17 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
             )}
           </div>
 
+          {current.status === "approved" && (
+            <IconButton
+              variant="overlay"
+              aria-label={t("photos.report")}
+              onClick={() => setReportOpen(true)}
+              className="absolute top-2 right-2"
+            >
+              <Flag size={16} />
+            </IconButton>
+          )}
+
           {/* Nav buttons */}
           {activeIdx > 0 && (
             <button
@@ -190,6 +231,27 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
           ))}
         </div>
       )}
+
+      <BottomSheet open={reportOpen} onClose={() => setReportOpen(false)} title={t("photos.report_title")} showClose>
+        <div className="space-y-4">
+          <p className="text-body text-ink-2">{t("photos.report_body")}</p>
+          <div className="flex flex-wrap gap-2">
+            {REPORT_REASONS.map((r) => (
+              <Chip key={r} selected={reason === r} onClick={() => setReason(r)}>
+                {t(`photos.report_reason_${r}`)}
+              </Chip>
+            ))}
+          </div>
+          <Button
+            fullWidth
+            disabled={!reason}
+            loading={reporting}
+            onClick={() => submitReport(current.id)}
+          >
+            {t("photos.report_submit")}
+          </Button>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

@@ -105,4 +105,6 @@ export interface LocationPhoto {
   uploaded_at: string;
   approved_at: string | null;
   approved_by: string | null;
+  is_reported: boolean;
+  report_reason: string | null;
 }

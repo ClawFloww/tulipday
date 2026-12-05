@@ -452,7 +452,17 @@
     "next_photo": "Nächstes Foto",
     "photo_added": "Foto hinzugefügt",
     "note_placeholder": "Optional: Schreibe etwas über dieses Feld…",
-    "from_unsplash": "Fotos von Unsplash"
+    "from_unsplash": "Fotos von Unsplash",
+    "report": "Foto melden",
+    "report_title": "Was stimmt mit diesem Foto nicht?",
+    "report_body": "Das Foto verschwindet sofort aus der App, bis wir es geprüft haben.",
+    "report_reason_inappropriate": "Unangemessen oder anstößig",
+    "report_reason_privacy": "Personen sind erkennbar",
+    "report_reason_copyright": "Nicht vom Uploader (Urheberrecht)",
+    "report_reason_wrong_place": "Gehört nicht zu diesem Ort",
+    "report_submit": "Melden",
+    "report_done": "Danke, wir prüfen das Foto.",
+    "report_error": "Melden ist gerade nicht möglich. Bitte später erneut versuchen."
   },
   "tour": {
     "step1_title": "Startseite",
@@ -696,7 +706,9 @@
     "gate_eyebrow": "Saisonpass {year}",
     "gate_period": "ganze Tulpensaison",
     "gate_activate": "Saisonpass aktivieren",
-    "gate_early_bird": "Frühbucher: {price} für bestehende Nutzer im {month} {year}"
+    "gate_early_bird": "Frühbucher: {price} für bestehende Nutzer im {month} {year}",
+    "waiver_label": "Ich möchte den Saisonpass sofort nach der Zahlung nutzen und weiß, dass ich dadurch mein 14-tägiges Widerrufsrecht verliere.",
+    "terms_link": "Bedingungen"
   },
   "partner_status": {
     "open": "Geöffnet",

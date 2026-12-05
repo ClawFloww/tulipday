@@ -452,7 +452,17 @@
     "next_photo": "Volgende foto",
     "photo_added": "Foto toegevoegd",
     "note_placeholder": "Optioneel: schrijf iets over dit veld…",
-    "from_unsplash": "Foto's van Unsplash"
+    "from_unsplash": "Foto's van Unsplash",
+    "report": "Foto melden",
+    "report_title": "Wat is er mis met deze foto?",
+    "report_body": "De foto verdwijnt meteen uit de app tot wij hem hebben bekeken.",
+    "report_reason_inappropriate": "Ongepast of aanstootgevend",
+    "report_reason_privacy": "Er staan mensen herkenbaar op",
+    "report_reason_copyright": "Niet van de uploader (auteursrecht)",
+    "report_reason_wrong_place": "Hoort niet bij deze plek",
+    "report_submit": "Melden",
+    "report_done": "Bedankt, we bekijken de foto.",
+    "report_error": "Melden lukt nu niet. Probeer het later opnieuw."
   },
   "tour": {
     "step1_title": "Startpagina",
@@ -696,7 +706,9 @@
     "gate_eyebrow": "Seizoenspas {year}",
     "gate_period": "heel tulpenseizoen",
     "gate_activate": "Activeer seizoenspas",
-    "gate_early_bird": "Vroegboeker: {price} voor bestaande gebruikers in {month} {year}"
+    "gate_early_bird": "Vroegboeker: {price} voor bestaande gebruikers in {month} {year}",
+    "waiver_label": "Ik wil de seizoenspas direct na betaling gebruiken en weet dat ik daardoor mijn herroepingsrecht van 14 dagen verlies.",
+    "terms_link": "Voorwaarden"
   },
   "partner_status": {
     "open": "Open",

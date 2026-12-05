@@ -452,7 +452,17 @@
     "next_photo": "Next photo",
     "photo_added": "Photo added",
     "note_placeholder": "Optional: write something about this field…",
-    "from_unsplash": "Photos from Unsplash"
+    "from_unsplash": "Photos from Unsplash",
+    "report": "Report photo",
+    "report_title": "What's wrong with this photo?",
+    "report_body": "The photo disappears from the app straight away until we have reviewed it.",
+    "report_reason_inappropriate": "Inappropriate or offensive",
+    "report_reason_privacy": "People are recognisable in it",
+    "report_reason_copyright": "Not the uploader's own (copyright)",
+    "report_reason_wrong_place": "Doesn't belong to this place",
+    "report_submit": "Report",
+    "report_done": "Thanks, we'll review the photo.",
+    "report_error": "Reporting isn't possible right now. Please try again later."
   },
   "tour": {
     "step1_title": "Home",
@@ -696,7 +706,9 @@
     "gate_eyebrow": "Season Pass {year}",
     "gate_period": "entire tulip season",
     "gate_activate": "Activate season pass",
-    "gate_early_bird": "Early bird: {price} for existing users in {month} {year}"
+    "gate_early_bird": "Early bird: {price} for existing users in {month} {year}",
+    "waiver_label": "I want to use the season pass immediately after payment and understand that I thereby lose my 14-day right of withdrawal.",
+    "terms_link": "Terms"
   },
   "partner_status": {
     "open": "Open",

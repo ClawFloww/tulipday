@@ -17,10 +17,10 @@ import {
   adminGetAllHomepagePicks, adminSetHomepagePicks, adminGetStats,
 } from "./actions";
 import type { AdminStats } from "./actions";
-import { adminGetPhotos, adminGetPendingCount, adminApprovePhoto, adminRejectPhoto, adminEnsurePhotoBucket } from "./photo-actions";
+import { adminGetPhotos, adminGetPendingCount, adminGetReportedCount, adminDismissReport, adminApprovePhoto, adminRejectPhoto, adminEnsurePhotoBucket, type AdminPhotoTab } from "./photo-actions";
 import { PartnersSection } from "@/components/admin/PartnersSection";
 import { ImagesSection } from "@/components/admin/ImagesSection";
-import { LocationPhoto, PhotoStatus } from "@/lib/types";
+import { LocationPhoto } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
 import { getOpeningStatus } from "@/lib/openingHours";
 import { isBloomSeason } from "@/lib/bloomStatus";
@@ -1476,12 +1476,23 @@ const REJECTION_REASONS = [
   "Slechte kwaliteit",
   "Verkeerde locatie",
   "Ongepaste inhoud",
+  "Herkenbare mensen (privacy)",
+  "Auteursrecht",
 ];
 
+// Redenen uit report_location_photo (migratie 20261205000011)
+const REPORT_REASON_LABELS: Record<string, string> = {
+  inappropriate: "ongepast",
+  privacy:       "herkenbare mensen",
+  copyright:     "auteursrecht",
+  wrong_place:   "verkeerde plek",
+};
+
 function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => void }) {
-  const [activeStatus, setActiveStatus] = useState<PhotoStatus>("pending");
+  const [activeStatus, setActiveStatus] = useState<AdminPhotoTab>("pending");
   const [photos, setPhotos] = useState<(LocationPhoto & { locations?: { title: string } })[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
+  const [reportedCount, setReportedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [rejectReason, setRejectReason] = useState(REJECTION_REASONS[0]);
@@ -1493,12 +1504,14 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
       setLoading(true);
       try {
         await adminEnsurePhotoBucket();
-        const [data, count] = await Promise.all([
+        const [data, count, reported] = await Promise.all([
           adminGetPhotos(activeStatus),
           adminGetPendingCount(),
+          adminGetReportedCount(),
         ]);
         setPhotos(data as typeof photos);
         setPendingCount(count);
+        setReportedCount(reported);
         setActivePhotoIdx(0);
       } finally {
         setLoading(false);
@@ -1539,11 +1552,23 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
     }
   }
 
+  async function handleDismissReport(id: string) {
+    try {
+      await adminDismissReport(id);
+      setPhotos((p) => p.filter((ph) => ph.id !== id));
+      setReportedCount((c) => Math.max(0, c - 1));
+      toast("Melding afgewezen, foto weer zichtbaar");
+    } catch {
+      toast("Fout bij terugzetten", "err");
+    }
+  }
+
   async function handleReject(id: string) {
     try {
       await adminRejectPhoto(id, rejectReason);
       setPhotos((p) => p.filter((ph) => ph.id !== id));
-      setPendingCount((c) => Math.max(0, c - 1));
+      if (activeStatus === "reported") setReportedCount((c) => Math.max(0, c - 1));
+      else setPendingCount((c) => Math.max(0, c - 1));
       setShowRejectDropdown(null);
       toast("Foto afgewezen");
     } catch {
@@ -1551,8 +1576,9 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
     }
   }
 
-  const statusTabs: { id: PhotoStatus; label: string }[] = [
+  const statusTabs: { id: AdminPhotoTab; label: string }[] = [
     { id: "pending",  label: "Wachtend"    },
+    { id: "reported", label: "Gemeld"      },
     { id: "approved", label: "Goedgekeurd" },
     { id: "rejected", label: "Afgewezen"   },
   ];
@@ -1583,9 +1609,9 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
               ${activeStatus === s.id ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
           >
             {s.label}
-            {s.id === "pending" && pendingCount > 0 && (
+            {(s.id === "pending" ? pendingCount : s.id === "reported" ? reportedCount : 0) > 0 && (
               <span className="bg-tulip-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
-                {pendingCount}
+                {s.id === "pending" ? pendingCount : reportedCount}
               </span>
             )}
           </button>
@@ -1639,7 +1665,34 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
                       Bloei bevestigd
                     </span>
                   )}
+                  {photo.is_reported && (
+                    <span className="inline-block bg-amber-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full mt-1 ml-1">
+                      Gemeld: {REPORT_REASON_LABELS[photo.report_reason ?? ""] ?? photo.report_reason}
+                    </span>
+                  )}
                 </div>
+
+                {/* Gemeld: melding afwijzen (foto weer zichtbaar) of foto afwijzen */}
+                {activeStatus === "reported" && isActive && (
+                  <div className="absolute top-2 right-2 flex gap-1.5">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleDismissReport(photo.id); }}
+                      aria-label="Melding afwijzen, foto terugzetten"
+                      title="Melding afwijzen, foto terugzetten"
+                      className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center shadow hover:bg-green-600 transition-colors"
+                    >
+                      <Check size={14} />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setShowRejectDropdown(photo.id); }}
+                      aria-label="Foto afwijzen"
+                      title="Foto afwijzen"
+                      className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow hover:bg-red-600 transition-colors"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
 
                 {/* Action buttons (only on pending + active) */}
                 {activeStatus === "pending" && isActive && (
