@@ -711,9 +711,9 @@ export default function MapView() {
         type: "geojson",
         data: locationsToGeoJSON(locationsRef.current, activeFilterRef.current, userCoordsRef.current),
         cluster: true,
-        // Vanaf zoom 11 losse markers; kleine radius zodat clusters onderweg
+        // Vanaf zoom 12 losse markers; kleine radius zodat clusters onderweg
         // al in kleinere groepjes uiteenvallen.
-        clusterMaxZoom: 10,
+        clusterMaxZoom: 11,
         clusterRadius: 35,
       });
 
@@ -725,15 +725,15 @@ export default function MapView() {
         paint: {
           // Merkrood, donkerder naarmate het cluster groter is
           "circle-color": ["step", ["get", "point_count"], MAP_PRIMARY, 10, "#C40C22", 30, "#8F0A1A"],
-          // Krimpt vloeiend en snel bij inzoomen (clusters verdwijnen vanaf zoom 11)
+          // Krimpt vloeiend en snel bij inzoomen (clusters verdwijnen vanaf zoom 12)
           "circle-radius": [
             "interpolate", ["linear"], ["zoom"],
-            8,  ["step", ["get", "point_count"], 20, 10, 26, 30, 32],
-            9,  ["step", ["get", "point_count"], 15, 10, 19, 30, 23],
-            10, ["step", ["get", "point_count"], 11, 10, 14, 30, 17],
-            11, ["step", ["get", "point_count"], 8,  10, 10, 30, 12],
+            9,  ["step", ["get", "point_count"], 20, 10, 26, 30, 32],
+            10, ["step", ["get", "point_count"], 15, 10, 19, 30, 23],
+            11, ["step", ["get", "point_count"], 11, 10, 14, 30, 17],
+            12, ["step", ["get", "point_count"], 8,  10, 10, 30, 12],
           ],
-          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 11, 2],
+          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9, 3, 12, 2],
           "circle-stroke-color": "#FFFFFF",
         },
       });
@@ -746,7 +746,7 @@ export default function MapView() {
         layout: {
           "text-field": "{point_count_abbreviated}",
           "text-font": MAP_FONT_BOLD,
-          "text-size": ["interpolate", ["linear"], ["zoom"], 8, 13, 10, 10, 11, 9],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 9, 13, 11, 10, 12, 9],
         },
         paint: { "text-color": "#ffffff" },
       });
