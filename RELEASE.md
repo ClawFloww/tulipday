@@ -104,7 +104,7 @@ Limieten tussen haakjes; de huidige lengte staat erachter.
 | Prijs | Gratis, geen in-app aankopen |
 | Apparaten | Alleen iPhone |
 | Privacybeleid-URL | `https://tulipday.online/privacy` |
-| Support-URL | `https://tulipday.online/privacy` (bevat het contactadres) — beter: een eigen supportpagina |
+| Support-URL | `https://tulipday.online/support` |
 | Marketing-URL | `https://tulipday.online` |
 | Copyright | `2026 TulipDay` |
 
@@ -235,7 +235,6 @@ Locatie: **niet** opgeven. De app bewaart geen locatie; de positie gaat alleen i
 de routeservice en het weer, en Apple telt dat niet als verzamelen.
 
 ### Open punten vóór indienen
-- **Support-URL**: nu de privacypagina; een eigen pagina met contact en veelgestelde vragen is netter.
 - **Foto's melden**: geregeld. Foto's worden vooraf gekeurd en hebben een meldknop (vlag); een gemelde foto
   verdwijnt meteen en staat in het beheerpaneel onder Foto's → Gemeld (migratie `20261205000011`).
 - **Bedrijfsgegevens**: handelsnaam, adres, KvK- en btw-nummer ontbreken nog op `/privacy` en `/terms`

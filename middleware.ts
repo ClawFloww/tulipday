@@ -13,7 +13,7 @@ export default function middleware(request: NextRequest) {
   // juridische pagina's (anders wordt /privacy → /nl/privacy, en dat is een 404)
   if (
     pathname === "/" || pathname.startsWith("/admin") || pathname.startsWith("/partner")
-    || pathname === "/privacy" || pathname === "/terms"
+    || pathname === "/privacy" || pathname === "/terms" || pathname === "/support"
   ) {
     return NextResponse.next();
   }
