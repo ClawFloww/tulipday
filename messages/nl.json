@@ -22,7 +22,10 @@
     "close": "Sluiten",
     "check_in": "Aftekenen",
     "done": "Klaar",
-    "search_short": "Zoeken…"
+    "search_short": "Zoeken…",
+    "duration_min": "{m} min",
+    "duration_h": "{h} u",
+    "duration_hm": "{h} u {m} min"
   },
   "splash": {
     "tagline": "Ontdek de mooiste tulpenvelden vandaag",
@@ -120,7 +123,9 @@
     "car_route": "Autoroute",
     "walk_route": "Wandelroute",
     "photo_route": "Fototour",
-    "family_route": "Familieroute"
+    "family_route": "Familieroute",
+    "mtb_route": "Mountainbikeroute",
+    "estep_route": "E-steproute"
   },
   "access": {
     "roadside": "Alleen langs de weg",
@@ -911,5 +916,21 @@
       "haarlem": "Feestelijke avondintocht in het centrum",
       "lichtjes": "Vrijdagavond verlicht corso — duizenden lampjes op de praalwagens"
     }
+  },
+  "difficulty": {
+    "easy": "Makkelijk",
+    "medium": "Gemiddeld",
+    "hard": "Moeilijk",
+    "very_hard": "Zeer uitdagend"
+  },
+  "flower": {
+    "tulip": "Tulp",
+    "hyacinth": "Hyacint",
+    "daffodil": "Narcis",
+    "crocus": "Krokus",
+    "lily": "Lelie",
+    "dahlia": "Dahlia",
+    "iris": "Iris",
+    "mixed": "Gemengd"
   }
 }

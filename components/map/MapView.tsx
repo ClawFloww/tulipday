@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { distanceKm } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
+import { difficultyLabel } from "@/lib/routeLabels";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
 import { saveCustomRoute } from "@/lib/customRoutes";
@@ -348,7 +349,7 @@ function RoutesBrowserPanel({
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-label leading-tight text-ink">{route.title}</span>
                   <span className="mt-0.5 block font-mono text-caption text-ink-3">
-                    {[route.distance_km ? `${route.distance_km} km` : null, route.difficulty].filter(Boolean).join(" · ")}
+                    {[route.distance_km ? `${route.distance_km} km` : null, route.difficulty ? difficultyLabel(route.difficulty, t) : null].filter(Boolean).join(" · ")}
                   </span>
                 </span>
               </button>

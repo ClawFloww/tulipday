@@ -22,7 +22,10 @@
     "close": "Close",
     "check_in": "Check in",
     "done": "Done",
-    "search_short": "Search…"
+    "search_short": "Search…",
+    "duration_min": "{m} min",
+    "duration_h": "{h} h",
+    "duration_hm": "{h} h {m} min"
   },
   "splash": {
     "tagline": "Find the best blooms today",
@@ -120,7 +123,9 @@
     "car_route": "Car route",
     "walk_route": "Walking route",
     "photo_route": "Photo tour",
-    "family_route": "Family route"
+    "family_route": "Family route",
+    "mtb_route": "Mountain bike route",
+    "estep_route": "E-scooter route"
   },
   "access": {
     "roadside": "Roadside only",
@@ -911,5 +916,21 @@
       "haarlem": "Festive evening arrival in the city centre",
       "lichtjes": "Friday evening illuminated parade — thousands of lights on the floats"
     }
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Moderate",
+    "hard": "Hard",
+    "very_hard": "Very challenging"
+  },
+  "flower": {
+    "tulip": "Tulip",
+    "hyacinth": "Hyacinth",
+    "daffodil": "Daffodil",
+    "crocus": "Crocus",
+    "lily": "Lily",
+    "dahlia": "Dahlia",
+    "iris": "Iris",
+    "mixed": "Mixed"
   }
 }

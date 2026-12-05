@@ -22,7 +22,10 @@
     "close": "Cerrar",
     "check_in": "Confirmar",
     "done": "Listo",
-    "search_short": "Buscar…"
+    "search_short": "Buscar…",
+    "duration_min": "{m} min",
+    "duration_h": "{h} h",
+    "duration_hm": "{h} h {m} min"
   },
   "splash": {
     "tagline": "Encuentra las mejores flores hoy",
@@ -120,7 +123,9 @@
     "car_route": "Ruta en coche",
     "walk_route": "Ruta a pie",
     "photo_route": "Tour fotográfico",
-    "family_route": "Ruta familiar"
+    "family_route": "Ruta familiar",
+    "mtb_route": "Ruta de bicicleta de montaña",
+    "estep_route": "Ruta en patinete eléctrico"
   },
   "access": {
     "roadside": "Solo borde de carretera",
@@ -911,5 +916,21 @@
       "haarlem": "Llegada festiva por la noche al centro",
       "lichtjes": "Desfile iluminado el viernes por la noche — miles de luces en las carrozas"
     }
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Moderada",
+    "hard": "Difícil",
+    "very_hard": "Muy exigente"
+  },
+  "flower": {
+    "tulip": "Tulipán",
+    "hyacinth": "Jacinto",
+    "daffodil": "Narciso",
+    "crocus": "Azafrán",
+    "lily": "Lirio",
+    "dahlia": "Dalia",
+    "iris": "Iris",
+    "mixed": "Mixto"
   }
 }

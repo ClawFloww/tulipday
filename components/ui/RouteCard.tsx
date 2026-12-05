@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Route } from "@/lib/types";
 import { Clock, Bike, Car, Footprints, Camera, Users } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { formatDuration } from "@/lib/routeLabels";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 const ROUTE_ICON: Record<string, React.ReactNode> = {
@@ -13,11 +14,6 @@ const ROUTE_ICON: Record<string, React.ReactNode> = {
   photo:  <Camera     size={11} />,
   family: <Users      size={11} />,
 };
-
-function formatDuration(min: number) {
-  const h = Math.floor(min / 60), m = min % 60;
-  return h > 0 ? (m > 0 ? `${h} u ${m} min` : `${h} u`) : `${m} min`;
-}
 
 export function RouteCard({ route, onClick }: { route: Route; onClick?: () => void }) {
   const { t } = useT();
@@ -53,7 +49,7 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
           {route.distance_km != null && <span className="font-medium">{route.distance_km} km</span>}
           {route.duration_minutes != null && (
             <span className="flex items-center gap-0.5">
-              <Clock size={10} /> {formatDuration(route.duration_minutes)}
+              <Clock size={10} /> {formatDuration(route.duration_minutes, t)}
             </span>
           )}
         </div>

@@ -22,7 +22,10 @@
     "close": "Fermer",
     "check_in": "Confirmer",
     "done": "Terminé",
-    "search_short": "Rechercher…"
+    "search_short": "Rechercher…",
+    "duration_min": "{m} min",
+    "duration_h": "{h} h",
+    "duration_hm": "{h} h {m} min"
   },
   "splash": {
     "tagline": "Trouvez les plus belles fleurs aujourd'hui",
@@ -120,7 +123,9 @@
     "car_route": "Itinéraire voiture",
     "walk_route": "Itinéraire pédestre",
     "photo_route": "Circuit photo",
-    "family_route": "Itinéraire famille"
+    "family_route": "Itinéraire famille",
+    "mtb_route": "Parcours VTT",
+    "estep_route": "Parcours en trottinette électrique"
   },
   "access": {
     "roadside": "Bord de route uniquement",
@@ -911,5 +916,21 @@
       "haarlem": "Arrivée festive en soirée dans le centre",
       "lichtjes": "Corso illuminé le vendredi soir — des milliers de lumières sur les chars"
     }
+  },
+  "difficulty": {
+    "easy": "Facile",
+    "medium": "Moyen",
+    "hard": "Difficile",
+    "very_hard": "Très exigeant"
+  },
+  "flower": {
+    "tulip": "Tulipe",
+    "hyacinth": "Jacinthe",
+    "daffodil": "Jonquille",
+    "crocus": "Crocus",
+    "lily": "Lys",
+    "dahlia": "Dahlia",
+    "iris": "Iris",
+    "mixed": "Mélange"
   }
 }

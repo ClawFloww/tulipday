@@ -7,6 +7,7 @@ import { ArrowLeft, Bike, Car, Footprints, Camera, Users, Clock, MapPin, Heart, 
 import { supabase } from "@/lib/supabase";
 import type { Category, Route, RouteStop, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
+import { formatDuration } from "@/lib/routeLabels";
 import { locationPath, resolveParam } from "@/lib/links";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { CATEGORY_COLOR } from "@/lib/mapIcons";
@@ -28,12 +29,6 @@ const ROUTE_ICON: Record<RouteType, React.ReactNode> = {
 };
 
 
-
-function formatDuration(min: number): string {
-  const h = Math.floor(min / 60), m = min % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
-}
 
 // Kortste afstand (km) van punt P tot lijnstuk AB (lat/lng in graden)
 function ptSegDistKm(
@@ -238,7 +233,7 @@ export default function RouteDetailClient() {
             {route.duration_minutes != null && (
               <span className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
                     >
-                <Clock size={13} /> {formatDuration(route.duration_minutes)}
+                <Clock size={13} /> {formatDuration(route.duration_minutes, t)}
               </span>
             )}
             {stops.length > 0 && (

@@ -22,7 +22,10 @@
     "close": "关闭",
     "check_in": "签到",
     "done": "完成",
-    "search_short": "搜索…"
+    "search_short": "搜索…",
+    "duration_min": "{m} 分钟",
+    "duration_h": "{h} 小时",
+    "duration_hm": "{h} 小时 {m} 分钟"
   },
   "splash": {
     "tagline": "今日寻觅最美花田",
@@ -120,7 +123,9 @@
     "car_route": "驾车路线",
     "walk_route": "步行路线",
     "photo_route": "摄影路线",
-    "family_route": "家庭路线"
+    "family_route": "家庭路线",
+    "mtb_route": "山地自行车路线",
+    "estep_route": "电动滑板车路线"
   },
   "access": {
     "roadside": "仅限路边",
@@ -911,5 +916,21 @@
       "haarlem": "晚间在市中心隆重入城",
       "lichtjes": "周五晚上的灯光巡游 — 花车上有成千上万盏灯"
     }
+  },
+  "difficulty": {
+    "easy": "简单",
+    "medium": "中等",
+    "hard": "困难",
+    "very_hard": "极具挑战"
+  },
+  "flower": {
+    "tulip": "郁金香",
+    "hyacinth": "风信子",
+    "daffodil": "水仙",
+    "crocus": "番红花",
+    "lily": "百合",
+    "dahlia": "大丽花",
+    "iris": "鸢尾",
+    "mixed": "混合"
   }
 }

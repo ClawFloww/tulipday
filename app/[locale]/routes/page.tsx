@@ -10,6 +10,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { Route, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
+import { formatDuration } from "@/lib/routeLabels";
 import { routePath } from "@/lib/links";
 import { isPremium, refreshPremium, FREE_ROUTE_LIMIT } from "@/lib/premium";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
@@ -89,12 +90,6 @@ const ROUTE_ICON: Record<string, React.ReactNode> = {
   family: <Users      size={13} />,
 };
 
-function formatDuration(min: number): string {
-  const h = Math.floor(min / 60), m = min % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
-}
-
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 function SkeletonRouteCard() {
@@ -161,7 +156,7 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
           )}
           {route.duration_minutes != null && (
             <span className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1 rounded-full">
-              <Clock size={12} /> {formatDuration(route.duration_minutes)}
+              <Clock size={12} /> {formatDuration(route.duration_minutes, t)}
             </span>
           )}
         </div>
@@ -187,7 +182,7 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
             {route.duration_minutes != null && (
               <span className="flex items-center gap-1 text-xs font-semibold bg-surface-3 px-2.5 py-1 rounded-full text-ink-2"
                     >
-                <Clock size={11} /> {formatDuration(route.duration_minutes)}
+                <Clock size={11} /> {formatDuration(route.duration_minutes, t)}
               </span>
             )}
           </div>

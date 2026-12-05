@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
+import { flowerLabels } from "@/lib/routeLabels";
 import { publicUrl, resolveParam } from "@/lib/links";
 import { isCurrentlyOpen, getWeekSchedule } from "@/lib/openingHours";
 import { currentUserId, ensureUser } from "@/lib/auth";
@@ -341,7 +342,7 @@ export default function LocationDetailPage() {
             <InfoCard
               icon={<Flower2 size={15} />}
               label={t("location.flower_type")}
-              value={location.flower_type.split(",").map((s) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1)).join(", ")}
+              value={flowerLabels(location.flower_type, t).join(", ")}
             />
           )}
         </div>

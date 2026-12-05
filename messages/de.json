@@ -22,7 +22,10 @@
     "close": "Schließen",
     "check_in": "Einchecken",
     "done": "Fertig",
-    "search_short": "Suchen…"
+    "search_short": "Suchen…",
+    "duration_min": "{m} Min.",
+    "duration_h": "{h} Std.",
+    "duration_hm": "{h} Std. {m} Min."
   },
   "splash": {
     "tagline": "Die schönsten Blüten heute entdecken",
@@ -120,7 +123,9 @@
     "car_route": "Autoroute",
     "walk_route": "Wanderroute",
     "photo_route": "Fototour",
-    "family_route": "Familienroute"
+    "family_route": "Familienroute",
+    "mtb_route": "Mountainbike-Route",
+    "estep_route": "E-Scooter-Route"
   },
   "access": {
     "roadside": "Nur Straßenrand",
@@ -911,5 +916,21 @@
       "haarlem": "Festlicher Abendeinzug im Zentrum",
       "lichtjes": "Beleuchteter Korso am Freitagabend — tausende Lichter auf den Prunkwagen"
     }
+  },
+  "difficulty": {
+    "easy": "Leicht",
+    "medium": "Mittel",
+    "hard": "Schwer",
+    "very_hard": "Sehr anspruchsvoll"
+  },
+  "flower": {
+    "tulip": "Tulpe",
+    "hyacinth": "Hyazinthe",
+    "daffodil": "Narzisse",
+    "crocus": "Krokus",
+    "lily": "Lilie",
+    "dahlia": "Dahlie",
+    "iris": "Iris",
+    "mixed": "Gemischt"
   }
 }

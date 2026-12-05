@@ -9,6 +9,7 @@ import Image from "next/image";
 import { Bike, ChevronRight, Footprints, MapPin, Play, Ruler } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { isCurrentlyOpen } from "@/lib/openingHours";
+import { activityLabel, difficultyLabel, formatDuration } from "@/lib/routeLabels";
 import { TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
@@ -36,13 +37,6 @@ export type RouteSheetDetail = {
 // Locaties binnen deze afstand van de lijn tellen als "langs de route"
 const ALONG_ROUTE_METERS = 250;
 const M_PER_DEG_LAT = 111_320;
-
-function fmtMinutes(min: number): string {
-  const rounded = Math.round(min);
-  if (rounded < 60) return `${rounded} min`;
-  const h = Math.floor(rounded / 60), m = rounded % 60;
-  return m === 0 ? `${h} u` : `${h} u ${m} min`;
-}
 
 function lengthKm(coords: [number, number][]): number {
   let m = 0;
@@ -152,16 +146,16 @@ export function RouteSheet({
       {route && (
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            {route.activity && <Badge tone="primary">{route.activity}</Badge>}
-            {route.difficulty && <Badge>{route.difficulty}</Badge>}
+            {route.activity && <Badge tone="primary">{activityLabel(route.activity, t)}</Badge>}
+            {route.difficulty && <Badge>{difficultyLabel(route.difficulty, t)}</Badge>}
           </div>
 
           {km !== null && (
             <div className="grid grid-cols-3 gap-2">
               {[
                 { Icon: Ruler,      label: t("route_detail.distance"), value: `${km.toFixed(1)} km` },
-                { Icon: Bike,       label: t("map.by_bike"),     value: fmtMinutes(km * TRAVEL_MIN_PER_KM.cycling) },
-                { Icon: Footprints, label: t("map.on_foot"),     value: fmtMinutes(km * TRAVEL_MIN_PER_KM.walking) },
+                { Icon: Bike,       label: t("map.by_bike"),     value: formatDuration(km * TRAVEL_MIN_PER_KM.cycling, t) },
+                { Icon: Footprints, label: t("map.on_foot"),     value: formatDuration(km * TRAVEL_MIN_PER_KM.walking, t) },
               ].map(({ Icon, label, value }) => (
                 <div key={label} className="rounded-2xl bg-surface-3 px-3 py-2.5">
                   <p className="flex items-center gap-1 text-caption text-ink-2">

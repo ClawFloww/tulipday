@@ -11,6 +11,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { ensureUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n-context";
+import { formatDuration } from "@/lib/routeLabels";
 import { locationPath, publicUrl, routePath } from "@/lib/links";
 import { getCustomRoutes, deleteCustomRoute, updateCustomRoute, type CustomRoute } from "@/lib/customRoutes";
 import { shareCustomRoute } from "@/lib/sharedRoutes";
@@ -43,11 +44,6 @@ const ROUTE_TONE: Record<RouteType, "info" | "warning" | "success" | "primary"> 
 
 // Uitschuif-animatie bij verwijderen, daarna pas uit de lijst halen
 const LEAVE_MS = 280;
-
-function formatDuration(min: number) {
-  const h = Math.floor(min / 60), m = min % 60;
-  return h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
-}
 
 function ShareButton({ url, title }: { url: string; title?: string }) {
   const { t } = useT();
@@ -154,19 +150,13 @@ function RouteRow({ route, savedId, onDelete, onNavigate }: {
       <div className="flex items-center gap-3 mt-1 text-caption text-ink-3 font-mono">
         {route.distance_km != null && <span>{route.distance_km} km</span>}
         {route.duration_minutes != null && (
-          <span className="flex items-center gap-0.5"><Clock size={10} /> {formatDuration(route.duration_minutes)}</span>
+          <span className="flex items-center gap-0.5"><Clock size={10} /> {formatDuration(route.duration_minutes, t)}</span>
         )}
       </div>
     </SavedRow>
   );
 }
 
-function fmtDur(sec: number) {
-  const min = Math.round(sec / 60);
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60), m = min % 60;
-  return m === 0 ? `${h}u` : `${h}u ${m}m`;
-}
 function fmtDist(m: number) {
   return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
 }
@@ -244,7 +234,7 @@ function CustomRouteRow({ route, onDelete }: { route: CustomRoute; onDelete: (id
             <p className="text-caption text-ink-3">{t(labelKey)}</p>
             {data ? (
               <>
-                <p className="text-label font-extrabold text-ink font-mono">{fmtDur(data.duration)}</p>
+                <p className="text-label font-extrabold text-ink font-mono">{formatDuration(data.duration / 60, t)}</p>
                 <p className="text-caption text-ink-3 font-mono">{fmtDist(data.distance)}</p>
               </>
             ) : (

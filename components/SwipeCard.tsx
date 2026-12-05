@@ -7,6 +7,7 @@ import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, Heart, MapPin, Navigation, X } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { flowerLabels } from "@/lib/routeLabels";
 import { tap } from "@/lib/haptics";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
@@ -86,7 +87,7 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
     ? `transform ${FLY_DURATION_MS}ms cubic-bezier(.5,.2,.8,.8), opacity ${FLY_DURATION_MS}ms ease`
     : "transform 280ms cubic-bezier(.25,.46,.45,.94)";
 
-  const flowers = location.flower_type?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
+  const flowers = flowerLabels(location.flower_type, t);
   const stopDrag = (e: React.PointerEvent) => e.stopPropagation();
 
   return (
