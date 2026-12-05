@@ -587,6 +587,7 @@
     "open_in_maps": "Abrir en app de mapas",
     "bloom_thanks": "¡Gracias! Tu aviso se ha enviado.",
     "bloom_too_often": "Acabas de avisar sobre este campo.",
+    "bloom_off_season": "Puedes reportar la floración de febrero a mayo.",
     "bloom_failed": "No se pudo enviar. Inténtalo más tarde."
   },
   "planner": {

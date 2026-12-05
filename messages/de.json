@@ -587,6 +587,7 @@
     "open_in_maps": "In Karten-App öffnen",
     "bloom_thanks": "Danke! Ihre Meldung wurde gesendet.",
     "bloom_too_often": "Sie haben dieses Feld gerade erst gemeldet.",
+    "bloom_off_season": "Blüte melden ist von Februar bis Mai möglich.",
     "bloom_failed": "Meldung fehlgeschlagen. Bitte später erneut versuchen."
   },
   "planner": {

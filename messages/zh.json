@@ -587,6 +587,7 @@
     "open_in_maps": "在地图应用中打开",
     "bloom_thanks": "谢谢！已提交你的报告。",
     "bloom_too_often": "你刚刚已报告过这片花田。",
+    "bloom_off_season": "每年二月至五月可以上报花期。",
     "bloom_failed": "提交失败，请稍后再试。"
   },
   "planner": {

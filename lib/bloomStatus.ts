@@ -36,7 +36,16 @@ export function fromPartnerPhase(phase: string): BloomStatus | null {
   }
 }
 
-export type BloomReportResult = "ok" | "too_often" | "error";
+/**
+ * Kan er nu bloei gemeld worden? Februari t/m mei, tijdzone Amsterdam —
+ * dezelfde regel als report_bloom op de server (migratie 20261205000000).
+ */
+export function isBloomSeason(date: Date = new Date()): boolean {
+  const month = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Amsterdam", month: "numeric" }).format(date));
+  return month >= 2 && month <= 5;
+}
+
+export type BloomReportResult = "ok" | "too_often" | "off_season" | "error";
 
 /** Meldt de bloeistatus van een bollenveld (Supabase-functie report_bloom). */
 export async function reportBloom(locationId: string, status: BloomStatus): Promise<BloomReportResult> {
@@ -44,5 +53,5 @@ export async function reportBloom(locationId: string, status: BloomStatus): Prom
   if (!userId) return "error";
   const { data, error } = await supabase.rpc("report_bloom", { p_location_id: locationId, p_status: status });
   if (error) return "error";
-  return data === "too_often" ? "too_often" : "ok";
+  return data === "too_often" || data === "off_season" ? data : "ok";
 }

@@ -587,6 +587,7 @@
     "open_in_maps": "Open in maps app",
     "bloom_thanks": "Thanks! Your report has been sent.",
     "bloom_too_often": "You just reported this field.",
+    "bloom_off_season": "You can report bloom from February to May.",
     "bloom_failed": "Couldn't send your report. Please try again later."
   },
   "planner": {

@@ -16,7 +16,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...
 vi.mock("@/lib/auth", () => ({ ensureUser: () => ensureUser() }));
 
 import {
-  BLOOM_RANK, BLOOM_STATUSES, BLOOM_TONE, fromPartnerPhase, isBloomStatus, reportBloom,
+  BLOOM_RANK, BLOOM_STATUSES, BLOOM_TONE, fromPartnerPhase, isBloomSeason, isBloomStatus, reportBloom,
 } from "@/lib/bloomStatus";
 
 describe("bloeistatus-set", () => {
@@ -70,6 +70,12 @@ describe("reportBloom", () => {
     await expect(reportBloom("loc-1", "peak")).resolves.toBe("too_often");
   });
 
+  it("geeft off_season door", async () => {
+    ensureUser.mockResolvedValue("user-1");
+    rpc.mockResolvedValue({ data: "off_season", error: null });
+    await expect(reportBloom("loc-1", "peak")).resolves.toBe("off_season");
+  });
+
   it("geeft error zonder gebruiker of bij een databasefout", async () => {
     ensureUser.mockResolvedValue(null);
     await expect(reportBloom("loc-1", "peak")).resolves.toBe("error");
@@ -78,5 +84,21 @@ describe("reportBloom", () => {
     ensureUser.mockResolvedValue("user-1");
     rpc.mockResolvedValue({ data: null, error: { message: "fout" } });
     await expect(reportBloom("loc-1", "peak")).resolves.toBe("error");
+  });
+});
+
+describe("isBloomSeason", () => {
+  it("is februari t/m mei", () => {
+    expect(isBloomSeason(new Date("2027-01-15T12:00:00Z"))).toBe(false);
+    expect(isBloomSeason(new Date("2027-02-15T12:00:00Z"))).toBe(true);
+    expect(isBloomSeason(new Date("2027-05-15T12:00:00Z"))).toBe(true);
+    expect(isBloomSeason(new Date("2027-12-05T12:00:00Z"))).toBe(false);
+  });
+
+  it("rekent met de tijd in Amsterdam, net als de server", () => {
+    // 31 jan 23:30 UTC = 1 feb 00:30 in Amsterdam
+    expect(isBloomSeason(new Date("2027-01-31T23:30:00Z"))).toBe(true);
+    // 31 mei 22:30 UTC = 1 jun 00:30 in Amsterdam (zomertijd)
+    expect(isBloomSeason(new Date("2027-05-31T22:30:00Z"))).toBe(false);
   });
 });

@@ -587,6 +587,7 @@
     "open_in_maps": "Open in kaart-app",
     "bloom_thanks": "Bedankt! Je melding is doorgegeven.",
     "bloom_too_often": "Je hebt dit veld net al gemeld.",
+    "bloom_off_season": "Bloei melden kan van februari tot en met mei.",
     "bloom_failed": "Melden lukte niet. Probeer het later opnieuw."
   },
   "planner": {

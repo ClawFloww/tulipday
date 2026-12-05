@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { track } from "@/lib/analytics";
-import { BLOOM_STATUSES, BLOOM_TONE, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
+import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
 import { bearingAt, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
@@ -418,7 +418,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       setBloomLocal((prev) => ({ ...prev, [activeStop.id]: status }));
       toast.success(t("navigation.bloom_thanks"));
     } else {
-      toast.error(t(result === "too_often" ? "navigation.bloom_too_often" : "navigation.bloom_failed"));
+      const key = { too_often: "bloom_too_often", off_season: "bloom_off_season", error: "bloom_failed" }[result];
+      toast.error(t(`navigation.${key}`));
     }
   }
 
@@ -556,7 +557,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
             {voiceEnabled ? <Volume2 size={18} className="text-primary" /> : <VolumeX size={18} className="text-ink-3" />}
           </IconButton>
         )}
-        {isFlower && !leg && (
+        {isFlower && !leg && isBloomSeason() && (
           <IconButton aria-label={t("navigation.report_bloom")} onClick={() => setShowBloom(true)}>
             <Flower2 size={18} className="text-primary" />
           </IconButton>

@@ -78,7 +78,7 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 ### Core UI
 - `SwipeCard` + `app/[locale]/discover` — veegkaarten (bereikbaar vanaf Velden), opslaan via `saved_items`
 - **Bloeistatus** (`lib/bloomStatus.ts`): één set voor de hele app = `locations.bloom_status`: `early` → `blooming` → `peak` → `ending`. Labels `bloom.<status>`, kleuren `BLOOM_TONE`, sortering `BLOOM_RANK`. Partnerfases (`bloom_phase`) via `fromPartnerPhase`. Weergave altijd met `BloomBadge`.
-- **Bloei melden**: `reportBloom()` → Supabase-functie `report_bloom` (migratie `20261124000000`), controleert status en limiet per gebruiker en logt in `bloom_updates` (source `user`). De app schrijft nooit zelf in `locations`.
+- **Bloei melden**: `reportBloom()` → Supabase-functie `report_bloom` (migratie `20261124000000`), controleert status, seizoen (alleen februari t/m mei, migratie `20261205000000`; de app verbergt de knop daarbuiten via `isBloomSeason`) en limiet per gebruiker en logt in `bloom_updates` (source `user`). Op 1 juni maakt pg_cron alle bloeistatussen leeg (`clear_bloom_status`). De app schrijft nooit zelf in `locations`.
 - `BottomNavigation` — tabs: Kaart / Plan / Velden / Saved / Profiel
 
 ### Data (Supabase)
