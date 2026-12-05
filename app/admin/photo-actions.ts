@@ -1,9 +1,11 @@
 "use server";
 
 import { getAdminClient } from "@/lib/supabase-admin-client";
+import { requireAdmin } from "@/lib/adminAuth";
 import { LocationPhoto } from "@/lib/types";
 
 export async function adminGetPhotos(status: string): Promise<LocationPhoto[]> {
+  requireAdmin();
   const sb = getAdminClient();
   const { data, error } = await sb
     .from("location_photos")
@@ -16,6 +18,7 @@ export async function adminGetPhotos(status: string): Promise<LocationPhoto[]> {
 }
 
 export async function adminGetPendingCount(): Promise<number> {
+  requireAdmin();
   const sb = getAdminClient();
   const { count } = await sb
     .from("location_photos")
@@ -25,6 +28,7 @@ export async function adminGetPendingCount(): Promise<number> {
 }
 
 export async function adminApprovePhoto(id: string): Promise<void> {
+  requireAdmin();
   const sb = getAdminClient();
 
   // Fetch photo to check bloom_confirmed and location_id
@@ -64,6 +68,7 @@ export async function adminApprovePhoto(id: string): Promise<void> {
 }
 
 export async function adminRejectPhoto(id: string, reason: string): Promise<void> {
+  requireAdmin();
   const sb = getAdminClient();
   const { error } = await sb
     .from("location_photos")
@@ -73,6 +78,7 @@ export async function adminRejectPhoto(id: string, reason: string): Promise<void
 }
 
 export async function adminEnsurePhotoBucket(): Promise<void> {
+  requireAdmin();
   const sb = getAdminClient();
   const { data: buckets } = await sb.storage.listBuckets();
   const exists = buckets?.some((b) => b.name === "location-photos");

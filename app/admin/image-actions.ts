@@ -9,6 +9,7 @@
 // JPEG naar Storage.
 
 import { getAdminClient } from "@/lib/supabase-admin-client";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const BUCKET = "location-images";
 
@@ -27,6 +28,7 @@ export interface ImageAuditItem {
 // ─── Audit ────────────────────────────────────────────────────────────────────
 
 export async function adminGetImageAudit(): Promise<ImageAuditItem[]> {
+  requireAdmin();
   const sb = getAdminClient();
 
   const [locRes, routeRes] = await Promise.all([
@@ -79,6 +81,7 @@ export async function adminGetImageAudit(): Promise<ImageAuditItem[]> {
 export async function adminUploadImage(
   formData: FormData
 ): Promise<{ url?: string; error?: string }> {
+  requireAdmin();
   const kind = formData.get("kind") as ImageAuditKind | null;
   const id   = formData.get("id")   as string | null;
   const slug = formData.get("slug") as string | null;
@@ -119,6 +122,7 @@ export async function adminSetImageUrl(
   id: string,
   url: string
 ): Promise<{ error?: string }> {
+  requireAdmin();
   const clean = url.trim();
   if (clean && !/^https?:\/\//i.test(clean)) return { error: "URL moet met http(s):// beginnen" };
 

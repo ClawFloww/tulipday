@@ -6,7 +6,7 @@ import {
   Loader2, MapPin, RefreshCw, Check, AlertCircle,
 } from "lucide-react";
 import {
-  verifyAdminPassword,
+  verifyAdminPassword, adminCheckSession, adminLogout,
   adminGetLocations, adminCreateLocation, adminUpdateLocation, adminDeleteLocation,
   adminGetRoutes, adminCreateRoute, adminUpdateRoute, adminDeleteRoute,
   adminGetRouteStops, adminAddRouteStop, adminRemoveRouteStop, adminReorderStops,
@@ -1030,7 +1030,7 @@ function LoginGate({ onLogin }: { onLogin: () => void }) {
     e.preventDefault();
     setBusy(true); setError(false);
     const ok = await verifyAdminPassword(pwd);
-    if (ok) { sessionStorage.setItem("admin_auth", "1"); onLogin(); }
+    if (ok) onLogin();
     else { setError(true); setBusy(false); }
   }
 
@@ -1598,12 +1598,13 @@ const TABS: { id: Tab; label: string; emoji: string }[] = [
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [tab, setTab]       = useState<Tab>("locations");
   const [toastMsg, setToastMsg] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
 
-  // Check sessionStorage on mount
+  // Sessie zit in een httpOnly-cookie; vraag de server of die nog geldig is
   useEffect(() => {
-    if (sessionStorage.getItem("admin_auth") === "1") setAuthed(true);
+    adminCheckSession().then((ok) => { setAuthed(ok); setChecking(false); });
   }, []);
 
   function showToast(msg: string, type: "ok" | "err" = "ok") {
@@ -1611,6 +1612,9 @@ export default function AdminPage() {
     setTimeout(() => setToastMsg(null), 2500);
   }
 
+  if (checking) {
+    return <div className="min-h-screen bg-gray-50 flex items-center justify-center"><Loader2 size={24} className="text-gray-300 animate-spin" /></div>;
+  }
   if (!authed) return <LoginGate onLogin={() => setAuthed(true)} />;
 
   return (
@@ -1625,7 +1629,7 @@ export default function AdminPage() {
             <span className="font-extrabold text-gray-900 text-base">TulipDay Admin</span>
           </div>
           <button
-            onClick={() => { sessionStorage.removeItem("admin_auth"); setAuthed(false); }}
+            onClick={async () => { await adminLogout(); setAuthed(false); }}
             className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 font-semibold transition-colors"
           >
             <LogOut size={14} /> Logout

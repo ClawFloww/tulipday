@@ -10,6 +10,7 @@
 // fallback een bug in plaats van een vangnet.
 
 import { createAdminClient } from "@/lib/supabase-admin";
+import { requireAdmin } from "@/lib/adminAuth";
 import type {
   AdminPartner,
   AdminPartnerUpdate,
@@ -77,6 +78,7 @@ async function resolveUserMeta(
 // ─── Partners lezen ───────────────────────────────────────────────────────────
 
 export async function adminGetPartners(): Promise<AdminPartner[]> {
+  requireAdmin();
   const sb = createAdminClient();
 
   const { data, error } = await sb
@@ -138,6 +140,7 @@ export async function adminGetPartners(): Promise<AdminPartner[]> {
 export async function adminGetLocationOptions(): Promise<
   { id: string; title: string; address: string | null; category: string | null }[]
 > {
+  requireAdmin();
   const sb = createAdminClient();
   const { data, error } = await sb
     .from("locations")
@@ -150,6 +153,7 @@ export async function adminGetLocationOptions(): Promise<
 
 /** Recente status-updates van één partner, voor controle in admin. */
 export async function adminGetPartnerUpdates(partnerId: string): Promise<AdminPartnerUpdate[]> {
+  requireAdmin();
   const sb = createAdminClient();
 
   const { data: links } = await sb
@@ -218,6 +222,7 @@ export async function adminCreatePartner(fields: {
   kvk_number:    string | null;
   tier:          PartnerTier;
 }): Promise<{ id?: string; error?: string }> {
+  requireAdmin();
   const sb = createAdminClient();
   const { data, error } = await sb
     .from("partners")
@@ -239,6 +244,7 @@ export async function adminUpdatePartner(
     active:        boolean;
   }>,
 ): Promise<Res> {
+  requireAdmin();
   const sb = createAdminClient();
   const patch = fields.contact_email
     ? { ...fields, contact_email: fields.contact_email.trim().toLowerCase() }
@@ -249,6 +255,7 @@ export async function adminUpdatePartner(
 
 /** Verwijdert de partner; koppelingen en updates gaan mee via ON DELETE CASCADE. */
 export async function adminDeletePartner(id: string): Promise<Res> {
+  requireAdmin();
   const sb = createAdminClient();
   const { error } = await sb.from("partners").delete().eq("id", id);
   return error ? { error: error.message } : {};
@@ -261,6 +268,7 @@ export async function adminLinkLocation(
   locationId: string,
   category: PartnerCategory,
 ): Promise<Res> {
+  requireAdmin();
   const sb = createAdminClient();
   const { error } = await sb
     .from("partner_locations")
@@ -274,6 +282,7 @@ export async function adminLinkLocation(
 }
 
 export async function adminUnlinkLocation(partnerLocationId: string): Promise<Res> {
+  requireAdmin();
   const sb = createAdminClient();
   const { error } = await sb.from("partner_locations").delete().eq("id", partnerLocationId);
   return error ? { error: error.message } : {};
@@ -299,6 +308,7 @@ export async function adminInvitePartnerUser(
   email: string,
   origin: string,
 ): Promise<{ error?: string; outcome?: "invited" | "linked" }> {
+  requireAdmin();
   const sb = createAdminClient();
   const clean = email.trim().toLowerCase();
   if (!clean) return { error: "Vul een e-mailadres in." };
@@ -336,6 +346,7 @@ export async function adminInvitePartnerUser(
 }
 
 export async function adminRemovePartnerUser(partnerUserId: string): Promise<Res> {
+  requireAdmin();
   const sb = createAdminClient();
   const { error } = await sb.from("partner_users").delete().eq("id", partnerUserId);
   return error ? { error: error.message } : {};
@@ -351,6 +362,7 @@ export async function adminGeneratePartnerLink(
   email: string,
   origin: string,
 ): Promise<{ link?: string; error?: string }> {
+  requireAdmin();
   const sb = createAdminClient();
   const redirectTo = `${origin.replace(/\/$/, "")}/partner/auth/callback`;
 

@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { Check, X, Loader2, RefreshCw, MapPin, Clock } from "lucide-react";
-import { getAdminClient } from "@/lib/supabase-admin-client";
+import { adminCheckSession, verifyAdminPassword } from "../actions";
+import { adminGetCorsoPhotos, adminSetCorsoPhotoStatus } from "../corso-actions";
 
 interface CorsoPhoto {
   id: string;
@@ -17,8 +18,6 @@ interface CorsoPhoto {
   status: "pending" | "approved" | "rejected";
   uploader_ip: string | null;
 }
-
-const ADMIN_PW = process.env.NEXT_PUBLIC_ADMIN_PASSWORD ?? "tulipday2024";
 
 function timeAgo(iso: string) {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
@@ -35,16 +34,25 @@ export default function CorsoAdminPage() {
   const [filter, setFilter]   = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [busy, setBusy]       = useState<Record<string, boolean>>({});
 
-  const sb = getAdminClient(); // service role — bypasses RLS
+  const [pwError, setPwError] = useState(false);
+
+  // Zelfde sessie als /admin (httpOnly-cookie)
+  useEffect(() => { adminCheckSession().then(setAuthed); }, []);
+
+  async function login() {
+    setPwError(false);
+    if (await verifyAdminPassword(pw)) setAuthed(true);
+    else setPwError(true);
+  }
 
   const fetchPhotos = useCallback(async () => {
     setLoading(true);
-    let q = sb.from("corso_photos").select("*").order("created_at", { ascending: false });
-    if (filter !== "all") q = q.eq("status", filter);
-    const { data } = await q;
-    setPhotos(data ?? []);
-    setLoading(false);
-  }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
+    try {
+      setPhotos((await adminGetCorsoPhotos(filter)) as CorsoPhoto[]);
+    } finally {
+      setLoading(false);
+    }
+  }, [filter]);
 
   useEffect(() => {
     if (authed) fetchPhotos();
@@ -52,7 +60,7 @@ export default function CorsoAdminPage() {
 
   async function updateStatus(id: string, status: "approved" | "rejected") {
     setBusy((b) => ({ ...b, [id]: true }));
-    await sb.from("corso_photos").update({ status }).eq("id", id);
+    await adminSetCorsoPhotoStatus(id, status);
     setPhotos((prev) => prev.filter((p) => p.id !== id));
     setBusy((b) => { const n = { ...b }; delete n[id]; return n; });
   }
@@ -66,13 +74,14 @@ export default function CorsoAdminPage() {
             type="password"
             value={pw}
             onChange={(e) => setPw(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { if (pw === ADMIN_PW) setAuthed(true); } }}
+            onKeyDown={(e) => { if (e.key === "Enter") login(); }}
             placeholder="Wachtwoord"
             className="w-full px-4 py-3 rounded-xl bg-gray-100 text-sm outline-none focus:ring-2 focus:ring-rose-300 mb-3"
             autoFocus
           />
+          {pwError && <p className="text-xs text-red-600 mb-3">Onjuist wachtwoord</p>}
           <button
-            onClick={() => { if (pw === ADMIN_PW) setAuthed(true); }}
+            onClick={login}
             className="w-full py-3 rounded-xl bg-rose-500 text-white font-bold text-sm hover:bg-rose-600 active:scale-95 transition-all"
           >
             Inloggen
