@@ -333,18 +333,18 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => router.push(`/${locale}/discover`)}
-              className="w-full flex items-center gap-3 p-4 rounded-2xl text-left bg-primary text-on-primary shadow-md
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left bg-primary text-on-primary shadow-md
                          active:scale-[0.98] transition-transform duration-fast
                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
-              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white/20">
-                <Layers size={22} aria-hidden />
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/20">
+                <Layers size={18} aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-headline">{t("home.discover_title")}</span>
-                <span className="block text-caption opacity-85">{t(inSeason ? "home.discover_body" : "home.discover_body_off")}</span>
+                <span className="block text-sm font-extrabold leading-tight">{t("home.discover_title")}</span>
+                <span className="block truncate text-[11px] leading-snug mt-0.5 opacity-85">{t(inSeason ? "home.discover_body" : "home.discover_body_off")}</span>
               </span>
-              <ChevronRight size={20} aria-hidden />
+              <ChevronRight size={18} aria-hidden />
             </button>
           </div>
 
