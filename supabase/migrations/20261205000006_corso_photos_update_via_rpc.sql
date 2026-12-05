@@ -6,6 +6,20 @@
 -- corso-feed; die lopen nu via twee functies die precies één ding doen.
 -- Moderatie gaat via de admin (service role, die RLS omzeilt).
 
+-- Migratie 20260420000000 (likes/meldingen) is in productie nooit gedraaid:
+-- de kolommen ontbreken. Zet ze hier neer, zodat deze migratie zelfstandig werkt.
+-- (user_id staat in de select van useCorsoPhotos, dus die hoort er ook bij.)
+alter table corso_photos
+  add column if not exists user_id     text,
+  add column if not exists likes       int     not null default 0,
+  add column if not exists is_reported boolean not null default false;
+
+-- Gemelde foto's ook voor anderen verbergen (anders doet melden niets).
+drop policy if exists "corso_select_approved" on corso_photos;
+drop policy if exists "read approved photos"  on corso_photos;
+create policy "read approved photos" on corso_photos
+  for select using (status = 'approved' and is_reported = false);
+
 drop policy if exists "corso_update"        on corso_photos;
 drop policy if exists "update corso photos" on corso_photos;
 
