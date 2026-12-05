@@ -34,8 +34,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-ios/
-android/
+# ios/ en android/ staan wel in git; hun eigen .gitignore houdt builds en gekopieerde web-assets buiten
 
 # Tijdelijke stash van scripts/build-mobile.mjs
 /.mobile-build-stash/
