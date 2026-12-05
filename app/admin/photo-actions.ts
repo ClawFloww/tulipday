@@ -31,40 +31,13 @@ export async function adminApprovePhoto(id: string): Promise<void> {
   requireAdmin();
   const sb = getAdminClient();
 
-  // Fetch photo to check bloom_confirmed and location_id
-  const { data: photo } = await sb
-    .from("location_photos")
-    .select("location_id, bloom_confirmed")
-    .eq("id", id)
-    .single();
-
   const { error } = await sb
     .from("location_photos")
     .update({ status: "approved", approved_at: new Date().toISOString(), approved_by: "admin" })
     .eq("id", id);
   if (error) throw error;
-
-  // Auto-update bloom_status based on crowd-sourced confirmations
-  if (photo?.bloom_confirmed && photo.location_id) {
-    const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
-    const { count } = await sb
-      .from("location_photos")
-      .select("*", { count: "exact", head: true })
-      .eq("location_id", photo.location_id)
-      .eq("status", "approved")
-      .eq("bloom_confirmed", true)
-      .gte("approved_at", cutoff);
-
-    const confirmed = (count ?? 0) + 1; // +1 for the one we just approved
-    let newStatus: string | null = null;
-    if (confirmed >= 6) newStatus = "peak";
-    else if (confirmed >= 3) newStatus = "blooming";
-    else if (confirmed >= 1) newStatus = "early";
-
-    if (newStatus) {
-      await sb.from("locations").update({ bloom_status: newStatus }).eq("id", photo.location_id);
-    }
-  }
+  // De bloeistatus volgt niet meer uit goedgekeurde foto's: die komt uit
+  // meldingen (report_bloom), partners en de Bloei-tab, allemaal gelogd.
 }
 
 export async function adminRejectPhoto(id: string, reason: string): Promise<void> {

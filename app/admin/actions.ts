@@ -38,18 +38,35 @@ export async function adminGetLocations() {
   return data ?? [];
 }
 
-export async function adminUpdateBloomStatus(id: string, status: string): Promise<void> {
-  requireAdmin();
-  const sb = getAdminClient();
-  const { error } = await sb.from("locations").update({ bloom_status: status }).eq("id", id);
-  if (error) throw error;
-}
+// Bloeistatus: zelfde vier waarden als de app (lib/bloomStatus.ts). Elke
+// wijziging komt, net als bij report_bloom, in bloom_updates (source 'admin').
+// Leegmaken (null) wordt niet gelogd: bloom_updates.phase mag niet leeg zijn.
+const BLOOM_TO_PHASE: Record<string, string> = {
+  early: "first_buds", blooming: "starting", peak: "peak", ending: "fading",
+};
 
-export async function adminBulkUpdateBloomStatus(ids: string[], status: string): Promise<void> {
-  requireAdmin();
+async function setBloomStatus(ids: string[], status: string | null): Promise<void> {
+  if (status !== null && !BLOOM_TO_PHASE[status]) throw new Error(`Ongeldige bloeistatus: ${status}`);
+  if (ids.length === 0) return;
   const sb = getAdminClient();
   const { error } = await sb.from("locations").update({ bloom_status: status }).in("id", ids);
   if (error) throw error;
+  if (status) {
+    const { error: logError } = await sb.from("bloom_updates").insert(
+      ids.map((location_id) => ({ location_id, phase: BLOOM_TO_PHASE[status], source: "admin" })),
+    );
+    if (logError) throw logError;
+  }
+}
+
+export async function adminUpdateBloomStatus(id: string, status: string | null): Promise<void> {
+  requireAdmin();
+  await setBloomStatus([id], status || null);
+}
+
+export async function adminBulkUpdateBloomStatus(ids: string[], status: string | null): Promise<void> {
+  requireAdmin();
+  await setBloomStatus(ids, status || null);
 }
 
 export async function adminCreateLocation(fields: Record<string, unknown>): Promise<Res> {

@@ -18,6 +18,7 @@ import { PartnersSection } from "@/components/admin/PartnersSection";
 import { ImagesSection } from "@/components/admin/ImagesSection";
 import { LocationPhoto, PhotoStatus } from "@/lib/types";
 import { getOpeningStatus } from "@/lib/openingHours";
+import { isBloomSeason } from "@/lib/bloomStatus";
 import { getAdminClient } from "@/lib/supabase-admin-client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -259,9 +260,17 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
     };
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id, created_at, updated_at, ...fields } = clean;
+    // Gewijzigde bloeistatus apart opslaan, zodat hij in bloom_updates komt
+    const prevBloom = locations.find((l) => l.id === id)?.bloom_status ?? null;
+    const bloomChanged = id && fields.bloom_status !== prevBloom;
+    if (bloomChanged) delete fields.bloom_status;
     const res = id
       ? await adminUpdateLocation(id, fields)
       : await adminCreateLocation(fields);
+    if (!res.error && bloomChanged) {
+      try { await adminUpdateBloomStatus(id, clean.bloom_status); }
+      catch (e) { res.error = e instanceof Error ? e.message : "Bloeistatus opslaan mislukt"; }
+    }
     setSaving(false);
     if (res.error) { toast(res.error, "err"); return; }
     toast(id ? "Location updated ✓" : "Location created ✓");
@@ -276,10 +285,13 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
   }
 
   async function handleBloom(id: string, status: string) {
-    const res = await adminUpdateLocation(id, { bloom_status: status || null });
-    if (res.error) { toast(res.error, "err"); return; }
-    setLocations((prev) => prev.map((l) => l.id === id ? { ...l, bloom_status: status } : l));
-    toast("Bloom status updated");
+    try {
+      await adminUpdateBloomStatus(id, status || null);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Opslaan mislukt", "err"); return;
+    }
+    setLocations((prev) => prev.map((l) => l.id === id ? { ...l, bloom_status: status || null } : l));
+    toast("Bloeistatus bijgewerkt");
   }
 
   const CAT_META: Record<string, { emoji: string; label: string; color: string }> = {
@@ -1134,16 +1146,17 @@ function LoginGate({ onLogin }: { onLogin: () => void }) {
 
 // ─── Bloom section ────────────────────────────────────────────────────────────
 
+// Labels gelijk aan messages/nl.json → bloom.<status>
 const BLOOM_OPTS_NL: { value: string; label: string; color: string }[] = [
-  { value: "peak",     label: "Piek",     color: "bg-green-100 text-green-800 border-green-300"  },
-  { value: "blooming", label: "In bloei", color: "bg-emerald-100 text-emerald-800 border-emerald-300" },
-  { value: "early",    label: "Vroeg",    color: "bg-amber-100 text-amber-800 border-amber-300"  },
-  { value: "ending",   label: "Voorbij",  color: "bg-red-100 text-red-700 border-red-300"        },
+  { value: "peak",     label: "Volle bloei",    color: "bg-green-100 text-green-800 border-green-300"  },
+  { value: "blooming", label: "In bloei",       color: "bg-emerald-100 text-emerald-800 border-emerald-300" },
+  { value: "early",    label: "Bijna in bloei", color: "bg-amber-100 text-amber-800 border-amber-300"  },
+  { value: "ending",   label: "Uitbloeiend",    color: "bg-red-100 text-red-700 border-red-300"        },
 ];
 
 function BloomBadge({ status }: { status: string }) {
   const opt = BLOOM_OPTS_NL.find(o => o.value === status);
-  if (!opt) return <span className="text-xs text-gray-400">–</span>;
+  if (!opt) return <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-gray-50 text-gray-500 border-gray-200">Geen status</span>;
   return (
     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${opt.color}`}>
       {opt.label}
@@ -1188,8 +1201,8 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
 
   async function handleSingleUpdate(id: string, status: string) {
     try {
-      await adminUpdateBloomStatus(id, status);
-      setLocations(prev => prev.map(l => l.id === id ? { ...l, bloom_status: status } : l));
+      await adminUpdateBloomStatus(id, status || null);
+      setLocations(prev => prev.map(l => l.id === id ? { ...l, bloom_status: status || null } : l));
     } catch {
       toast("Fout bij opslaan", "err");
     }
@@ -1198,8 +1211,8 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
   async function handleBulkUpdate() {
     if (selected.size === 0) { toast("Geen locaties geselecteerd", "err"); return; }
     try {
-      await adminBulkUpdateBloomStatus(Array.from(selected), bulkStatus);
-      setLocations(prev => prev.map(l => selected.has(l.id) ? { ...l, bloom_status: bulkStatus } : l));
+      await adminBulkUpdateBloomStatus(Array.from(selected), bulkStatus || null);
+      setLocations(prev => prev.map(l => selected.has(l.id) ? { ...l, bloom_status: bulkStatus || null } : l));
       setSelected(new Set());
       toast(`${selected.size} locaties bijgewerkt`);
     } catch {
@@ -1230,6 +1243,13 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
         </button>
       </div>
 
+      {!isBloomSeason() && (
+        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          Buiten het bloeiseizoen (februari t/m mei). Gebruikers kunnen nu niet melden en op 1 juni
+          worden alle statussen leeggemaakt. Wat je hier zet, staat in de app tot iemand het weer wijzigt.
+        </p>
+      )}
+
       {/* Zoek + bulk */}
       <div className="flex flex-col sm:flex-row gap-3">
         <input
@@ -1241,6 +1261,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
         <div className="flex gap-2 items-center">
           <select value={bulkStatus} onChange={e => setBulkStatus(e.target.value)} className={`${inputCls} w-36`}>
             {BLOOM_OPTS_NL.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            <option value="">Geen status</option>
           </select>
           <button onClick={handleBulkUpdate} disabled={selected.size === 0}
             className="px-3 py-2 bg-rose-600 text-white text-sm font-bold rounded-xl hover:bg-rose-700 disabled:opacity-40 whitespace-nowrap transition-colors">
@@ -1272,7 +1293,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
           {bloomOrder.filter(s => (grouped[s] ?? []).length > 0).map(statusKey => (
             <div key={statusKey}>
               <div className="flex items-center gap-2 mb-2">
-                <BloomBadge status={statusKey || "–"} />
+                <BloomBadge status={statusKey} />
                 <span className="text-xs text-gray-400">{(grouped[statusKey] ?? []).length} locaties</span>
               </div>
               <div className="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50 overflow-hidden">
@@ -1300,6 +1321,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
                       className="text-xs text-gray-900 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-rose-300"
                     >
                       {BLOOM_OPTS_NL.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      <option value="">Geen status</option>
                     </select>
                   </div>
                 ))}
