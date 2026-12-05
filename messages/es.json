@@ -157,7 +157,14 @@
     "no_locations_found": "No se encontraron lugares.",
     "locations_count": "{count} lugares",
     "discover_title": "Descubre campos",
-    "discover_body": "Desliza por los campos más bonitos ahora"
+    "discover_body": "Desliza por los campos más bonitos ahora",
+    "bike_rental": "Alquilar bici",
+    "bike_rental_title": "Alquiler de bicis",
+    "horeca_section": "Comer y beber",
+    "no_horeca": "Aún no hay sitios para comer.",
+    "season_countdown": "Faltan {count} días para la temporada de bulbos",
+    "season_countdown_one": "La temporada de bulbos empieza mañana",
+    "season_body": "Crocus desde febrero, jacintos y tulipanes en abril y mayo. Mientras tanto: rutas, restaurantes y lugares para fotos."
   },
   "map": {
     "filter_peak": "Plena floración",

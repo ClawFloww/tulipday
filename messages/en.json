@@ -157,7 +157,14 @@
     "no_locations_found": "No locations found.",
     "locations_count": "{count} locations",
     "discover_title": "Discover fields",
-    "discover_body": "Swipe through the best bulb fields right now"
+    "discover_body": "Swipe through the best bulb fields right now",
+    "bike_rental": "Rent a bike",
+    "bike_rental_title": "Bike rental",
+    "horeca_section": "Food & drinks",
+    "no_horeca": "No places to eat found yet.",
+    "season_countdown": "{count} days until bulb season",
+    "season_countdown_one": "Bulb season starts tomorrow",
+    "season_body": "Crocuses from February, hyacinths and tulips in April and May. Until then: routes, food and photo spots."
   },
   "map": {
     "filter_peak": "Peak bloom",

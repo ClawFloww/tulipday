@@ -157,7 +157,14 @@
     "no_locations_found": "Aucun lieu trouvé.",
     "locations_count": "{count} lieux",
     "discover_title": "Découvrir les champs",
-    "discover_body": "Balayez les plus beaux champs du moment"
+    "discover_body": "Balayez les plus beaux champs du moment",
+    "bike_rental": "Louer un vélo",
+    "bike_rental_title": "Location de vélos",
+    "horeca_section": "Manger & boire",
+    "no_horeca": "Aucun restaurant trouvé pour l'instant.",
+    "season_countdown": "Encore {count} jours avant la saison des bulbes",
+    "season_countdown_one": "La saison des bulbes commence demain",
+    "season_body": "Crocus dès février, jacinthes et tulipes en avril et mai. D'ici là : itinéraires, restaurants et spots photo."
   },
   "map": {
     "filter_peak": "Pleine floraison",

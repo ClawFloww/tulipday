@@ -157,7 +157,14 @@
     "no_locations_found": "Keine Orte gefunden.",
     "locations_count": "{count} Orte",
     "discover_title": "Felder entdecken",
-    "discover_body": "Wische durch die schönsten Blumenfelder"
+    "discover_body": "Wische durch die schönsten Blumenfelder",
+    "bike_rental": "Fahrrad mieten",
+    "bike_rental_title": "Fahrradverleih",
+    "horeca_section": "Essen & Trinken",
+    "no_horeca": "Noch keine Gastronomie gefunden.",
+    "season_countdown": "Noch {count} Tage bis zur Blumenzwiebelsaison",
+    "season_countdown_one": "Morgen beginnt die Blumenzwiebelsaison",
+    "season_body": "Krokusse ab Februar, Hyazinthen und Tulpen im April und Mai. Bis dahin: Routen, Gastronomie und Fotospots."
   },
   "map": {
     "filter_peak": "Volle Blüte",

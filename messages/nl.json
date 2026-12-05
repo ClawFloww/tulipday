@@ -157,7 +157,14 @@
     "no_locations_found": "Geen locaties gevonden.",
     "locations_count": "{count} locaties",
     "discover_title": "Ontdek velden",
-    "discover_body": "Veeg door de mooiste bollenvelden van nu"
+    "discover_body": "Veeg door de mooiste bollenvelden van nu",
+    "bike_rental": "Fiets huren",
+    "bike_rental_title": "Fietsverhuur",
+    "horeca_section": "Eten & drinken",
+    "no_horeca": "Nog geen horeca gevonden.",
+    "season_countdown": "Nog {count} dagen tot het bollenseizoen",
+    "season_countdown_one": "Morgen begint het bollenseizoen",
+    "season_body": "Krokussen vanaf februari, hyacinten en tulpen in april en mei. Tot die tijd: routes, horeca en fotoplekken."
   },
   "map": {
     "filter_peak": "Volle bloei",

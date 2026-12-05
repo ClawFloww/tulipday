@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
-import { AlertTriangle, ChevronRight, Flower2, Layers, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
+import { AlertTriangle, Bike, CalendarClock, ChevronRight, Flower2, Layers, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
+import { isBloomSeason } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
 import { SKELETON_CARD_COUNT, SKELETON_ROUTE_COUNT } from "@/lib/constants";
@@ -20,6 +21,7 @@ import { CorsoLiveBanner } from "@/components/corso/CorsoLiveBanner";
 import { AppTour } from "@/components/ui/AppTour";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { LocationCard } from "@/components/ui/LocationCard";
@@ -34,6 +36,13 @@ const TRANSPORT_KEY: Record<string, string> = {
 const TIME_KEY: Record<string, string> = {
   short: "home.time_short", half_day: "home.time_half_day", full_day: "home.time_full_day",
 };
+
+// Dagen tot 1 februari: daar begint het bloeiseizoen (zelfde regel als isBloomSeason)
+function daysUntilSeason(now: Date): number {
+  const year  = now.getMonth() >= 1 ? now.getFullYear() + 1 : now.getFullYear();
+  const start = new Date(year, 1, 1);
+  return Math.max(1, Math.ceil((start.getTime() - now.getTime()) / 86_400_000));
+}
 
 const SEARCH_INPUT_CLASS =
   "w-full min-h-[48px] pl-10 pr-10 rounded-xl text-[15px] text-ink bg-surface-3 border border-transparent " +
@@ -129,6 +138,22 @@ function Section({ title, children, onSeeAll }: { title: string; children: React
   );
 }
 
+function SeasonCard() {
+  const { t } = useT();
+  const days  = daysUntilSeason(new Date());
+  return (
+    <div className="mx-5 mb-6 p-4 rounded-2xl flex items-start gap-3 bg-primary-subtle border border-line">
+      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary">
+        <CalendarClock size={22} aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="text-headline text-ink">{t(days === 1 ? "home.season_countdown_one" : "home.season_countdown", { count: days })}</p>
+        <p className="text-caption text-ink-2 mt-0.5">{t("home.season_body")}</p>
+      </div>
+    </div>
+  );
+}
+
 function SkeletonCard({ wide = false }: { wide?: boolean }) {
   return (
     <div className={`flex-shrink-0 ${wide ? "w-56" : "w-48"} rounded-2xl overflow-hidden shadow-card bg-surface-2`} aria-hidden>
@@ -167,7 +192,7 @@ export default function HomePage() {
 
   // Data-fetching, filtering en near-me logica
   const {
-    bestBlooms, recommended, recommendedRoutes, photoSpots,
+    bestBlooms, recommended, recommendedRoutes, photoSpots, horeca, bikeRentals,
     prefs, loading, error, searchResults, nearMeLoading, userCoords, handleNearMe,
   } = useHomeData({ searchQuery: debouncedSearch });
 
@@ -178,6 +203,7 @@ export default function HomePage() {
     ...bestBlooms.map((l) => l.id),
     ...recommended.map((l) => l.id),
     ...photoSpots.map((l) => l.id),
+    ...horeca.map((l) => l.id),
   ];
   const partnerStatuses = useLocationStatuses(allLocationIds);
 
@@ -201,6 +227,7 @@ export default function HomePage() {
     setSeeAllOpen(true);
   }
 
+  const inSeason = isBloomSeason();
   const hour = new Date().getHours();
   const greetingKey = hour < 12 ? "greeting_morning" : hour < 18 ? "greeting_afternoon" : "greeting_evening";
 
@@ -215,7 +242,13 @@ export default function HomePage() {
             <p className="text-caption text-ink-3">{t(`home.${greetingKey}`)}</p>
             <Image src="/logo.png" alt="TulipDay" width={240} height={160} className="object-contain" priority />
           </div>
-          {userCoords && <span className="text-caption font-bold text-primary bg-primary-subtle px-2.5 py-1 rounded-full">{t("home.near_me_active")}</span>}
+          <div className="flex flex-col items-end gap-2">
+            <Button variant="secondary" size="sm" className="whitespace-nowrap" icon={<Bike size={16} aria-hidden />}
+                    onClick={() => openSeeAll({ title: t("home.bike_rental_title"), locations: bikeRentals })}>
+              {t("home.bike_rental")}
+            </Button>
+            {userCoords && <span className="text-caption font-bold text-primary bg-primary-subtle px-2.5 py-1 rounded-full">{t("home.near_me_active")}</span>}
+          </div>
         </div>
 
         <div className="flex gap-2 mt-4">
@@ -288,8 +321,11 @@ export default function HomePage() {
             )}
           </AnimatePresence>
 
+          {/* Buiten het seizoen: aftellen i.p.v. veldontdekking */}
+          {!inSeason && <SeasonCard />}
+
           {/* Veldontdekking (swipe) */}
-          <div className="px-5 mb-6">
+          {inSeason && <div className="px-5 mb-6">
             <button
               type="button"
               onClick={() => router.push(`/${locale}/discover`)}
@@ -306,7 +342,7 @@ export default function HomePage() {
               </span>
               <ChevronRight size={20} aria-hidden />
             </button>
-          </div>
+          </div>}
 
           {/* Weerkaart */}
           <div className="mb-6">
@@ -330,7 +366,7 @@ export default function HomePage() {
           {/* Premium promo — alleen zichtbaar voor niet-premium gebruikers */}
           <PremiumPromoBanner locale={locale} />
 
-          <Section
+          {inSeason && <Section
             title={t("home.best_blooms")}
             onSeeAll={() => openSeeAll({ title: t("home.best_blooms"), locations: bestBlooms })}
           >
@@ -341,7 +377,7 @@ export default function HomePage() {
               : (premium ? bestBlooms : bestBlooms.slice(0, FREE_LOCATION_LIMIT)).map((loc) => (
                   <LocationCard key={loc.id} location={loc} status={partnerStatuses.get(loc.id)} onClick={() => router.push(locationPath(locale, loc.slug))} />
                 ))}
-          </Section>
+          </Section>}
 
           <Section
             title={t(prefs ? "home.recommended" : "home.explore")}
@@ -368,6 +404,19 @@ export default function HomePage() {
               ? <EmptyRow>{t("home.no_routes")}</EmptyRow>
               : recommendedRoutes.map((route) => (
                   <RouteCard key={route.id} route={route} onClick={() => router.push(routePath(locale, route.slug))} />
+                ))}
+          </Section>
+
+          <Section
+            title={t("home.horeca_section")}
+            onSeeAll={() => openSeeAll({ title: t("home.horeca_section"), locations: horeca })}
+          >
+            {loading
+              ? Array.from({ length: SKELETON_CARD_COUNT }).map((_, i) => <SkeletonCard key={i} />)
+              : horeca.length === 0
+              ? <EmptyRow>{t("home.no_horeca")}</EmptyRow>
+              : (premium ? horeca : horeca.slice(0, FREE_LOCATION_LIMIT)).map((loc) => (
+                  <LocationCard key={loc.id} location={loc} status={partnerStatuses.get(loc.id)} onClick={() => router.push(locationPath(locale, loc.slug))} />
                 ))}
           </Section>
 

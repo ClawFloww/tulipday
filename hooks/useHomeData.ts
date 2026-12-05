@@ -86,6 +86,8 @@ interface UseHomeDataResult {
   recommended:       Location[];
   recommendedRoutes: Route[];
   photoSpots:        Location[];
+  horeca:            Location[];
+  bikeRentals:       Location[];
   prefs:             OnboardingPrefs | null;
   loading:           boolean;
   error:             boolean;
@@ -221,6 +223,17 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
   }, [applyNearMe]);
 
   // Zoekresultaten op basis van debounced query
+  // Horeca en fietsverhuur: uitgelicht eerst, dan met foto
+  const byCategory = useCallback(
+    (category: Category) =>
+      allLocations
+        .filter((l) => l.category === category)
+        .sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || Number(!!b.image_url) - Number(!!a.image_url)),
+    [allLocations],
+  );
+  const horeca      = useMemo(() => byCategory("food"), [byCategory]);
+  const bikeRentals = useMemo(() => byCategory("bike_rental"), [byCategory]);
+
   const searchResults = useMemo<Location[] | null>(() => {
     if (!searchQuery) return null;
     const q = searchQuery.toLowerCase();
@@ -234,6 +247,8 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
     recommended,
     recommendedRoutes: getRecommendedRoutes(allRoutes, prefs),
     photoSpots,
+    horeca,
+    bikeRentals,
     prefs,
     loading,
     error,

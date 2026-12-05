@@ -157,7 +157,14 @@
     "no_locations_found": "未找到地点。",
     "locations_count": "{count} 个地点",
     "discover_title": "发现花田",
-    "discover_body": "滑动浏览当下最美的花田"
+    "discover_body": "滑动浏览当下最美的花田",
+    "bike_rental": "租自行车",
+    "bike_rental_title": "自行车租赁",
+    "horeca_section": "餐饮",
+    "no_horeca": "暂未找到餐饮场所。",
+    "season_countdown": "距离花季还有 {count} 天",
+    "season_countdown_one": "花季明天开始",
+    "season_body": "二月起番红花开放，四月和五月是风信子和郁金香。在此之前：路线、餐饮和拍照地点。"
   },
   "map": {
     "filter_peak": "盛开期",
