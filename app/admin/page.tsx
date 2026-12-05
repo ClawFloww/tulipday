@@ -11,15 +11,15 @@ import {
   adminGetRoutes, adminCreateRoute, adminUpdateRoute, adminDeleteRoute,
   adminGetRouteStops, adminAddRouteStop, adminRemoveRouteStop, adminReorderStops,
   adminSetFeatured, adminUpdateBloomStatus, adminBulkUpdateBloomStatus,
-  adminGetAllHomepagePicks, adminSetHomepagePicks,
+  adminGetAllHomepagePicks, adminSetHomepagePicks, adminGetStats,
 } from "./actions";
+import type { AdminStats } from "./actions";
 import { adminGetPhotos, adminGetPendingCount, adminApprovePhoto, adminRejectPhoto, adminEnsurePhotoBucket } from "./photo-actions";
 import { PartnersSection } from "@/components/admin/PartnersSection";
 import { ImagesSection } from "@/components/admin/ImagesSection";
 import { LocationPhoto, PhotoStatus } from "@/lib/types";
 import { getOpeningStatus } from "@/lib/openingHours";
 import { isBloomSeason } from "@/lib/bloomStatus";
-import { getAdminClient } from "@/lib/supabase-admin-client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1573,105 +1573,78 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
 
 // ─── Analytics section ────────────────────────────────────────────────────────
 
-function AnalyticsSection() {
-  const sb = getAdminClient();
-  const [stats, setStats] = useState<{
-    total_events: number;
-    location_views: number;
-    swipe_rights: number;
-    shares: number;
-    photo_uploads: number;
-    top_locations: { location_id: string; count: number }[];
-  } | null>(null);
-  const [loading, setLoading] = useState(true);
+const STAT_CARDS: { key: keyof AdminStats["counts"]; label: string; color: string }[] = [
+  { key: "location_detail",   label: "Locatie bekeken",     color: "text-blue-600"   },
+  { key: "swipe_right",       label: "Swipe rechts",        color: "text-green-600"  },
+  { key: "save",              label: "Opgeslagen",          color: "text-amber-600"  },
+  { key: "share",             label: "Gedeeld",             color: "text-purple-600" },
+  { key: "photo_upload",      label: "Foto-uploads",        color: "text-rose-600"   },
+  { key: "nav_start",         label: "Navigatie gestart",   color: "text-gray-800"   },
+  { key: "nav_finish",        label: "Navigatie afgerond",  color: "text-gray-800"   },
+  { key: "website_click",     label: "Website geopend",     color: "text-gray-800"   },
+  { key: "bike_rental_click", label: "Fietsverhuur getikt", color: "text-gray-800"   },
+];
 
-  useEffect(() => {
-    async function load() {
-      const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+function AnalyticsSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => void }) {
+  const [stats, setStats]   = useState<AdminStats | null>(null);
+  const [loading, setLoad]  = useState(true);
 
-      const [total, views, rights, shares, uploads, top] = await Promise.all([
-        sb.from("page_events").select("*", { count: "exact", head: true }).gte("created_at", cutoff),
-        sb.from("page_events").select("*", { count: "exact", head: true }).eq("event_name", "location_detail").gte("created_at", cutoff),
-        sb.from("page_events").select("*", { count: "exact", head: true }).eq("event_name", "swipe_right").gte("created_at", cutoff),
-        sb.from("page_events").select("*", { count: "exact", head: true }).eq("event_name", "share").gte("created_at", cutoff),
-        sb.from("page_events").select("*", { count: "exact", head: true }).eq("event_name", "photo_upload").gte("created_at", cutoff),
-        sb.from("page_events").select("properties").eq("event_name", "location_detail").gte("created_at", cutoff).limit(1000),
-      ]);
-
-      // Aggregate top locations client-side
-      const countMap: Record<string, number> = {};
-      for (const row of top.data ?? []) {
-        const id = (row.properties as Record<string, string>)?.location_id;
-        if (id) countMap[id] = (countMap[id] ?? 0) + 1;
-      }
-      const topLocations = Object.entries(countMap)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10)
-        .map(([location_id, count]) => ({ location_id, count }));
-
-      setStats({
-        total_events:   total.count   ?? 0,
-        location_views: views.count   ?? 0,
-        swipe_rights:   rights.count  ?? 0,
-        shares:         shares.count  ?? 0,
-        photo_uploads:  uploads.count ?? 0,
-        top_locations:  topLocations,
-      });
-      setLoading(false);
+  const load = useCallback(async () => {
+    setLoad(true);
+    try {
+      setStats(await adminGetStats());
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Statistieken laden mislukt", "err");
+    } finally {
+      setLoad(false);
     }
-    load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [toast]);
+
+  useEffect(() => { load(); }, [load]);
 
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-gray-300" /></div>;
-  if (!stats)  return <p className="text-center text-gray-400 py-16">Geen data beschikbaar. Voer eerst de page_events migratie uit.</p>;
-
-  const statCards = [
-    { label: "Totaal events (30d)", value: stats.total_events,   color: "text-gray-800" },
-    { label: "Locatie views",       value: stats.location_views, color: "text-blue-600" },
-    { label: "Swipe right",         value: stats.swipe_rights,   color: "text-green-600" },
-    { label: "Gedeeld",             value: stats.shares,         color: "text-purple-600" },
-    { label: "Foto uploads",        value: stats.photo_uploads,  color: "text-rose-600" },
-  ];
+  if (!stats)  return <p className="text-center text-gray-400 py-16">Geen statistieken beschikbaar.</p>;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-extrabold text-gray-900 mb-1">Statistieken</h2>
-        <p className="text-xs text-gray-400">Laatste 30 dagen · anoniem · geen PII</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="text-lg font-extrabold text-gray-900 mb-1">Statistieken</h2>
+          <p className="text-xs text-gray-400">
+            Laatste 30 dagen · {stats.total.toLocaleString("nl")} events · anoniem, geen persoonsgegevens
+          </p>
+        </div>
+        <button onClick={load} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 font-semibold">
+          <RefreshCw size={13} /> Vernieuwen
+        </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {statCards.map((c) => (
-          <div key={c.label} className="bg-white rounded-2xl border border-gray-100 p-4">
-            <p className={`text-2xl font-extrabold ${c.color}`}>{c.value.toLocaleString("nl")}</p>
+        {STAT_CARDS.map((c) => (
+          <div key={c.key} className="bg-white rounded-2xl border border-gray-100 p-4">
+            <p className={`text-2xl font-extrabold ${c.color}`}>{stats.counts[c.key].toLocaleString("nl")}</p>
             <p className="text-xs text-gray-500 mt-0.5">{c.label}</p>
           </div>
         ))}
       </div>
 
-      {stats.top_locations.length > 0 && (
-        <div>
-          <h3 className="text-sm font-extrabold text-gray-700 mb-3">Meest bekeken locaties (30d)</h3>
+      <div>
+        <h3 className="text-sm font-extrabold text-gray-700 mb-3">Meest bekeken locaties (30 dagen)</h3>
+        {stats.topLocations.length === 0 ? (
+          <p className="text-sm text-gray-400">Nog geen locaties bekeken in deze periode.</p>
+        ) : (
           <div className="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
-            {stats.top_locations.map((loc, i) => (
-              <div key={loc.location_id} className="flex items-center justify-between px-4 py-3">
-                <div className="flex items-center gap-3">
+            {stats.topLocations.map((loc, i) => (
+              <div key={loc.id} className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <span className="text-xs font-bold text-gray-300 w-5">{i + 1}</span>
-                  <span className="text-xs font-mono text-gray-500 truncate max-w-[200px]">{loc.location_id}</span>
+                  <span className="text-sm font-medium text-gray-800 truncate">{loc.title}</span>
                 </div>
                 <span className="text-sm font-bold text-gray-800">{loc.count}×</span>
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4">
-        <p className="text-xs font-bold text-amber-800 mb-1">SQL migratie vereist</p>
-        <p className="text-xs text-amber-700">
-          Voer <code className="font-mono bg-amber-100 px-1 rounded">supabase/migrations/20260412000002_page_events.sql</code> uit
-          in de Supabase SQL editor als de tabel nog niet bestaat.
-        </p>
+        )}
       </div>
     </div>
   );
@@ -1757,7 +1730,7 @@ export default function AdminPage() {
         {tab === "photos"    && <PhotosSection    toast={showToast} />}
         {tab === "images"    && <ImagesSection    toast={showToast} />}
         {tab === "partners"  && <PartnersSection  toast={showToast} />}
-        {tab === "analytics" && <AnalyticsSection />}
+        {tab === "analytics" && <AnalyticsSection toast={showToast} />}
       </div>
     </div>
   );

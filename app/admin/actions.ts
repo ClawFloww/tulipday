@@ -194,3 +194,58 @@ export async function adminSetHomepagePicks(section: string, orderedLocationIds:
   const { error } = await sb.from("homepage_picks").insert(rows);
   return { error: error?.message };
 }
+
+// ─── Statistieken ─────────────────────────────────────────────────────────────
+// page_events is alleen leesbaar voor de service role, dus dit moet op de server.
+
+const STAT_EVENTS = [
+  "location_detail", "swipe_right", "save", "share", "photo_upload",
+  "nav_start", "nav_finish", "website_click", "bike_rental_click",
+] as const;
+
+export type AdminStats = {
+  total: number;
+  counts: Record<(typeof STAT_EVENTS)[number], number>;
+  topLocations: { id: string; title: string; count: number }[];
+};
+
+export async function adminGetStats(): Promise<AdminStats> {
+  requireAdmin();
+  const sb = getAdminClient();
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  const countOf = async (event?: string) => {
+    let q = sb.from("page_events").select("*", { count: "exact", head: true }).gte("created_at", cutoff);
+    if (event) q = q.eq("event_name", event);
+    const { count, error } = await q;
+    if (error) throw error;
+    return count ?? 0;
+  };
+
+  const [total, eventCounts, details] = await Promise.all([
+    countOf(),
+    Promise.all(STAT_EVENTS.map(countOf)),
+    sb.from("page_events").select("properties").eq("event_name", "location_detail")
+      .gte("created_at", cutoff).limit(5000),
+  ]);
+  if (details.error) throw details.error;
+
+  const perLocation = new Map<string, number>();
+  for (const row of details.data ?? []) {
+    const id = (row.properties as Record<string, unknown> | null)?.location_id;
+    if (typeof id === "string") perLocation.set(id, (perLocation.get(id) ?? 0) + 1);
+  }
+  const top = Array.from(perLocation.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+  const titles = new Map<string, string>();
+  if (top.length) {
+    const { data } = await sb.from("locations").select("id, title").in("id", top.map(([id]) => id));
+    for (const l of data ?? []) titles.set(l.id, l.title);
+  }
+
+  return {
+    total,
+    counts: Object.fromEntries(STAT_EVENTS.map((e, i) => [e, eventCounts[i]])) as AdminStats["counts"],
+    topLocations: top.map(([id, count]) => ({ id, title: titles.get(id) ?? "Onbekende locatie", count })),
+  };
+}
