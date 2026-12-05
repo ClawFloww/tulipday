@@ -22,7 +22,7 @@ interface Tab {
 const TABS: Tab[] = [
   { id: "map",     labelKey: "nav.map",     segment: "map",      Icon: Map          },
   { id: "plan",    labelKey: "nav.plan",    segment: "plan",     Icon: CalendarDays },
-  { id: "fields",  labelKey: "nav.fields",  segment: "home",     Icon: Flower2      },
+  { id: "fields",  labelKey: "nav.home",    segment: "home",     Icon: Flower2      },
   { id: "routes",  labelKey: "nav.routes",  segment: "routes",   Icon: Route        },
   { id: "profile", labelKey: "nav.profile", segment: "settings", Icon: User         },
 ];
