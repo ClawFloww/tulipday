@@ -7,10 +7,11 @@
  *   één GPS-uitschieter mag geen herberekening starten.
  */
 
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { buildLine, pointAt, project, distanceM, type LngLat } from "@/lib/navigation/geometry";
 import { deriveManeuvers, fromOsrmSteps, nextManeuverIndex, roundDistance } from "@/lib/navigation/maneuvers";
-import { trackFix, initialTrackState } from "@/lib/navigation/tracker";
+import { fetchOsrmRoute } from "@/lib/navigation/osrm";
+import { trackFix, initialTrackState, type TrackState } from "@/lib/navigation/tracker";
 
 // ~1 m in graden rond Lisse
 const LAT = 52.26, LNG = 4.55;
@@ -109,21 +110,67 @@ describe("trackFix", () => {
     expect(r.along).toBeCloseTo(150, 0);
   });
 
-  it("herberekent pas na meerdere fixes ver van de route", () => {
-    let state = trackFix(zigzag, at(0, 150), 10, initialTrackState)!.state;
-    const results = [1, 2, 3].map(() => {
-      const r = trackFix(zigzag, at(-60, 160), 10, state)!;
+  /** Volgt eerst op de route bij 150 m en geeft dan dezelfde fix een paar keer. */
+  const offSeries = (pos: LngLat, accuracy: number, course: number | null, times = 3) => {
+    let state: TrackState = trackFix(zigzag, at(0, 150), 10, initialTrackState, 0)!.state;
+    return Array.from({ length: times }, () => {
+      const r = trackFix(zigzag, pos, accuracy, state, course)!;
       state = r.state;
-      return r.offRoute;
+      return r;
     });
-    expect(results).toEqual([false, false, true]);
-    expect(state.along).toBeCloseTo(150, 0); // voortgang blijft op de laatste plek op de route
+  };
+
+  it("herberekent pas na twee fixes ver van de route", () => {
+    const results = offSeries(at(-60, 160), 10, null);
+    expect(results.map((r) => r.offRoute)).toEqual([false, true, true]);
+    expect(results[2].state.along).toBeCloseTo(150, 0); // voortgang blijft op de laatste plek op de route
   });
 
   it("negeert een onnauwkeurige uitschieter", () => {
-    let state = trackFix(zigzag, at(0, 150), 10, initialTrackState)!.state;
-    for (let i = 0; i < 5; i++) state = trackFix(zigzag, at(-40, 150), 120, state)!.state;
-    expect(state.offCount).toBe(0);
+    const results = offSeries(at(-40, 150), 120, null, 5);
+    expect(results.every((r) => r.state.offCount === 0)).toBe(true);
+  });
+
+  it("telt een fix binnen de GPS-onnauwkeurigheid niet mee", () => {
+    // 40 m naast de route, maar de fix kan 45 m ernaast zitten
+    const results = offSeries(at(-40, 150), 45, null);
+    expect(results.some((r) => r.offRoute)).toBe(false);
+  });
+
+  it("ziet aan de koers al na 20 m dat je een andere kant op gaat", () => {
+    // Route gaat naar het noorden, jij naar het westen
+    const results = offSeries(at(-20, 150), 8, 270);
+    expect(results.map((r) => r.offRoute)).toEqual([false, true, true]);
+  });
+
+  it("ziet een gemiste afslag aan de koers", () => {
+    // Route slaat bij 200 m rechtsaf (oost), jij rijdt rechtdoor naar het noorden
+    let state: TrackState = trackFix(zigzag, at(0, 190), 8, initialTrackState, 0)!.state;
+    const r1 = trackFix(zigzag, at(0, 217), 8, state, 0)!;
+    state = r1.state;
+    const r2 = trackFix(zigzag, at(0, 222), 8, state, 0)!;
+    expect([r1.offRoute, r2.offRoute]).toEqual([false, true]);
+  });
+
+  it("geen vals alarm op een parallel pad in dezelfde richting", () => {
+    const results = offSeries(at(-20, 150), 8, 5, 5);
+    expect(results.some((r) => r.offRoute)).toBe(false);
+  });
+
+  it("gebruikt de koers niet bij slechte GPS", () => {
+    const results = offSeries(at(-20, 150), 40, 270, 5);
+    expect(results.some((r) => r.offRoute)).toBe(false);
+  });
+
+  it("één afwijkende koers tussendoor start niets", () => {
+    let state: TrackState = trackFix(zigzag, at(0, 150), 8, initialTrackState, 0)!.state;
+    const courses = [270, 0, 270, 0];
+    const off = courses.map((c) => {
+      const r = trackFix(zigzag, at(-20, 150), 8, state, c)!;
+      state = r.state;
+      return r.offRoute;
+    });
+    expect(off.some(Boolean)).toBe(false);
   });
 
   it("springt bij een rondje niet naar de finish", () => {
@@ -135,5 +182,31 @@ describe("trackFix", () => {
     for (const along of [400, 700, 1000, 1150]) state = trackFix(loop, pointAt(loop, along), 10, state)!.state;
     expect(state.along!).toBeGreaterThan(1100);
     expect(distanceM(pointAt(loop, state.along!), at(50, 2))).toBeLessThan(10);
+  });
+});
+
+describe("fetchOsrmRoute", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const okResponse = () => ({
+    ok: true,
+    json: async () => ({ routes: [{ duration: 60, geometry: { coordinates: [at(0, 0), at(0, 100)] }, legs: [{ steps: [] }] }] }),
+  });
+
+  it("geeft de rijrichting mee voor het startpunt", async () => {
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await fetchOsrmRoute([at(0, 0), at(0, 100)], "bike", 92.4);
+    expect(r).not.toBeNull();
+    const url = String((fetchMock.mock.calls[0] as unknown[])[0]);
+    expect(url).toContain("&bearings=92,60;");
+    expect(url.endsWith("bearings=92,60;")).toBe(true);
+  });
+
+  it("zonder richting geen bearings", async () => {
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal("fetch", fetchMock);
+    await fetchOsrmRoute([at(0, 0), at(0, 100)], "walk");
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).not.toContain("bearings");
   });
 });

@@ -19,11 +19,24 @@ export type RoutedLine = {
   durationS: number;
 };
 
-/** Route langs `points` ([lng, lat]); null bij een fout of time-out. */
-export async function fetchOsrmRoute(points: LngLat[], mode: TravelMode, timeoutMs = 8000): Promise<RoutedLine | null> {
+/**
+ * Route langs `points` ([lng, lat]); null bij een fout of time-out.
+ * `startBearing` (0–360): je rijrichting, zodat de route niet onnodig met
+ * keren begint.
+ */
+export async function fetchOsrmRoute(
+  points: LngLat[],
+  mode: TravelMode,
+  startBearing: number | null = null,
+  timeoutMs = 8000,
+): Promise<RoutedLine | null> {
   if (points.length < 2) return null;
   const coords = points.map(([lng, lat]) => `${lng.toFixed(6)},${lat.toFixed(6)}`).join(";");
-  const url = `https://routing.openstreetmap.de/${PROFILE[mode]}/route/v1/driving/${coords}?steps=true&overview=full&geometries=geojson`;
+  // Eén waarde per punt; leeg = geen voorkeur
+  const bearings = startBearing === null
+    ? ""
+    : `&bearings=${[`${Math.round(startBearing) % 360},60`, ...points.slice(1).map(() => "")].join(";")}`;
+  const url = `https://routing.openstreetmap.de/${PROFILE[mode]}/route/v1/driving/${coords}?steps=true&overview=full&geometries=geojson${bearings}`;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return null;

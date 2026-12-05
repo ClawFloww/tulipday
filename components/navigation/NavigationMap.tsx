@@ -1,8 +1,11 @@
 "use client";
 
 // MapLibre-navigatiekaart in Google Maps-stijl. GPS levert ongeveer één fix per
-// seconde; tussen twee fixes schuift de locatiestip per frame vloeiend langs de
-// route en draait de camera mee (heading-up). Zo verspringt er niets.
+// seconde; tussen twee fixes schuift de locatiestip per frame langs de route en
+// draait de camera mee (heading-up). De stip loopt niet achter de fixes aan
+// maar wordt vooruit voorspeld (laatste fix + snelheid × tijd sinds de fix) en
+// zacht bijgestuurd als de volgende fix binnenkomt. Al het gladmaken gaat op
+// tijd, niet per frame, zodat het op 30, 60 en 120 Hz hetzelfde voelt.
 // Zoom en kanteling volgen de snelheid en komende afslag (prop `zoom`).
 
 import { useEffect, useRef } from "react";
@@ -11,7 +14,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLE_SATELLITE, MAP_STYLE_STREETS } from "@/lib/mapStyle";
 import { addRouteLayers, setRouteLines } from "@/lib/mapLayers";
 import { addMapIcons, CATEGORY_COLOR, categoryIconId, ICON_FINISH } from "@/lib/mapIcons";
-import { angleDiff, pointAt, type LngLat, type NavLine } from "@/lib/navigation/geometry";
+import { angleDiff, bearingAt, distanceM, pointAt, type LngLat, type NavLine } from "@/lib/navigation/geometry";
 import type { Category } from "@/lib/types";
 
 export type MapStyle = "streets" | "satellite";
@@ -20,6 +23,8 @@ export type PuckFix = {
   point:    LngLat;
   bearing:  number;
   accuracy: number | null;
+  /** GPS-snelheid in m/s; null = onbekend (dan uit de vorige fix geschat). */
+  speed:    number | null;
   /** Plek langs de getoonde lijn, als de fix op die lijn ligt (voor animatie langs de route). */
   along:    number | null;
   onLeg:    boolean;
@@ -33,6 +38,15 @@ const STYLE_URLS: Record<MapStyle, string> = {
 };
 
 const NAV_PITCH  = 55;
+// Tijdconstanten (ms) voor het gladmaken: na deze tijd is ~63% van het verschil weg
+const POS_TAU     = 300;
+const BEARING_TAU = 300;
+const ZOOM_TAU    = 400;
+const PITCH_TAU   = 200;
+const MAX_PREDICT_S = 2;    // niet verder vooruit voorspellen dan dit na de laatste fix
+const MIN_SPEED     = 0.5;  // langzamer = stilstaan, niet voorspellen
+const HOLD_BACK_M   = 15;   // kleine fout naar achteren: stip wacht in plaats van terug te schuiven
+const JUMP_M        = 250;  // grotere sprong langs de lijn: rechtstreeks glijden
 const ROUTES_SRC = "nav-routes";
 const STOPS_SRC  = "nav-stops";
 // MapLibre en DOM-markers lezen geen CSS-variabelen; volgt --color-info
@@ -131,6 +145,17 @@ function createPuck(): { el: HTMLDivElement; accuracy: HTMLDivElement; cone: HTM
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Deel van het verschil dat na `dt` ms weg is, los van de framerate. */
+const smooth = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
+
+type Target = PuckFix & {
+  /** Lijn waar `along` op slaat; null als de fix niet op een lijn ligt. */
+  line:  NavLine | null;
+  at:    number;
+  /** Snelheid langs de lijn voor de voorspelling, m/s. */
+  speed: number;
+};
+type Shown = { point: LngLat; along: number | null; line: NavLine | null; bearing: number };
 
 export default function NavigationMap({
   route, leg, stops, activeStopIdx, visitedStops, fix, zoom, locked, onUserPan, mapStyle, insets,
@@ -142,15 +167,9 @@ export default function NavigationMap({
   const live = useRef({ route, leg, stops, activeStopIdx, visitedStops, zoom, locked, onUserPan, insets });
   live.current = { route, leg, stops, activeStopIdx, visitedStops, zoom, locked, onUserPan, insets };
 
-  // Animatie: van de vorige weergegeven plek naar de nieuwe fix
-  const anim = useRef<{
-    from: { point: LngLat; along: number | null; bearing: number };
-    to:   PuckFix;
-    start: number;
-    duration: number;
-  } | null>(null);
-  const shown      = useRef<{ point: LngLat; along: number | null; bearing: number; accuracy: number | null } | null>(null);
-  const lastFixAt  = useRef(0);
+  // Laatste fix (doel) en wat er nu getoond wordt
+  const target     = useRef<Target | null>(null);
+  const shown      = useRef<Shown | null>(null);
   const camZoom    = useRef(zoom);
   const freeUntil  = useRef(0); // camera even niet aansturen (tijdens hercentreren)
 
@@ -198,41 +217,63 @@ export default function NavigationMap({
     let lastAccPx = -1;
 
     let frame = 0;
+    let lastFrame = 0;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      const a = anim.current;
-      if (!a) return;
-
-      // Positie: langs de routelijn als beide fixes erop liggen, anders rechtstreeks
-      const t = Math.min(1, (now - a.start) / a.duration);
+      // Na een pauze (scherm uit, tab weg) niet in één keer een grote stap
+      const dt = lastFrame ? Math.min(100, now - lastFrame) : 16;
+      lastFrame = now;
+      const tg = target.current;
+      if (!tg) return;
       const p = live.current;
-      const line = a.to.onLeg ? p.leg : p.route;
-      let point: LngLat;
-      let along: number | null = null;
-      if (line && a.from.along !== null && a.to.along !== null && Math.abs(a.to.along - a.from.along) < 250) {
-        along = lerp(a.from.along, a.to.along, t);
-        point = pointAt(line, along);
+
+      const prev = shown.current;
+      let next: Shown;
+      if (!prev) {
+        next = { point: tg.point, along: tg.along, line: tg.line, bearing: tg.bearing };
       } else {
-        point = [lerp(a.from.point[0], a.to.point[0], t), lerp(a.from.point[1], a.to.point[1], t)];
-        along = t >= 1 ? a.to.along : null;
+        const k = smooth(dt, POS_TAU);
+        let goalBearing = tg.bearing;
+        if (tg.line && tg.along !== null) {
+          // Op de lijn: vooruit voorspellen met de snelheid sinds de fix
+          const ahead = tg.speed * Math.min(MAX_PREDICT_S, (now - tg.at) / 1000);
+          const predicted = Math.min(tg.line.length, tg.along + ahead);
+          if (prev.line === tg.line && prev.along !== null && Math.abs(predicted - prev.along) < JUMP_M) {
+            const err = predicted - prev.along;
+            const along = err < 0 && err > -HOLD_BACK_M ? prev.along : prev.along + err * k;
+            next = { point: pointAt(tg.line, along), along, line: tg.line, bearing: prev.bearing };
+          } else {
+            // Andere lijn of grote sprong: rechtstreeks erheen glijden, dan weer langs de lijn
+            const goal = pointAt(tg.line, predicted);
+            const point: LngLat = [lerp(prev.point[0], goal[0], k), lerp(prev.point[1], goal[1], k)];
+            const close = distanceM(point, goal) < 3;
+            next = { point: close ? goal : point, along: close ? predicted : null, line: close ? tg.line : null, bearing: prev.bearing };
+          }
+          // Richting van de lijn op de getoonde plek: draait mee door bochten
+          if (next.along !== null) goalBearing = bearingAt(tg.line, next.along);
+        } else {
+          next = { point: [lerp(prev.point[0], tg.point[0], k), lerp(prev.point[1], tg.point[1], k)], along: null, line: null, bearing: prev.bearing };
+        }
+        next.bearing = (prev.bearing + angleDiff(prev.bearing, goalBearing) * smooth(dt, BEARING_TAU) + 360) % 360;
       }
-      const bearing = (a.from.bearing + angleDiff(a.from.bearing, a.to.bearing) * Math.min(1, t * 1.5) + 360) % 360;
-      shown.current = { point, along, bearing, accuracy: a.to.accuracy };
+      shown.current = next;
+      const { point, bearing } = next;
 
       marker.setLngLat(point).setRotation(bearing);
       if (!markerAdded) { marker.addTo(map); markerAdded = true; }
 
       // Nauwkeurigheidscirkel in echte meters
-      const accPx = a.to.accuracy ? Math.min(400, a.to.accuracy / metersPerPixel(point[1], map.getZoom())) : 0;
+      const accPx = tg.accuracy ? Math.min(400, tg.accuracy / metersPerPixel(point[1], map.getZoom())) : 0;
       if (Math.abs(accPx - lastAccPx) > 0.5) {
         lastAccPx = accPx;
         const size = accPx > 14 ? accPx * 2 : 0;
         puck.accuracy.style.width = puck.accuracy.style.height = `${size}px`;
       }
 
-      // Camera volgt: kleine stapjes per frame naar zoom, positie en richting
-      if (p.locked && now > freeUntil.current && map.isStyleLoaded()) {
-        camZoom.current = lerp(camZoom.current, p.zoom, 0.04);
+      // Camera volgt. Niet wachten op isStyleLoaded(): die is false zolang er
+      // tegels laden, en onderweg laden er bijna altijd tegels
+      if (p.locked && now > freeUntil.current) {
+        camZoom.current = lerp(camZoom.current, p.zoom, smooth(dt, ZOOM_TAU));
         const cam = map.getCenter();
         const moved = Math.abs(cam.lng - point[0]) + Math.abs(cam.lat - point[1]) > 1e-7
           || Math.abs(angleDiff(map.getBearing(), bearing)) > 0.05
@@ -243,7 +284,7 @@ export default function NavigationMap({
             center:  point,
             bearing,
             zoom:    camZoom.current,
-            pitch:   lerp(map.getPitch(), NAV_PITCH, 0.08),
+            pitch:   lerp(map.getPitch(), NAV_PITCH, smooth(dt, PITCH_TAU)),
           });
         }
       }
@@ -260,24 +301,24 @@ export default function NavigationMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Nieuwe GPS-fix → animatie starten ───────────────────────────────────
+  // ── Nieuwe GPS-fix → nieuw doel voor de stip ────────────────────────────
   useEffect(() => {
     if (!fix) return;
     const now = performance.now();
-    const sinceLast = lastFixAt.current ? now - lastFixAt.current : 0;
-    lastFixAt.current = now;
-    const from = shown.current;
-    // Wisselt de fix van lijn (aanrijden → route), dan geldt de oude along niet meer
-    const sameLine = anim.current?.to.onLeg === fix.onLeg;
-    anim.current = {
-      from: from
-        ? { point: from.point, along: sameLine ? from.along : null, bearing: from.bearing }
-        : { point: fix.point, along: fix.along, bearing: fix.bearing },
-      to: fix,
-      start: now,
-      // Iets langer dan het fix-interval, zodat de stip nooit stilvalt tussen fixes
-      duration: from ? Math.min(2000, Math.max(400, sinceLast * 1.1)) : 1,
-    };
+    const p = live.current;
+    const line = fix.along === null ? null : fix.onLeg ? p.leg : p.route;
+    const prev = target.current;
+    // Snelheid langs de lijn: van de GPS, of geschat uit de vorige fix
+    // (achteruit over de lijn, bijvoorbeeld na keren: niet vooruit voorspellen)
+    let speed = fix.speed ?? 0;
+    if (line && prev?.line === line && prev.along !== null && fix.along !== null) {
+      const dt = (now - prev.at) / 1000;
+      const alongSpeed = dt > 0.2 ? (fix.along - prev.along) / dt : 0;
+      if (fix.speed === null) speed = alongSpeed;
+      else if (alongSpeed < -MIN_SPEED) speed = 0;
+    }
+    speed = speed < MIN_SPEED ? 0 : Math.min(speed, 45);
+    target.current = { ...fix, line, at: now, speed };
   }, [fix]);
 
   // ── Routes en stops bijwerken ───────────────────────────────────────────

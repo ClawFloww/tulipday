@@ -1,11 +1,18 @@
 // Volgt een GPS-fix langs de routelijn: waar ben je op de route, hoe ver ben je
 // ervan af en ben je echt van de route af (niet één uitschieter van de GPS).
+// Twee manieren om een verkeerde afslag te zien:
+// - ver van de lijn: verder dan OFF_ROUTE_M én verder dan de GPS-nauwkeurigheid;
+// - andere kant op: je beweegt duidelijk een andere richting dan de route en
+//   zit al HEADING_OFF_M van de lijn, met goede GPS. Dat zie je na 10–15 m.
+// In beide gevallen pas na OFF_ROUTE_FIXES fixes op rij.
 
-import { project, type LngLat, type NavLine } from "./geometry";
+import { angleDiff, bearingAt, project, type LngLat, type NavLine } from "./geometry";
 
 export const OFF_ROUTE_M      = 30; // verder dan dit van de lijn telt als "van de route"
-const OFF_ROUTE_FIXES         = 3;  // zoveel fixes achter elkaar voordat we herberekenen
-const MAX_TRUSTED_ACCURACY_M  = 50; // onnauwkeuriger fixes beslissen niets over off-route
+const OFF_ROUTE_FIXES         = 2;  // zoveel fixes achter elkaar voordat we herberekenen
+const HEADING_OFF_M           = 15; // vanaf hier telt een afwijkende koers al mee
+const HEADING_OFF_DEG         = 50; // zoveel graden anders dan de route = andere kant op
+const HEADING_MAX_ACCURACY_M  = 25; // koersregel alleen bij goede GPS
 const BACK_M                  = 40; // zo ver mag je terug langs de route (GPS-ruis, keren)
 const AHEAD_M                 = 600; // normaal zoekvenster vooruit
 
@@ -30,11 +37,16 @@ export type TrackResult = {
   offRoute: boolean;
 };
 
+/**
+ * `course`: rijrichting uit de GPS (0–360) als je snel genoeg beweegt om die te
+ * vertrouwen, anders null.
+ */
 export function trackFix(
   line: NavLine,
   pos: LngLat,
   accuracy: number | null,
   state: TrackState,
+  course: number | null = null,
 ): TrackResult | null {
   let proj;
   if (state.along === null) {
@@ -56,8 +68,14 @@ export function trackFix(
   if (!proj) return null;
 
   const onRoute = proj.offset <= OFF_ROUTE_M;
-  const trusted = accuracy === null || accuracy <= MAX_TRUSTED_ACCURACY_M || proj.offset > accuracy * 1.5;
-  const offCount = onRoute ? 0 : trusted ? state.offCount + 1 : state.offCount;
+  // Ver van de lijn, en niet te verklaren uit de onnauwkeurigheid van de fix
+  const farOff = proj.offset > Math.max(OFF_ROUTE_M, accuracy ?? 0);
+  const diverging = course !== null
+    && proj.offset > HEADING_OFF_M
+    && accuracy !== null && accuracy <= HEADING_MAX_ACCURACY_M
+    && Math.abs(angleDiff(bearingAt(line, proj.along), course)) > HEADING_OFF_DEG;
+  // Twijfelgeval (ver weg maar binnen de nauwkeurigheid): teller blijft staan
+  const offCount = farOff || diverging ? state.offCount + 1 : onRoute ? 0 : state.offCount;
   const along = onRoute || state.along === null ? proj.along : state.along;
 
   return {

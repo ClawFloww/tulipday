@@ -20,7 +20,7 @@ import { flushNow, track } from "@/lib/analytics";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
-import { bearingAt, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
+import { bearingAt, bearingDeg, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
 import { maneuverKey, nextManeuverIndex, roundDistance, type Maneuver, type ManeuverKind } from "@/lib/navigation/maneuvers";
 import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigation/osrm";
 import { initialTrackState, trackFix, OFF_ROUTE_M, type TrackState } from "@/lib/navigation/tracker";
@@ -80,17 +80,21 @@ type Progress = {
 
 // ─── Instellingen per vervoer ────────────────────────────────────────────────
 
+// courseSpeed: vanaf deze snelheid (m/s) is de GPS-koers betrouwbaar genoeg
+// om een verkeerde afslag aan de richting te herkennen
 const MODE = {
-  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150 },
-  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200 },
-  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400 },
+  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8 },
+  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2 },
+  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3 },
 } as const;
 
 const ARRIVE_STOP_M    = 60;   // zo dichtbij een stop telt als aangekomen
 const PASSED_STOP_M    = 120;  // zo ver voorbij een stop langs de route: overgeslagen
 const FINISH_M         = 30;
 const REJOIN_AHEAD_M   = 40;   // terugleiden naar iets vóór je, niet naar achter je
-const REROUTE_COOLDOWN = 12_000;
+const REROUTE_COOLDOWN = 4_000;  // tussen twee herberekeningen
+const REROUTE_RETRY    = 12_000; // na een mislukte herberekening (geen toast-regen)
+const COURSE_FROM_FIXES_M = 8;   // koers uit twee fixes als het toestel er geen geeft
 const WEAK_ACCURACY_M  = 50;
 const SIGNAL_LOST_MS   = 15_000;
 
@@ -162,6 +166,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const aliveRef     = useRef(false);   // scherm gemount (StrictMode mount/unmount/mount)
   const progressRef  = useRef<Progress | null>(null);
   const lastBearing  = useRef(0);
+  const prevFix      = useRef<{ pos: LngLat; t: number } | null>(null);
   const lastFixAt    = useRef(0);
   const rerouting    = useRef(false);
   const lastReroute  = useRef(0);
@@ -215,7 +220,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   }, []);
 
   // ── Herberekenen: OSRM vanaf hier terug naar de route ───────────────────
-  async function reroute(pos: LngLat, current: Leg | null) {
+  async function reroute(pos: LngLat, current: Leg | null, course: number | null) {
     const now = Date.now();
     if (rerouting.current || now - lastReroute.current < REROUTE_COOLDOWN) return;
     rerouting.current = true;
@@ -232,7 +237,11 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       const ahead = project(main, pos, base);
       joinAlong = Math.min(main.length, Math.max(base, ahead?.along ?? base) + REJOIN_AHEAD_M);
     }
-    const routed = await fetchOsrmRoute([pos, pointAt(main, joinAlong)], navRoute.mode);
+    const target = pointAt(main, joinAlong);
+    // Met je rijrichting, zodat de nieuwe route niet met keren begint; vindt
+    // OSRM in die richting niets, dan zonder
+    const routed = await fetchOsrmRoute([pos, target], navRoute.mode, course)
+      ?? (course !== null && !finishedRef.current ? await fetchOsrmRoute([pos, target], navRoute.mode) : null);
     rerouting.current = false;
     if (finishedRef.current) return;
 
@@ -245,6 +254,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       toast.info(t("navigation.rerouted"));
       track("nav_reroute", { mode: navRoute.mode });
     } else {
+      lastReroute.current = Date.now() + REROUTE_RETRY - REROUTE_COOLDOWN;
       toast.error(t("navigation.reroute_failed"));
     }
     setProgress((p) => (p ? { ...p, rerouting: false } : p));
@@ -268,6 +278,16 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     const pos: LngLat = [geo.coords.longitude, geo.coords.latitude];
     const acc = Number.isFinite(geo.coords.accuracy) ? geo.coords.accuracy : null;
     const spd = geo.coords.speed !== null && Number.isFinite(geo.coords.speed) ? geo.coords.speed : null;
+    const heading = geo.coords.heading;
+    // Rijrichting alleen als je snel genoeg beweegt; zonder koers van het
+    // toestel uit de vorige fix, als je daar duidelijk vandaan bent
+    let course = spd !== null && spd >= cfg.courseSpeed && heading !== null && Number.isFinite(heading) ? heading : null;
+    const prev = prevFix.current;
+    if (course === null && heading === null && prev && geo.timestamp - prev.t < 4000 && distanceM(prev.pos, pos) >= COURSE_FROM_FIXES_M
+        && distanceM(prev.pos, pos) / Math.max(0.5, (geo.timestamp - prev.t) / 1000) >= cfg.courseSpeed) {
+      course = bearingDeg(prev.pos, pos);
+    }
+    if (!prev || course !== null || geo.timestamp - prev.t >= 4000) prevFix.current = { pos, t: geo.timestamp };
     lastFixAt.current = Date.now();
     setGpsStatus("active");
     setSpeed(spd);
@@ -279,35 +299,31 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     if (currentLeg) {
       const base = mainTrack.current.along ?? 0;
       const back = project(main, pos, Math.max(0, base - 40), currentLeg.joinAlong + 300);
-      const legRes = trackFix(currentLeg.line, pos, acc, legTrack.current);
+      const legRes = trackFix(currentLeg.line, pos, acc, legTrack.current, course);
       const legDone = legRes && legRes.along >= currentLeg.line.length - 25;
       if ((back && back.offset < 15 && (currentLeg.kind === "rejoin" || back.along < 300)) || legDone) {
         leaveLeg(back && back.offset < 30 ? back.along : currentLeg.joinAlong);
         currentLeg = null;
       } else if (legRes) {
         legTrack.current = legRes.state;
-        if (legRes.offRoute) reroute(pos, currentLeg);
-        const bearing = legRes.onRoute
-          ? bearingAt(currentLeg.line, legRes.along)
-          : spd !== null && spd > 1.5 && geo.coords.heading !== null ? geo.coords.heading : lastBearing.current;
+        if (legRes.offRoute) reroute(pos, currentLeg, course);
+        const bearing = legRes.onRoute ? bearingAt(currentLeg.line, legRes.along) : course ?? lastBearing.current;
         lastBearing.current = bearing;
-        setFix({ point: legRes.onRoute ? legRes.point : pos, bearing, accuracy: acc, along: legRes.onRoute ? legRes.along : null, onLeg: true });
+        setFix({ point: legRes.onRoute ? legRes.point : pos, bearing, accuracy: acc, speed: spd, along: legRes.onRoute ? legRes.along : null, onLeg: true });
         setProgress({ onLeg: true, along: legRes.along, mainAlong: currentLeg.joinAlong, offset: legRes.offset, rerouting: rerouting.current });
         return;
       }
     }
 
     // Hoofdroute
-    const res = trackFix(main, pos, acc, mainTrack.current);
+    const res = trackFix(main, pos, acc, mainTrack.current, course);
     if (!res) return;
     mainTrack.current = res.state;
-    if (res.offRoute) reroute(pos, null);
+    if (res.offRoute) reroute(pos, null, course);
 
-    const bearing = res.onRoute
-      ? bearingAt(main, res.along)
-      : spd !== null && spd > 1.5 && geo.coords.heading !== null ? geo.coords.heading : lastBearing.current;
+    const bearing = res.onRoute ? bearingAt(main, res.along) : course ?? lastBearing.current;
     lastBearing.current = bearing;
-    setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, along: res.onRoute ? res.along : null, onLeg: false });
+    setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false });
     setProgress({ onLeg: false, along: res.along, mainAlong: res.along, offset: res.offset, rerouting: rerouting.current });
 
     // Stops: aangekomen, voorbij gereden, of bijna bij een bollenveld
@@ -351,7 +367,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     const watchId = navigator.geolocation.watchPosition(
       (pos) => handlerRef.current(pos),
       (err) => { if (err.code === err.PERMISSION_DENIED) setGpsStatus("denied"); },
-      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 2_000 },
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
     );
     // Signaal kwijt: al een tijd geen fix meer
     const lostTimer = setInterval(() => {
