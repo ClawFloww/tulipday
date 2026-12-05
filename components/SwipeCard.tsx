@@ -32,7 +32,7 @@ const MAX_ROTATE_DEG  = 20;
 const FLY_DURATION_MS = 380;
 
 export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, isTop }: SwipeCardProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [dx,     setDx]     = useState(0);
   const [dy,     setDy]     = useState(0);
   const [active, setActive] = useState(false);
@@ -133,7 +133,7 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
 
           {location.distanceKm !== null && (
             <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 font-mono text-caption text-white backdrop-blur-sm">
-              <MapPin size={12} aria-hidden /> {location.distanceKm.toLocaleString()} km
+              <MapPin size={12} aria-hidden /> {location.distanceKm.toLocaleString(locale)} km
             </span>
           )}
           <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-surface-2 shadow-sm">
