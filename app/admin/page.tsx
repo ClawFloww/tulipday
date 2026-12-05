@@ -1246,9 +1246,14 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
       {!isBloomSeason() && (
         <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
           Buiten het bloeiseizoen (februari t/m mei). Gebruikers kunnen nu niet melden en op 1 juni
-          worden alle statussen leeggemaakt. Wat je hier zet, staat in de app tot iemand het weer wijzigt.
+          worden alle statussen leeggemaakt.
         </p>
       )}
+
+      <p className="text-xs text-gray-500">
+        Statussen schuiven elke nacht vanzelf door zonder nieuwe melding: bijna in bloei → in bloei na 5 dagen,
+        → volle bloei na 4, → uitbloeiend na 5, daarna na 7 dagen leeg. Een wijziging hier zet de klok op nul.
+      </p>
 
       {/* Zoek + bulk */}
       <div className="flex flex-col sm:flex-row gap-3">
