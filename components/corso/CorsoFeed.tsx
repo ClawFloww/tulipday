@@ -8,7 +8,6 @@ import { Camera, Heart, Flag, MoreHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCorsoPhotos, type CorsoPhoto } from "@/hooks/useCorsoPhotos";
 import { CorsoPhotoModal } from "./CorsoPhotoModal";
-import { supabase } from "@/lib/supabase";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -135,32 +134,6 @@ function SkeletonGrid() {
         </div>
       ))}
     </div>
-  );
-}
-
-// ── Testfoto's aanmaken (alleen development) ──────────────────────────────────
-
-async function generateTestPhotos() {
-  const stops = ["Noordwijk", "Sassenheim", "Lisse", "Hillegom", "Haarlem"];
-  const captions = [
-    "Prachtige wagens! 🌷",
-    "De stoet is hier zojuist voorbijgekomen",
-    "Wat een kleurenpracht!",
-    "Geweldig sfeer op de boulevard",
-    null,
-  ];
-
-  await Promise.all(
-    Array.from({ length: 10 }).map((_, i) =>
-      supabase.from("corso_photos").insert({
-        image_url: `https://picsum.photos/seed/corso${i}/400/600`,
-        caption:   captions[i % captions.length],
-        stop_naam: stops[i % stops.length],
-        stop_id:   stops[i % stops.length],
-        status:    "approved",
-        likes:     Math.floor(Math.random() * 20),
-      }),
-    ),
   );
 }
 
@@ -296,19 +269,6 @@ export function CorsoFeed() {
             style={{ borderColor: "var(--color-border)", color: "var(--color-text-2)" }}
           >
             Meer laden
-          </button>
-        </div>
-      )}
-
-      {/* Testknop — alleen in development */}
-      {process.env.NODE_ENV === "development" && (
-        <div className="px-4 pt-6">
-          <button
-            onClick={generateTestPhotos}
-            className="w-full py-2.5 rounded-xl border border-dashed text-xs font-semibold transition-colors hover:bg-surface-2"
-            style={{ borderColor: "var(--color-border)", color: "var(--color-text-3)" }}
-          >
-            🧪 Genereer 10 testfoto&apos;s (dev only)
           </button>
         </div>
       )}
