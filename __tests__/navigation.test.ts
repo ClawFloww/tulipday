@@ -258,6 +258,53 @@ describe("fetchOsrmRoute", () => {
   });
 });
 
+describe("trackFix: herstel en stilstand", () => {
+  // Rondje: 300 m noord, 300 m oost, terug naar zuid, en dan vlak langs het begin
+  const loop = buildLine([at(0, 0), at(0, 300), at(300, 300), at(300, 0), at(10, 0), at(10, 300)]);
+
+  it("begint niet op een onnauwkeurige eerste fix", () => {
+    expect(trackFix(zigzag, at(0, 100), 80, initialTrackState)).toBeNull();
+    expect(trackFix(zigzag, at(0, 100), 10, initialTrackState)).not.toBeNull();
+  });
+
+  it("één fix die verkeerd zegt hoe nauwkeurig hij is, zet de voortgang niet terug", () => {
+    // Stap 950 m op het rondje (op het laatste stuk, vlak naast het begin)
+    let state = trackFix(loop, pointAt(loop, 940), 6, initialTrackState, null, 0)!.state;
+    state = { ...state, along: 940 };
+    state = trackFix(loop, pointAt(loop, 950), 6, state, 0, 1000)!.state;
+    // Uitschieter: 10 m opzij, precies op het begin van het rondje, nauwkeurigheid 6 m
+    const r = trackFix(loop, at(0, 120), 6, state, 0, 2000)!;
+    expect(r.along).toBeGreaterThan(940);
+  });
+
+  it("herstelt als de voortgang ernaast zat", () => {
+    // Voortgang staat (verkeerd) op 400, je bent echt op 150 en rijdt naar het noorden
+    let state: TrackState = { along: 400, offCount: 0, at: 0, misfit: 0 };
+    const alongs: number[] = [];
+    for (let k = 0; k < 6; k++) {
+      const r = trackFix(zigzag, at(0, 150 + k * 5), 6, state, 0, (k + 1) * 1000)!;
+      state = r.state; alongs.push(r.along);
+    }
+    expect(alongs[0]).toBeGreaterThanOrEqual(350); // één fix is niet genoeg
+    expect(alongs[alongs.length - 1]).toBeCloseTo(175, -1);
+  });
+
+  it("zoekt na een paar fixes de hele route af als de voortgang ver weg zat", () => {
+    let state: TrackState = { along: 700, offCount: 0, at: 0, misfit: 0 }; // op het stuk naar het zuiden
+    let r = trackFix(loop, at(0, 100), 6, state, 0, 1000)!;
+    for (let k = 1; k < 8; k++) { state = r.state; r = trackFix(loop, at(0, 100 + k * 5), 6, state, 0, (k + 1) * 1000)!; }
+    expect(r.along).toBeLessThan(200);
+  });
+
+  it("stilstaan laat het bereik niet groeien", () => {
+    // 60 s stil bij 100 m; daarna één fix bij een stuk dat 400 m verderop langskomt
+    let state = trackFix(zigzag, at(0, 100), 6, initialTrackState, 0, 0)!.state;
+    for (let k = 1; k <= 60; k++) state = trackFix(zigzag, at(0, 100), 6, state, null, k * 1000)!.state;
+    const r = trackFix(zigzag, at(190, 210), 6, state, null, 61_000)!;
+    expect(r.along).toBeLessThan(200);
+  });
+});
+
 describe("pace", () => {
   const BIKE_MOVING = 2;
   const ride = (speeds: number[], start = initialPace, t0 = 0) =>

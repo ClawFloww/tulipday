@@ -95,6 +95,7 @@ const ARRIVE_STOP_M    = 60;   // zo dichtbij een stop telt als aangekomen
 const PASSED_STOP_M    = 120;  // zo ver voorbij een stop langs de route: overgeslagen
 const FINISH_M         = 30;
 const REJOIN_AHEAD_M   = 40;   // terugleiden naar iets vóór je, niet naar achter je
+const REJOIN_SEARCH_M  = 1500; // zo ver vooruit langs de route zoeken naar het terugkeerpunt
 const REROUTE_COOLDOWN = 4_000;  // tussen twee herberekeningen
 const REROUTE_RETRY    = 12_000; // na een mislukte herberekening (geen toast-regen)
 const COURSE_FROM_FIXES_M = 8;   // koers uit twee fixes als het toestel er geen geeft
@@ -247,7 +248,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       joinAlong = 0;
     } else {
       const base = mainTrack.current.along ?? 0;
-      const ahead = project(main, pos, base);
+      // Niet onbegrensd vooruit: anders kan een stuk route dat kilometers verder
+      // toevallig vlakbij langskomt het doel worden
+      const ahead = project(main, pos, base, base + REJOIN_SEARCH_M, course);
       joinAlong = Math.min(main.length, Math.max(base, ahead?.along ?? base) + REJOIN_AHEAD_M);
     }
     const target = pointAt(main, joinAlong);
@@ -293,10 +296,13 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     const spd = geo.coords.speed !== null && Number.isFinite(geo.coords.speed) ? geo.coords.speed : null;
     const heading = geo.coords.heading;
     // Rijrichting alleen als je snel genoeg beweegt; zonder koers van het
-    // toestel uit de vorige fix, als je daar duidelijk vandaan bent
+    // toestel uit de vorige fix, als je daar duidelijk vandaan bent. Zegt het
+    // toestel dat je (bijna) stilstaat, dan niet: twee ruisende fixes geven
+    // anders een koers die "de andere kant op" lijkt
     let course = spd !== null && spd >= cfg.courseSpeed && heading !== null && Number.isFinite(heading) ? heading : null;
     const prev = prevFix.current;
-    if (course === null && heading === null && prev && geo.timestamp - prev.t < 4000 && distanceM(prev.pos, pos) >= COURSE_FROM_FIXES_M
+    const slowPerDevice = spd !== null && spd < cfg.courseSpeed;
+    if (course === null && heading === null && !slowPerDevice && prev && geo.timestamp - prev.t < 4000 && distanceM(prev.pos, pos) >= COURSE_FROM_FIXES_M
         && distanceM(prev.pos, pos) / Math.max(0.5, (geo.timestamp - prev.t) / 1000) >= cfg.courseSpeed) {
       course = bearingDeg(prev.pos, pos);
     }
