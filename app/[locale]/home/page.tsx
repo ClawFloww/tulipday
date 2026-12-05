@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
-import { AlertTriangle, Bike, CalendarClock, ChevronRight, Flower2, Layers, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
+import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Layers, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
+import { track } from "@/lib/analytics";
 import { isBloomSeason } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
+import { isCurrentlyOpen } from "@/lib/openingHours";
+import { haversineDistance } from "@/lib/tulipFields";
 import { SKELETON_CARD_COUNT, SKELETON_ROUTE_COUNT } from "@/lib/constants";
 import { isPremium, refreshPremium, FREE_LOCATION_LIMIT } from "@/lib/premium";
 import { useWeather } from "@/hooks/useWeather";
@@ -19,6 +22,7 @@ import WeatherBanner from "@/components/weather/WeatherBanner";
 import LocationPermissionCard from "@/components/weather/LocationPermissionCard";
 import { CorsoLiveBanner } from "@/components/corso/CorsoLiveBanner";
 import { AppTour } from "@/components/ui/AppTour";
+import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
@@ -50,25 +54,53 @@ const SEARCH_INPUT_CLASS =
 
 // ── Alles-zien overlay ────────────────────────────────────────────────────────
 
+type Coords = { lat: number; lng: number };
+
+function distanceM(from: Coords, loc: Location): number | null {
+  if (loc.latitude == null || loc.longitude == null) return null;
+  return haversineDistance(from.lat, from.lng, loc.latitude, loc.longitude);
+}
+
+function formatDistance(m: number, locale: string): string {
+  const km = m >= 1000;
+  return new Intl.NumberFormat(locale, {
+    style: "unit", unit: km ? "kilometer" : "meter", unitDisplay: "short",
+    maximumFractionDigits: km ? 1 : 0,
+  }).format(km ? m / 1000 : Math.round(m / 10) * 10);
+}
+
 function SeeAllSheet({
   open,
   title,
   locations,
+  locale,
+  coords,
+  showPartnerInfo = false,
   onClose,
   onNavigate,
+  onWebsite,
 }: {
   open:       boolean;
   title:      string;
   locations:  Location[];
+  locale:     string;
+  /** Echte positie van de gebruiker: lijst op afstand en afstand per rij */
+  coords?:    Coords | null;
+  /** Openingsstatus en websiteknop (horeca, fietsverhuur) */
+  showPartnerInfo?: boolean;
   onClose:    () => void;
-  onNavigate: (slug: string) => void;
+  onNavigate: (loc: Location, index: number) => void;
+  onWebsite?: (loc: Location) => void;
 }) {
   const { t } = useT();
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const filtered = q
+  const matching = q
     ? locations.filter((l) => l.title.toLowerCase().includes(q) || l.address?.toLowerCase().includes(q))
     : locations;
+  const filtered = coords
+    ? [...matching].sort((a, b) => (distanceM(coords, a) ?? Infinity) - (distanceM(coords, b) ?? Infinity))
+    : matching;
 
   return (
     <BottomSheet open={open} onClose={onClose} size="full" showClose
@@ -88,10 +120,13 @@ function SeeAllSheet({
           : <EmptyState icon={<Flower2 size={28} />} title={t("home.nothing_found")} />
       ) : (
         <ul className="space-y-2">
-          {filtered.map((loc) => (
-            <li key={loc.id}>
-              <button onClick={() => onNavigate(loc.slug)}
-                className="w-full flex items-center gap-3 p-2.5 rounded-2xl text-left bg-surface border border-line
+          {filtered.map((loc, index) => {
+            const dist   = coords ? distanceM(coords, loc) : null;
+            const isOpen = showPartnerInfo ? isCurrentlyOpen(loc.opening_hours) : null;
+            return (
+            <li key={loc.id} className="flex items-center gap-2">
+              <button onClick={() => onNavigate(loc, index)}
+                className="flex-1 min-w-0 flex items-center gap-3 p-2.5 rounded-2xl text-left bg-surface border border-line
                            active:scale-[0.98] transition-transform duration-fast
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {loc.image_url ? (
@@ -104,12 +139,29 @@ function SeeAllSheet({
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold truncate text-ink">{loc.title}</p>
                   {loc.address && <p className="text-caption truncate mt-0.5 text-ink-3">{loc.address}</p>}
+                  {(dist != null || isOpen != null) && (
+                    <div className="flex items-center gap-2 mt-1">
+                      {isOpen != null && <Badge tone={isOpen ? "success" : "danger"}>{t(isOpen ? "map.open_now" : "map.closed_now")}</Badge>}
+                      {dist != null && <span className="text-caption font-mono text-ink-2">{formatDistance(dist, locale)}</span>}
+                    </div>
+                  )}
                   {loc.bloom_status && <div className="mt-1"><BloomBadge status={loc.bloom_status} /></div>}
                 </div>
                 <ChevronRight size={18} className="text-ink-3 flex-shrink-0" aria-hidden />
               </button>
+              {showPartnerInfo && loc.website_url && (
+                <a href={loc.website_url} target="_blank" rel="noopener noreferrer"
+                   onClick={() => onWebsite?.(loc)}
+                   aria-label={`${t("location.visit_website")}: ${loc.title}`}
+                   className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-sm
+                              active:scale-[0.92] transition-transform duration-fast
+                              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+                  <ExternalLink size={18} aria-hidden />
+                </a>
+              )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </BottomSheet>
@@ -171,6 +223,8 @@ function EmptyRow({ children }: { children: React.ReactNode }) {
   return <p className="text-body text-ink-3 py-6">{children}</p>;
 }
 
+type SeeAllData = { title: string; locations: Location[]; kind?: "food" | "bike_rental" };
+
 export default function HomePage() {
   const router = useRouter();
   const params = useParams();
@@ -181,7 +235,7 @@ export default function HomePage() {
   const [debouncedSearch,  setDebouncedSearch]  = useState("");
   const [premium,          setPremium]          = useState(true);
   const [showLocationCard, setShowLocationCard] = useState(false);
-  const [seeAll,           setSeeAllData]       = useState<{ title: string; locations: Location[] } | null>(null);
+  const [seeAll,           setSeeAllData]       = useState<SeeAllData | null>(null);
   const [seeAllOpen,       setSeeAllOpen]       = useState(false);
   const [showTour,         setShowTour]         = useState(false);
 
@@ -222,7 +276,12 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  function openSeeAll(data: { title: string; locations: Location[] }) {
+  // Echte positie (GPS of "Bij mij"); de Lisse-terugval telt niet als afstand
+  const nearCoords = userCoords
+    ? { lat: userCoords.lat, lng: userCoords.lon }
+    : location.isUsingGPS ? location.coords : null;
+
+  function openSeeAll(data: SeeAllData) {
     setSeeAllData(data);
     setSeeAllOpen(true);
   }
@@ -248,7 +307,10 @@ export default function HomePage() {
           </div>
           <div className="flex flex-col items-end gap-2">
             <Button variant="primary" size="sm" className="whitespace-nowrap rounded-full shadow-md" icon={<Bike size={18} aria-hidden />}
-                    onClick={() => openSeeAll({ title: t("home.bike_rental_title"), locations: bikeRentals })}>
+                    onClick={() => {
+                      track("bike_rental_open", { count: bikeRentals.length, has_location: !!nearCoords });
+                      openSeeAll({ title: t("home.bike_rental_title"), locations: bikeRentals, kind: "bike_rental" });
+                    }}>
               {t("home.bike_rental")}
             </Button>
             {userCoords && <span className="text-caption font-bold text-primary bg-primary-subtle px-2.5 py-1 rounded-full">{t("home.near_me_active")}</span>}
@@ -413,7 +475,7 @@ export default function HomePage() {
 
           <Section
             title={t("home.horeca_section")}
-            onSeeAll={() => openSeeAll({ title: t("home.horeca_section"), locations: horeca })}
+            onSeeAll={() => openSeeAll({ title: t("home.horeca_section"), locations: horeca, kind: "food" })}
           >
             {loading
               ? Array.from({ length: SKELETON_CARD_COUNT }).map((_, i) => <SkeletonCard key={i} />)
@@ -444,12 +506,19 @@ export default function HomePage() {
       <SeeAllSheet
         open={seeAllOpen}
         title={seeAll?.title ?? ""}
-        locations={seeAll?.locations ?? []}
+        locations={seeAll?.kind === "bike_rental" ? bikeRentals : seeAll?.kind === "food" ? horeca : seeAll?.locations ?? []}
+        locale={locale}
+        coords={seeAll?.kind ? nearCoords : null}
+        showPartnerInfo={!!seeAll?.kind}
         onClose={() => setSeeAllOpen(false)}
-        onNavigate={(slug) => {
+        onNavigate={(loc, index) => {
+          if (seeAll?.kind === "bike_rental") {
+            track("bike_rental_click", { location_id: loc.id, slug: loc.slug, rank: index + 1 });
+          }
           setSeeAllOpen(false);
-          router.push(locationPath(locale, slug));
+          router.push(locationPath(locale, loc.slug));
         }}
+        onWebsite={(loc) => track("website_click", { location_id: loc.id, category: loc.category, source: "home_list" })}
       />
 
     </div>

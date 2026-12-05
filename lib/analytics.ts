@@ -20,7 +20,10 @@ export type EventName =
   | "nav_start"            // in-app navigation started
   | "nav_stop"             // navigation stopped before the end
   | "nav_reroute"          // off route → new route calculated
-  | "nav_finish";          // end of the route reached
+  | "nav_finish"           // end of the route reached
+  | "bike_rental_open"     // fietsverhuurlijst geopend (Home)
+  | "bike_rental_click"    // verhuurder in de lijst aangetikt
+  | "website_click";       // website van een locatie geopend (properties.category, source)
 
 export type EventProperties = Record<string, string | number | boolean | null>;
 

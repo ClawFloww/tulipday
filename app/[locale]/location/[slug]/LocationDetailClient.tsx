@@ -440,6 +440,7 @@ export default function LocationDetailPage() {
             href={location.website_url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("website_click", { location_id: location.id, category: location.category, source: "detail" })}
             className="max-w-lg mx-auto mb-2 w-full flex items-center justify-center gap-2 min-h-touch rounded-xl text-label
                        bg-surface-3 text-ink-2 active:scale-[0.98] transition-transform duration-fast
                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"

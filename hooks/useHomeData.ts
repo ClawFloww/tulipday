@@ -223,13 +223,20 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
   }, [applyNearMe]);
 
   // Zoekresultaten op basis van debounced query
-  // Horeca en fietsverhuur: uitgelicht eerst, dan met foto
+  // Horeca en fietsverhuur: na "Bij mij" op afstand, anders uitgelicht eerst, dan met foto
   const byCategory = useCallback(
-    (category: Category) =>
-      allLocations
-        .filter((l) => l.category === category)
-        .sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || Number(!!b.image_url) - Number(!!a.image_url)),
-    [allLocations],
+    (category: Category) => {
+      const list = allLocations.filter((l) => l.category === category);
+      if (userCoords) {
+        const km = (l: Location) =>
+          l.latitude != null && l.longitude != null
+            ? distanceKm(userCoords.lat, userCoords.lon, l.latitude, l.longitude)
+            : Infinity;
+        return list.sort((a, b) => km(a) - km(b));
+      }
+      return list.sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || Number(!!b.image_url) - Number(!!a.image_url));
+    },
+    [allLocations, userCoords],
   );
   const horeca      = useMemo(() => byCategory("food"), [byCategory]);
   const bikeRentals = useMemo(() => byCategory("bike_rental"), [byCategory]);
