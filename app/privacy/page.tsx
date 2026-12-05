@@ -170,8 +170,8 @@ export default function PrivacyPage() {
 
         <Section title="8. Your rights and deleting your data">
           <P>
-            You can delete your account and all data linked to it at any time in the app:
-            Account → Delete account. Photos and bloom reports you shared stay visible, but
+            If you are signed in, you can delete your account and all data linked to it at
+            any time in the app: Account → Delete account. Photos and bloom reports you shared stay visible, but
             are no longer linked to you; email us if you want them removed too. You can also ask us to see, correct, export or delete your data by emailing{" "}
             <Mail />. You have the right to file a complaint with the Dutch Data Protection
             Authority (Autoriteit Persoonsgegevens).
@@ -292,8 +292,8 @@ export default function PrivacyPage() {
 
         <Section title="8. Je rechten en je gegevens verwijderen">
           <P>
-            Je kunt je account en alle gegevens die eraan hangen altijd zelf verwijderen in
-            de app: Account → Account verwijderen. Foto&apos;s en bloeimeldingen die je deelde,
+            Ben je ingelogd, dan kun je je account en alle gegevens die eraan hangen altijd
+            zelf verwijderen in de app: Account → Account verwijderen. Foto&apos;s en bloeimeldingen die je deelde,
             blijven zichtbaar, maar zijn dan niet meer aan jou gekoppeld; mail ons als je die
             ook weg wilt hebben. Je kunt ons ook vragen je gegevens in te zien, te
             verbeteren, over te dragen of te verwijderen via <Mail />. Je hebt het recht een

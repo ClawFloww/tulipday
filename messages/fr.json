@@ -397,7 +397,7 @@
     "privacy_not_store": "Ce que nous ne stockons pas :",
     "privacy_not_store_body": "ton historique de localisation, tes identifiants publicitaires ou des données pour te suivre dans d'autres apps. Nous ne vendons aucune donnée.",
     "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap.",
-    "privacy_p5": "Tu peux supprimer ton compte et tout ce qui y est lié via Compte → Supprimer le compte.",
+    "privacy_p5": "Si tu es connecté, tu peux supprimer ton compte et tout ce qui y est lié via Compte → Supprimer le compte. Sinon, écris-nous.",
     "etiquette_title": "Étiquette des champs",
     "etiquette_intro": "Les champs de tulipes sont le gagne-pain d'un agriculteur – veuillez les traiter avec respect.",
     "etiquette_r1": "Ne jamais cueillir ni toucher les fleurs.",

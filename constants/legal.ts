@@ -1,24 +1,25 @@
 // Juridische documenten voor TulipDay — versie-gecontroleerde constanten
-// NL-teksten voor locale "nl", EN voor alle overige locales
+// NL-teksten voor locale "nl", EN voor alle overige locales.
+// Inhoudelijk gelijk houden met app/privacy/page.tsx (het volledige beleid).
 
-export const TERMS_VERSION = "1.0";
-export const TERMS_DATE    = "20 april 2026";
+export const TERMS_VERSION = "1.1";
+export const TERMS_DATE    = "5 december 2026";
 
 export const GEBRUIKSVOORWAARDEN = `1. Wie zijn wij?
-TulipDay is een mobiele applicatie voor het ontdekken van bollenvelden en fietsroutes in de Bollenstreek, Nederland.
+TulipDay is een app en website (tulipday.online) voor het ontdekken van bollenvelden en routes in de Bollenstreek, Nederland.
 
 2. Gebruik van de app
 TulipDay is beschikbaar als gratis app met optionele betaalde functies. Je mag de app gebruiken voor persoonlijke, niet-commerciële doeleinden.
 Het is niet toegestaan om de app te gebruiken voor illegale activiteiten, inhoud te uploaden die inbreuk maakt op rechten van derden, de app te reverse-engineeren of bots te gebruiken om data te verzamelen.
 
-3. Betaalde functies
-Bepaalde functies zijn alleen beschikbaar via een betaald abonnement of eenmalige aankoop. Betalingen verlopen via de App Store of Google Play.
+3. Seizoenspas
+Sommige extra's horen bij de TulipDay Seizoenspas. Die is alleen op tulipday.online te koop; de betaling loopt via Stripe. In de app zelf kun je niets kopen. Een gekochte pas hoort bij je account en werkt ook in de app als je met hetzelfde account bent ingelogd.
 
 4. Door gebruikers geplaatste inhoud
 Door foto's of updates te uploaden behoud je het auteursrecht, maar geef je TulipDay toestemming deze te tonen in de app. Je garandeert dat de inhoud geen rechten van derden schendt.
 
 5. Locatiedata
-Locatiedata wordt alleen lokaal op je apparaat opgeslagen en nooit gedeeld met derden.
+TulipDay bewaart je locatie niet. Om een route of het weer te berekenen, gaat je positie op dat moment, zonder je account, naar de routeservice van OpenStreetMap en naar Open-Meteo.
 
 6. Kaart- en routedata
 TulipDay gebruikt OpenStreetMap-data (ODbL licentie).
@@ -30,26 +31,30 @@ TulipDay is niet aansprakelijk voor onjuiste bloeistatus-informatie, schade door
 8. Toepasselijk recht
 Nederlands recht is van toepassing. Contact: info@tulipday.online`;
 
-export const PRIVACYBELEID = `1. Welke gegevens verzamelen wij?
-- Locatiedata (optioneel): alleen lokaal op je apparaat, max 15 minuten.
-- Geüploade foto's en bloeistatus-updates: opgeslagen op Supabase (EU).
-- Appvoorkeuren: alleen lokaal op je apparaat.
-- Wij verzamelen geen naam, e-mail of betalingsgegevens.
+export const PRIVACYBELEID = `Dit is een samenvatting. Het volledige privacybeleid staat op tulipday.online/privacy.
+
+1. Welke gegevens verzamelen wij?
+- Een anoniem account (willekeurig gebruikers-ID), zodat je opgeslagen plekken bewaard blijven. Je naam of e-mailadres is niet nodig.
+- Je e-mailadres, alleen als je inlogt met e-mail of Apple (optioneel).
+- Plekken en routes die je opslaat, foto's die je uploadt (zonder locatiegegevens in de foto) en bloeimeldingen.
+- Je seizoenspas, als je die op de website hebt gekocht. Je betaalgegevens krijgen wij niet; die verwerkt Stripe.
+- Anonieme gebruiksstatistieken, gekoppeld aan een willekeurig sessie-ID.
+- Je locatie bewaren we niet. Voor routes en het weer gaat je positie op dat moment naar de routeservice van OpenStreetMap en naar Open-Meteo.
+- Appvoorkeuren (taal, thema) staan alleen op je apparaat.
 
 2. Waarom verwerken wij jouw gegevens?
-Uitsluitend voor de kernfunctionaliteit van de app: routes, bollenvelden, weer en gedeelde foto's.
+Om de app te laten werken (routes, bollenvelden, weer, opgeslagen plekken en gedeelde foto's) en om de app te verbeteren met anonieme statistieken.
 
 3. Delen met derden
-Wij delen geen persoonsgegevens voor commerciële doeleinden. Wij gebruiken Supabase (EU), Open-Meteo en OpenStreetMap.
+Wij verkopen geen gegevens en delen ze niet voor commerciële doeleinden. Wij gebruiken Supabase (database en accounts), Vercel (hosting), OpenFreeMap en MapTiler (kaarten), de routeservice van OpenStreetMap, Open-Meteo (weer), Stripe (betaling op de website) en Apple (Sign in with Apple).
 
 4. Jouw rechten (AVG)
-Je hebt recht op inzage, verwijdering, bezwaar en dataportabiliteit.
-Verzoeken via: info@tulipday.online (reactie binnen 30 dagen).
+Je hebt recht op inzage, verbetering, verwijdering, bezwaar en dataportabiliteit.
+Ben je ingelogd, dan verwijder je je account en wat eraan hangt zelf via Account → Account verwijderen. Andere verzoeken via: info@tulipday.online (reactie binnen 30 dagen).
 
 5. Bewaartermijnen
-- Locatiedata: max 15 minuten.
-- Foto's: tot verwijderingsverzoek of 2 jaar na upload.
-- Bloeistatus-updates: max 7 dagen.
+- Je account, opgeslagen plekken en seizoenspas: tot je je account verwijdert.
+- Foto's en bloeimeldingen: blijven na het verwijderen van je account zichtbaar, maar zijn dan niet meer aan jou gekoppeld. Mail ons als je ze ook weg wilt hebben.
 
 6. Cookies en tracking
 TulipDay gebruikt geen tracking-cookies en deelt geen data met advertentienetwerken.
@@ -60,20 +65,20 @@ Vragen of klachten? Mail naar info@tulipday.online of dien een klacht in bij de 
 // ── Engelse versies (voor alle niet-NL locales) ───────────────────────────────
 
 export const TERMS_OF_USE = `1. Who are we?
-TulipDay is a mobile application for discovering flower fields and cycling routes in the Bollenstreek region of the Netherlands.
+TulipDay is an app and website (tulipday.online) for discovering flower fields and routes in the Bollenstreek region of the Netherlands.
 
 2. Use of the app
 TulipDay is available as a free app with optional paid features. You may use the app for personal, non-commercial purposes.
 You may not use the app for illegal activities, upload content that infringes third-party rights, reverse-engineer the app, or use bots to collect data.
 
-3. Paid features
-Certain features are only available via a paid subscription or one-time purchase. Payments are processed through the App Store or Google Play.
+3. Season pass
+Some extras are part of the TulipDay Season Pass. It can only be bought on tulipday.online; payment is handled by Stripe. Nothing can be bought in the app itself. A purchased pass belongs to your account and also works in the app when you sign in with the same account.
 
 4. User-generated content
 By uploading photos or updates you retain copyright, but grant TulipDay permission to display them in the app. You guarantee the content does not infringe third-party rights.
 
 5. Location data
-Location data is stored only locally on your device and is never shared with third parties.
+TulipDay does not store your location. To calculate a route or the weather, your position is sent at that moment, without your account, to the OpenStreetMap routing service and to Open-Meteo.
 
 6. Map and route data
 TulipDay uses OpenStreetMap data (ODbL licence).
@@ -85,26 +90,30 @@ TulipDay is not liable for incorrect bloom-status information, damage caused by 
 8. Applicable law
 Dutch law applies. Contact: info@tulipday.online`;
 
-export const PRIVACY_POLICY = `1. What data do we collect?
-- Location data (optional): stored only locally on your device, for max 15 minutes.
-- Uploaded photos and bloom-status updates: stored on Supabase (EU servers).
-- App preferences: stored only locally on your device.
-- We do not collect your name, email address, or payment details.
+export const PRIVACY_POLICY = `This is a summary. The full privacy policy is at tulipday.online/privacy.
+
+1. What data do we collect?
+- An anonymous account (random user ID), so your saved places are kept. Your name or email address is not needed.
+- Your email address, only if you sign in with email or Apple (optional).
+- Places and routes you save, photos you upload (without location data in the photo) and bloom reports.
+- Your season pass, if you bought one on the website. We never receive your payment details; Stripe handles them.
+- Anonymous usage statistics, linked to a random session ID.
+- We do not store your location. For routes and weather, your position is sent at that moment to the OpenStreetMap routing service and to Open-Meteo.
+- App preferences (language, theme) are stored only on your device.
 
 2. Why do we process your data?
-Solely to provide the core functionality of the app: routes, flower fields, weather, and shared photos.
+To make the app work (routes, flower fields, weather, saved places and shared photos) and to improve it with anonymous statistics.
 
 3. Sharing with third parties
-We do not share personal data for commercial purposes. We use Supabase (EU), Open-Meteo, and OpenStreetMap.
+We do not sell data or share it for commercial purposes. We use Supabase (database and accounts), Vercel (hosting), OpenFreeMap and MapTiler (maps), the OpenStreetMap routing service, Open-Meteo (weather), Stripe (payment on the website) and Apple (Sign in with Apple).
 
 4. Your rights (GDPR)
-You have the right to access, deletion, objection, and data portability.
-Requests via: info@tulipday.online (response within 30 days).
+You have the right to access, correction, deletion, objection and data portability.
+If you are signed in, you can delete your account and everything linked to it yourself via Account → Delete account. Other requests via: info@tulipday.online (response within 30 days).
 
 5. Retention periods
-- Location data: max 15 minutes.
-- Photos: until deletion request or 2 years after upload.
-- Bloom-status updates: max 7 days.
+- Your account, saved places and season pass: until you delete your account.
+- Photos and bloom reports: stay visible after you delete your account, but are no longer linked to you. Email us if you want them removed too.
 
 6. Cookies and tracking
 TulipDay does not use tracking cookies and does not share data with advertising networks.

@@ -397,7 +397,7 @@
     "privacy_not_store": "我们不存储的内容：",
     "privacy_not_store_body": "你的位置历史、广告标识符或在其他应用中追踪你的数据。我们不出售任何数据。",
     "privacy_p4": "你的位置在设备上使用。为计算路线和天气，你的位置会在不关联账户的情况下发送到OpenStreetMap路线服务和Open-Meteo。地图由OpenFreeMap提供。",
-    "privacy_p5": "你可以在 账户 → 删除账户 中删除你的账户及其所有关联数据。",
+    "privacy_p5": "登录后，你可以在 账户 → 删除账户 中删除你的账户及其所有关联数据。未登录时，请发邮件给我们。",
     "etiquette_title": "花田礼仪",
     "etiquette_intro": "郁金香花田是农民的生计——请以尊重的态度对待它们。",
     "etiquette_r1": "切勿摘花或触摸花朵。",
