@@ -74,7 +74,6 @@ tulipday/
 | Component | Verantwoordelijkheid | Gebruikt in |
 |-----------|---------------------|-------------|
 | `BottomNavigation.tsx` | 5-tab navigatie onderaan (Ontdek, Routes, Velden, Opgeslagen, Profiel). Detecteert actieve tab via `usePathname()`. Spring-animaties via Framer Motion. | `app/[locale]/layout.tsx` |
-| `components/ui/AppBar.tsx` | Header met terugknop en optionele acties | Diverse detailpagina's |
 | `components/ui/PageTransition.tsx` | Fade-in animatie bij pagina-overgang | `app/[locale]/layout.tsx` |
 | `components/ui/AppTour.tsx` | Onboarding tour (Joyride-stijl) | `app/[locale]/home/` |
 | `components/ui/ThemeToggle.tsx` | Toggle-knop tussen licht en donker thema, gebruikt `useTheme` | `settings/` |
@@ -151,8 +150,6 @@ tulipday/
 |-----------|---------------------|-------------|
 | `components/corso/CorsoLiveBanner.tsx` | Live timing banner: actief op 3e zaterdag april. | `home/`, `corso/` |
 | `components/corso/CorsoFeed.tsx` | Real-time feed van goedgekeurde corsofoto's (329 regels). | `corso/page.tsx` |
-| `components/corso/CorsoPhotoUpload.tsx` | Upload-interface voor corsofoto's met stop-selectie. | `corso/page.tsx` |
-| `components/corso/CorsoMap.tsx` | Kaart met corsostops en livepositie. | `corso/page.tsx` |
 | `components/corso/CorsoPhotoModal.tsx` | Volledig scherm fotomodal voor corsofeed. | `CorsoFeed` |
 | `components/corso/CorsoUploadSheet.tsx` | Bottom sheet upload voor corsofoto's: stop-selectie, preview, upload (266 regels). | `corso/page.tsx` |
 | `components/corso/CorsoRouteMap.tsx` | Gedetailleerde kaart van de corsoroute met stoptijden en bezoekersinformatie (**336 regels**). | `corso/page.tsx` |

@@ -150,31 +150,3 @@ export function msUntilCorso(now: Date): number {
   start.setHours(9, 0, 0, 0);
   return Math.max(0, start.getTime() - now.getTime());
 }
-
-// ─── Backward-compat shims for photo-upload + photo-map ──────────────────────
-
-export interface CorsoStop {
-  id: string;
-  name: string;
-  lat: number;
-  lng: number;
-  order: number;
-}
-
-export const CORSO_ROUTE: CorsoStop[] = CORSO_STOPS.map((s) => ({
-  id:    `s${s.id}`,
-  name:  s.plaats,
-  lat:   s.lat,
-  lng:   s.lng,
-  order: s.id,
-}));
-
-export function nearestStop(lat: number, lng: number): CorsoStop {
-  let best = CORSO_ROUTE[0];
-  let bestDist = Infinity;
-  for (const stop of CORSO_ROUTE) {
-    const d = Math.sqrt((stop.lat - lat) ** 2 + (stop.lng - lng) ** 2);
-    if (d < bestDist) { bestDist = d; best = stop; }
-  }
-  return best;
-}
