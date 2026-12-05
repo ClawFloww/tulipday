@@ -9,8 +9,12 @@ const handleI18nRouting = createMiddleware({
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip locale routing for splash screen, admin en partner portal
-  if (pathname === "/" || pathname.startsWith("/admin") || pathname.startsWith("/partner")) {
+  // Skip locale routing for splash screen, admin, partner portal en de losse
+  // juridische pagina's (anders wordt /privacy → /nl/privacy, en dat is een 404)
+  if (
+    pathname === "/" || pathname.startsWith("/admin") || pathname.startsWith("/partner")
+    || pathname === "/privacy" || pathname === "/terms"
+  ) {
     return NextResponse.next();
   }
 
