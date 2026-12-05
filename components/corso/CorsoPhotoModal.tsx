@@ -54,7 +54,7 @@ export function CorsoPhotoModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex flex-col bg-black/96"
+        className="fixed inset-0 z-[70] flex flex-col bg-black/96"
       >
         {/* Header: caption + sluiten */}
         <div className="flex items-start justify-between px-4 pt-12 pb-3 flex-shrink-0">

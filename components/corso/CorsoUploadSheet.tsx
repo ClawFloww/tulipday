@@ -70,7 +70,7 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-40 bg-black/60"
+        className="fixed inset-0 z-[60] bg-black/60"
         onClick={handleClose}
       />
 
@@ -81,7 +81,7 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl overflow-hidden"
+        className="fixed bottom-0 left-0 right-0 z-[70] rounded-t-3xl overflow-hidden"
         style={{ backgroundColor: "var(--color-surface-2)" }}
       >
         {/* Drag-indicator */}

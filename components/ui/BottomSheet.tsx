@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls, type PanInfo } from "framer-motion";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
@@ -48,6 +49,10 @@ export function BottomSheet({ open, onClose, title, children, size = "auto", sho
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
+  // Rechtstreeks in <body> renderen: een ouder met position: fixed (zoals de
+  // kaartpagina) vormt anders een eigen stapellaag en dan wint de navigatiebalk.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Pagina erachter niet laten scrollen; focus naar de sheet en terug bij sluiten
   useEffect(() => {
@@ -85,7 +90,9 @@ export function BottomSheet({ open, onClose, title, children, size = "auto", sho
     if (info.offset.y > DISMISS_OFFSET || info.velocity.y > DISMISS_VELOCITY) onClose();
   }
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className={`fixed inset-0 z-[70] flex items-end justify-center ${modal ? "" : "pointer-events-none"}`}>
@@ -139,6 +146,7 @@ export function BottomSheet({ open, onClose, title, children, size = "auto", sho
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
