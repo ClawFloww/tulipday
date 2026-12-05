@@ -12,6 +12,7 @@ import { buildLine, pointAt, project, distanceM, type LngLat } from "@/lib/navig
 import { deriveManeuvers, fromOsrmSteps, nextManeuverIndex, roundDistance } from "@/lib/navigation/maneuvers";
 import { fetchOsrmRoute } from "@/lib/navigation/osrm";
 import { trackFix, initialTrackState, type TrackState } from "@/lib/navigation/tracker";
+import { blendedSpeed, initialPace, updatePace } from "@/lib/navigation/pace";
 
 // ~1 m in graden rond Lisse
 const LAT = 52.26, LNG = 4.55;
@@ -254,5 +255,38 @@ describe("fetchOsrmRoute", () => {
     vi.stubGlobal("fetch", fetchMock);
     await fetchOsrmRoute([at(0, 0), at(0, 100)], "walk");
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).not.toContain("bearings");
+  });
+});
+
+describe("pace", () => {
+  const BIKE_MOVING = 2;
+  const ride = (speeds: number[], start = initialPace, t0 = 0) =>
+    speeds.reduce((p, v, i) => updatePace(p, v, t0 + i * 1000, BIKE_MOVING), start);
+
+  it("begint met de planning en stuurt geleidelijk bij", () => {
+    expect(blendedSpeed(4.2, initialPace)).toBe(4.2);
+    const after1min = ride(Array(60).fill(6));
+    const after10min = ride(Array(600).fill(6));
+    expect(blendedSpeed(4.2, after1min)).toBeGreaterThan(4.2);
+    expect(blendedSpeed(4.2, after1min)).toBeLessThan(blendedSpeed(4.2, after10min));
+    // De planning blijft meetellen
+    expect(blendedSpeed(4.2, after10min)).toBeLessThan(6);
+    expect(blendedSpeed(4.2, after10min)).toBeGreaterThan(5.3);
+  });
+
+  it("telt een stoplicht mee, een lange pauze niet", () => {
+    const base = ride(Array(300).fill(5));
+    const light = ride(Array(30).fill(0), base, 300_000);
+    expect(light.speed!).toBeLessThan(base.speed!);
+    const pause = ride(Array(600).fill(0), base, 300_000);
+    // Alleen de eerste minuut stilstand telt
+    expect(pause.measuredS - base.measuredS).toBeLessThanOrEqual(61);
+    expect(pause.speed!).toBeGreaterThan(base.speed! * 0.5);
+  });
+
+  it("slaat een gat zonder fixes over", () => {
+    const p1 = updatePace(initialPace, 5, 0, BIKE_MOVING);
+    const p2 = updatePace(p1, 5, 60_000, BIKE_MOVING);
+    expect(p2.measuredS).toBe(0);
   });
 });

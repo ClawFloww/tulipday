@@ -591,6 +591,7 @@
     "m_roundabout_exit": "Neem op de rotonde afslag {exit}",
     "onto_street": "{action} naar {street}",
     "voice_in": "Over {distance}: {instruction}",
+    "voice_then": "{instruction}, daarna direct: {next}",
     "dist_m": "{n} meter",
     "dist_km": "{n} kilometer",
     "rerouting": "Route herberekenen…",

@@ -591,6 +591,7 @@
     "m_roundabout_exit": "At the roundabout, take exit {exit}",
     "onto_street": "{action} onto {street}",
     "voice_in": "In {distance}, {instruction}",
+    "voice_then": "{instruction}, then right away: {next}",
     "dist_m": "{n} metres",
     "dist_km": "{n} kilometres",
     "rerouting": "Recalculating…",

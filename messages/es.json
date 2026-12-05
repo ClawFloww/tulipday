@@ -591,6 +591,7 @@
     "m_roundabout_exit": "En la rotonda, toma la salida {exit}",
     "onto_street": "{action} hacia {street}",
     "voice_in": "En {distance}, {instruction}",
+    "voice_then": "{instruction}, y enseguida: {next}",
     "dist_m": "{n} metros",
     "dist_km": "{n} kilómetros",
     "rerouting": "Recalculando…",

@@ -591,6 +591,7 @@
     "m_roundabout_exit": "在环岛走第 {exit} 出口",
     "onto_street": "{action}，进入{street}",
     "voice_in": "{distance}后，{instruction}",
+    "voice_then": "{instruction}，然后马上{next}",
     "dist_m": "{n} 米",
     "dist_km": "{n} 公里",
     "rerouting": "正在重新规划…",

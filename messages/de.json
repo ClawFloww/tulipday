@@ -591,6 +591,7 @@
     "m_roundabout_exit": "Im Kreisverkehr Ausfahrt {exit} nehmen",
     "onto_street": "{action} auf {street}",
     "voice_in": "In {distance}: {instruction}",
+    "voice_then": "{instruction}, danach sofort: {next}",
     "dist_m": "{n} Metern",
     "dist_km": "{n} Kilometern",
     "rerouting": "Route wird neu berechnet…",

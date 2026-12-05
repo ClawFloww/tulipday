@@ -24,7 +24,8 @@ import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEn
 import { bearingAt, bearingDeg, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
 import { maneuverKey, nextManeuverIndex, roundDistance, type Maneuver, type ManeuverKind } from "@/lib/navigation/maneuvers";
 import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigation/osrm";
-import { initialTrackState, trackFix, OFF_ROUTE_M, type TrackState } from "@/lib/navigation/tracker";
+import { initialTrackState, trackFix, OFF_ROUTE_M, POOR_ACCURACY_M, type TrackState } from "@/lib/navigation/tracker";
+import { blendedSpeed, initialPace, updatePace, type Pace } from "@/lib/navigation/pace";
 import { keepScreenOn } from "@/lib/navigation/wakeLock";
 import { MAP_STYLE_SATELLITE } from "@/lib/mapStyle";
 
@@ -117,10 +118,14 @@ function ManeuverIcon({ kind, size }: { kind: ManeuverKind; size: number }) {
   return <Icon size={size} strokeWidth={2.6} aria-hidden />;
 }
 
-/** Tijd langs de route: met de opgegeven routeduur als die er is, anders gemiddelde snelheid. */
-function secondsFor(meters: number, line: NavLine, totalSeconds: number, mode: TravelMode) {
-  if (totalSeconds > 0 && line.length > 0) return (meters / line.length) * totalSeconds;
-  return meters / MODE[mode].speed;
+/**
+ * Tijd langs de route: snelheid uit de opgegeven routeduur als die er is,
+ * anders de gemiddelde snelheid per vervoer; onderweg bijgestuurd door het
+ * gemeten tempo.
+ */
+function secondsFor(meters: number, line: NavLine, totalSeconds: number, mode: TravelMode, pace: Pace) {
+  const planned = totalSeconds > 0 && line.length > 0 ? line.length / totalSeconds : MODE[mode].speed;
+  return meters / blendedSpeed(planned, pace);
 }
 
 // ─── Hoofd-component ─────────────────────────────────────────────────────────
@@ -149,6 +154,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const [fix,        setFix]        = useState<PuckFix | null>(null);
   const [speed,      setSpeed]      = useState<number | null>(null);
   const [accuracy,   setAccuracy]   = useState<number | null>(null);
+  const [pace,       setPace]       = useState<Pace>(initialPace);
   const [visited,    setVisited]    = useState<Set<number>>(new Set());
   const [finished,   setFinished]   = useState(false);
   const [gpsStatus,  setGpsStatus]  = useState<"waiting" | "active" | "lost" | "denied" | "unsupported">("waiting");
@@ -299,13 +305,14 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     setGpsStatus("active");
     setSpeed(spd);
     setAccuracy(acc);
+    setPace((p) => updatePace(p, spd, geo.timestamp, cfg.courseSpeed));
 
     let currentLeg = legRef.current;
 
     // Op een leg: terug op de hoofdroute of aan het eind van de leg → leg loslaten
     if (currentLeg) {
       const base = mainTrack.current.along ?? 0;
-      const back = project(main, pos, Math.max(0, base - 40), currentLeg.joinAlong + 300);
+      const back = project(main, pos, Math.max(0, base - 40), currentLeg.joinAlong + 300, course);
       const legRes = trackFix(currentLeg.line, pos, acc, legTrack.current, course, geo.timestamp);
       const legDone = legRes && legRes.along >= currentLeg.line.length - 25;
       if ((back && back.offset < 15 && (currentLeg.kind === "rejoin" || back.along < 300)) || legDone) {
@@ -339,7 +346,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       if (nextVisited.has(i)) return;
       const sa = stopAlong[i];
       const direct = distanceM(pos, [stop.lng, stop.lat]);
-      if (direct <= ARRIVE_STOP_M) {
+      // Bij slechte GPS kan een fix zomaar binnen de straal vallen
+      if (direct <= ARRIVE_STOP_M && (acc === null || acc <= POOR_ACCURACY_M)) {
         nextVisited.add(i);
         hapticSuccess();
         toast.success(t("navigation.arrived_at", { name: stop.name }));
@@ -424,8 +432,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const remainingMain = Math.max(0, main.length - (leg ? leg.joinAlong : (progress?.mainAlong ?? 0)));
   const remainingLeg  = leg ? Math.max(0, leg.line.length - (progress?.onLeg ? along : 0)) : 0;
   const remainingM    = remainingMain + remainingLeg;
-  const remainingS    = secondsFor(remainingMain, main, mainSeconds, navRoute.mode)
-    + (leg ? secondsFor(remainingLeg, leg.line, leg.durationS, navRoute.mode) : 0);
+  const remainingS    = secondsFor(remainingMain, main, mainSeconds, navRoute.mode, pace)
+    + (leg ? secondsFor(remainingLeg, leg.line, leg.durationS, navRoute.mode, pace) : 0);
   const etaMinutes    = Math.max(1, Math.round(remainingS / 60));
   const arrivalTime   = new Date(Date.now() + remainingS * 1000).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
@@ -438,12 +446,19 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     const key = `${leg?.id ?? 0}:${nextIdx}`;
     const near = Math.max(cfg.near, (speed ?? 0) * ANNOUNCE_NEAR_S);
     const far  = Math.max(cfg.far, (speed ?? 0) * ANNOUNCE_FAR_S);
+    // Komt de volgende afslag er vlak achteraan, dan meteen meezeggen: daarvoor
+    // is na de eerste afslag geen tijd meer
+    // (het eind van een aanrij-/terugleidroute is geen bestemming)
+    const after = activeManeuvers[nextIdx + 1];
+    const instruction = after && !(leg && after.kind === "arrive") && after.along - nextManeuver.along <= Math.max(cfg.near * 2, near)
+      ? t("navigation.voice_then", { instruction: fullInstruction(nextManeuver), next: fullInstruction(after) })
+      : fullInstruction(nextManeuver);
     if (distToNext <= near && !spoken.current.has(`${key}:near`)) {
       spoken.current.add(`${key}:near`).add(`${key}:far`);
-      speak(fullInstruction(nextManeuver), locale);
+      speak(instruction, locale);
     } else if (distToNext <= far && distToNext > near * 1.5 && !spoken.current.has(`${key}:far`)) {
       spoken.current.add(`${key}:far`);
-      speak(t("navigation.voice_in", { distance: spokenDistance(distToNext), instruction: fullInstruction(nextManeuver) }), locale);
+      speak(t("navigation.voice_in", { distance: spokenDistance(distToNext), instruction }), locale);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [distToNext, nextIdx, leg?.id, voiceEnabled, offRoute, finished]);

@@ -591,6 +591,7 @@
     "m_roundabout_exit": "Au rond-point, prenez la sortie {exit}",
     "onto_street": "{action} sur {street}",
     "voice_in": "Dans {distance}, {instruction}",
+    "voice_then": "{instruction}, puis tout de suite : {next}",
     "dist_m": "{n} mètres",
     "dist_km": "{n} kilomètres",
     "rerouting": "Nouveau calcul…",
