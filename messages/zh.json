@@ -164,7 +164,8 @@
     "no_horeca": "暂未找到餐饮场所。",
     "season_countdown": "距离花季还有 {count} 天",
     "season_countdown_one": "花季明天开始",
-    "season_body": "二月起番红花开放，四月和五月是风信子和郁金香。在此之前：路线、餐饮和拍照地点。"
+    "season_body": "二月起番红花开放，四月和五月是风信子和郁金香。在此之前：路线、餐饮和拍照地点。",
+    "discover_body_off": "滑动浏览球茎花区最美的花田"
   },
   "map": {
     "filter_peak": "盛开期",

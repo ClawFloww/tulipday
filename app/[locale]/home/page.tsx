@@ -321,11 +321,11 @@ export default function HomePage() {
             )}
           </AnimatePresence>
 
-          {/* Buiten het seizoen: aftellen i.p.v. veldontdekking */}
+          {/* Buiten het seizoen: aftellen tot het bollenseizoen */}
           {!inSeason && <SeasonCard />}
 
           {/* Veldontdekking (swipe) */}
-          {inSeason && <div className="px-5 mb-6">
+          <div className="px-5 mb-6">
             <button
               type="button"
               onClick={() => router.push(`/${locale}/discover`)}
@@ -338,11 +338,11 @@ export default function HomePage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-headline">{t("home.discover_title")}</span>
-                <span className="block text-caption opacity-85">{t("home.discover_body")}</span>
+                <span className="block text-caption opacity-85">{t(inSeason ? "home.discover_body" : "home.discover_body_off")}</span>
               </span>
               <ChevronRight size={20} aria-hidden />
             </button>
-          </div>}
+          </div>
 
           {/* Weerkaart */}
           <div className="mb-6">
