@@ -16,7 +16,7 @@ import {
   RotateCcw, RefreshCw, Navigation, Flag, Flower2, Layers, Locate, LocateOff, Volume2, VolumeX, SignalLow,
 } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
-import { track } from "@/lib/analytics";
+import { flushNow, track } from "@/lib/analytics";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
@@ -158,6 +158,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const legTrack     = useRef<TrackState>(initialTrackState);
   const visitedRef   = useRef(visited);
   const finishedRef  = useRef(false);
+  const stoppedRef   = useRef(false);   // nav_stop al gelogd
+  const aliveRef     = useRef(false);   // scherm gemount (StrictMode mount/unmount/mount)
+  const progressRef  = useRef<Progress | null>(null);
   const lastBearing  = useRef(0);
   const lastFixAt    = useRef(0);
   const rerouting    = useRef(false);
@@ -191,6 +194,23 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     const release = keepScreenOn();
     track("nav_start", { mode: navRoute.mode, stops: navRoute.stops.length, approach: navRoute.approach !== null });
     return () => { release(); cancelSpeech(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => { progressRef.current = progress; }, [progress]);
+
+  // ── Afhaken meten: ook als het scherm niet via de stopknop sluit ────────
+  // Terug (knop/gebaar) → unmount; app of tab sluiten → pagehide. Uitstellen
+  // tot na de cleanup, zodat de StrictMode-remount in development niet telt.
+  useEffect(() => {
+    aliveRef.current = true;
+    const onPageHide = () => { logStop("closed"); flushNow(); };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      aliveRef.current = false;
+      window.removeEventListener("pagehide", onPageHide);
+      setTimeout(() => { if (!aliveRef.current) logStop("back"); }, 0);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -352,11 +372,20 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     track("nav_finish", { mode: navRoute.mode });
   }
 
-  function stopNavigation() {
+  /** Logt nav_stop hooguit één keer per navigatie, en niet na aankomst. */
+  function logStop(via: "button" | "back" | "closed") {
+    if (finishedRef.current || stoppedRef.current) return;
+    stoppedRef.current = true;
+    const along = progressRef.current?.mainAlong ?? 0;
     track("nav_stop", {
       mode: navRoute.mode,
-      progress: main.length > 0 ? Math.round(((progress?.mainAlong ?? 0) / main.length) * 100) : 0,
+      progress: main.length > 0 ? Math.round((along / main.length) * 100) : 0,
+      via,
     });
+  }
+
+  function stopNavigation() {
+    logStop("button");
     router.back();
   }
 

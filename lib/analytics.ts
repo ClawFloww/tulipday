@@ -53,3 +53,9 @@ export function track(event: EventName, properties: EventProperties = {}): void 
   queue.push({ event_name: event, properties });
   scheduleFlush();
 }
+
+/** Wachtrij nu versturen, zonder de gebruikelijke 2 s wachten (bijv. bij pagehide). */
+export function flushNow(): void {
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+  flush();
+}
