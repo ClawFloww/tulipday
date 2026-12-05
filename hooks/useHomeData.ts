@@ -223,9 +223,11 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
   }, [applyNearMe]);
 
   // Zoekresultaten op basis van debounced query
-  // Horeca en fietsverhuur: na "Bij mij" op afstand, anders uitgelicht eerst, dan met foto
+  // Horeca en fietsverhuur: na "Bij mij" op afstand. Anders eerst de keuzes uit
+  // admin (homepage_picks, in die volgorde), daarna uitgelicht, dan met foto.
+  // Keuzes vullen aan i.p.v. te vervangen: de lijst blijft compleet.
   const byCategory = useCallback(
-    (category: Category) => {
+    (category: Category, pickKey: string) => {
       const list = allLocations.filter((l) => l.category === category);
       if (userCoords) {
         const km = (l: Location) =>
@@ -234,12 +236,20 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
             : Infinity;
         return list.sort((a, b) => km(a) - km(b));
       }
-      return list.sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || Number(!!b.image_url) - Number(!!a.image_url));
+      const pickIds = picksBySection[pickKey] ?? [];
+      const rank = (l: Location) => {
+        const i = pickIds.indexOf(l.id);
+        return i === -1 ? Infinity : i;
+      };
+      return list.sort((a, b) =>
+        rank(a) - rank(b)
+        || Number(b.is_featured) - Number(a.is_featured)
+        || Number(!!b.image_url) - Number(!!a.image_url));
     },
-    [allLocations, userCoords],
+    [allLocations, userCoords, picksBySection],
   );
-  const horeca      = useMemo(() => byCategory("food"), [byCategory]);
-  const bikeRentals = useMemo(() => byCategory("bike_rental"), [byCategory]);
+  const horeca      = useMemo(() => byCategory("food", "horeca"), [byCategory]);
+  const bikeRentals = useMemo(() => byCategory("bike_rental", "bike_rental"), [byCategory]);
 
   const searchResults = useMemo<Location[] | null>(() => {
     if (!searchQuery) return null;

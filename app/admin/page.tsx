@@ -4,7 +4,7 @@ import { useState, useEffect, useTransition, useCallback, useMemo } from "react"
 import {
   LogOut, Plus, Pencil, Trash2, Save, X, ChevronUp, ChevronDown,
   Loader2, MapPin, RefreshCw, Check, AlertCircle, Flower2, Utensils, Landmark, Camera,
-  SquareParking, Bike, Map, Star, Images, Handshake, BarChart3, Info, Home, Inbox, ImageOff,
+  SquareParking, Bike, Map, Star, Images, Handshake, BarChart3, Info, Home, Inbox, ImageOff, LayoutList,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -789,19 +789,41 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
 
 // ─── Home / Featured section ──────────────────────────────────────────────────
 
+// Kiesbare secties (homepage_picks.section_key). Bij category toont de
+// zoeklijst alleen locaties van die categorie.
 const HOME_SECTIONS = [
-  { key: "best_blooms",  label: "Beste bloei",  hint: "Automatisch: locaties met bloom_status peak of blooming" },
-  { key: "recommended",  label: "Aanbevolen",  hint: "Automatisch: op basis van onboarding-voorkeuren" },
-  { key: "photo_spots",  label: "Fotoplekken",  hint: "Automatisch: locaties met categorie photo_spot" },
+  { key: "best_blooms", label: "Beste bloei",    category: null,          mode: "vervangt", hint: "locaties met bloom_status peak of blooming (uitgelicht eerst)" },
+  { key: "recommended", label: "Aanbevolen",     category: null,          mode: "vervangt", hint: "op basis van de onboarding-voorkeuren van de bezoeker" },
+  { key: "horeca",      label: "Eten & drinken", category: "food",        mode: "eerst",    hint: "alle horeca, uitgelicht eerst, dan met foto" },
+  { key: "photo_spots", label: "Fotoplekken",    category: "photo_spot",  mode: "vervangt", hint: "alle locaties met categorie photo_spot" },
+  { key: "bike_rental", label: "Fietsverhuur",   category: "bike_rental", mode: "eerst",    hint: "alle fietsverhuur, uitgelicht eerst, dan met foto" },
 ] as const;
 type SectionKey = typeof HOME_SECTIONS[number]["key"];
+const EMPTY_PICKS = Object.fromEntries(HOME_SECTIONS.map((s) => [s.key, [] as string[]])) as Record<SectionKey, string[]>;
+
+// Alle blokken van de Home-pagina, in de volgorde waarin ze verschijnen.
+// target: welke sectie hieronder (of de routelijst) het blok stuurt.
+type HomeBlock = { name: string; when: string; source: string; target?: SectionKey | "routes" };
+const HOME_BLOCKS: HomeBlock[] = [
+  { name: "Zoeken en Bij mij",      when: "Altijd",                     source: "Vast; zoekt in alle actieve locaties" },
+  { name: "Fietsverhuur-knop",      when: "Altijd",                     source: "Lijst van fietsverhuur",                         target: "bike_rental" },
+  { name: "Locatietoestemming",     when: "Tot de bezoeker kiest",      source: "Vast" },
+  { name: "Aftellen naar het seizoen", when: "Juni t/m januari",        source: "Vast" },
+  { name: "Velden ontdekken (swipe)", when: "Altijd",                   source: "Vast; kaarten komen uit de Velden-data" },
+  { name: "Weer",                   when: "Altijd",                     source: "Automatisch, op locatie van de bezoeker" },
+  { name: "Bloemencorso live",      when: "Rond het Bloemencorso",      source: "Automatisch; goedgekeurde foto's uit de Foto's-tab" },
+  { name: "Premium-banner",         when: "Alleen zonder premium",      source: "Vast" },
+  { name: "Beste bloei",            when: "Februari t/m mei",           source: "Sectie",                                         target: "best_blooms" },
+  { name: "Aanbevolen / Ontdek",    when: "Altijd",                     source: "Sectie",                                         target: "recommended" },
+  { name: "Routes",                 when: "Altijd",                     source: "Uitgelichte routes, of gefilterd op voorkeuren",  target: "routes" },
+  { name: "Eten & drinken",         when: "Altijd",                     source: "Sectie",                                         target: "horeca" },
+  { name: "Fotoplekken",            when: "Altijd",                     source: "Sectie",                                         target: "photo_spots" },
+];
 
 function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => void }) {
   const [allLocations, setAllLocations] = useState<Rec[]>([]);
   const [routes,       setRoutes]       = useState<Rec[]>([]);
-  const [picks,        setPicks]        = useState<Record<SectionKey, string[]>>({
-    best_blooms: [], recommended: [], photo_spots: [],
-  });
+  const [picks,        setPicks]        = useState<Record<SectionKey, string[]>>(EMPTY_PICKS);
   const [activeSection, setActiveSection] = useState<SectionKey>("best_blooms");
   const [searchQuery,   setSearchQuery]   = useState("");
   const [showPicker,    setShowPicker]    = useState(false);
@@ -816,11 +838,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
       ]);
       setAllLocations(locs);
       setRoutes(rts);
-      setPicks({
-        best_blooms: pickMap["best_blooms"] ?? [],
-        recommended: pickMap["recommended"] ?? [],
-        photo_spots: pickMap["photo_spots"] ?? [],
-      });
+      setPicks(Object.fromEntries(HOME_SECTIONS.map((s) => [s.key, pickMap[s.key] ?? []])) as Record<SectionKey, string[]>);
       setLoaded(true);
     })();
   }, []);
@@ -879,15 +897,38 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
     .map((id) => allLocations.find((l) => l.id === id))
     .filter(Boolean) as Rec[];
 
+  const section = HOME_SECTIONS.find((s) => s.key === activeSection)!;
+
   const searchResults = useMemo(() => {
+    const pool = section.category ? allLocations.filter((l) => l.category === section.category) : allLocations;
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return allLocations.slice(0, 30);
-    return allLocations.filter(
+    if (!q) return pool.slice(0, 30);
+    return pool.filter(
       (l) => l.title.toLowerCase().includes(q) || l.address?.toLowerCase().includes(q)
     ).slice(0, 40);
-  }, [searchQuery, allLocations]);
+  }, [searchQuery, allLocations, section]);
 
-  const section = HOME_SECTIONS.find((s) => s.key === activeSection)!;
+  function openTarget(target: SectionKey | "routes") {
+    if (target === "routes") {
+      setShowRoutes(true);
+      requestAnimationFrame(() => document.getElementById("home-routes")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      return;
+    }
+    setActiveSection(target);
+    setShowPicker(false);
+    setSearchQuery("");
+    requestAnimationFrame(() => document.getElementById("home-sections")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  function blockStatus(target?: SectionKey | "routes"): { text: string; tone: "manual" | "auto" | "fixed" } {
+    if (!target) return { text: "Vast", tone: "fixed" };
+    if (target === "routes") {
+      const n = routes.filter((r) => r.is_featured).length;
+      return n ? { text: `${n} uitgelicht`, tone: "manual" } : { text: "Automatisch", tone: "auto" };
+    }
+    const n = picks[target].length;
+    return n ? { text: `${n} gekozen`, tone: "manual" } : { text: "Automatisch", tone: "auto" };
+  }
 
   if (!loaded) {
     return <p className="text-xs text-gray-400 flex items-center gap-1.5 py-6"><Loader2 size={13} className="animate-spin" /> Laden…</p>;
@@ -896,8 +937,51 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
   return (
     <div className="space-y-8">
 
-      {/* ── Locaties per sectie ── */}
+      {/* ── Overzicht van de Home-pagina ── */}
       <div>
+        <h3 className="text-sm font-extrabold text-gray-700 uppercase tracking-wide mb-1">
+          <LayoutList size={14} className="inline -mt-0.5 mr-1.5" />Home-pagina van boven naar beneden
+        </h3>
+        <p className="text-xs text-gray-400 mb-3">Wat er op Home staat, wanneer, en waar je het aanpast.</p>
+        <ol className="bg-white rounded-2xl border border-gray-200 shadow-sm divide-y divide-gray-100">
+          {HOME_BLOCKS.map((b, i) => {
+            const status = blockStatus(b.target);
+            const sectionHint = b.target && b.target !== "routes" ? HOME_SECTIONS.find((x) => x.key === b.target)?.label : null;
+            return (
+              <li key={b.name} className="flex items-center gap-3 px-4 py-2.5">
+                <span className="w-5 text-[11px] font-bold text-gray-300 text-right flex-shrink-0">{i + 1}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 truncate">{b.name}</p>
+                  <p className="text-xs text-gray-400 truncate">
+                    {b.when} · {sectionHint ? `Sectie "${sectionHint}"` : b.source}
+                  </p>
+                </div>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                  status.tone === "manual" ? "bg-tulip-100 text-tulip-500"
+                    : status.tone === "auto" ? "bg-gray-100 text-gray-500"
+                    : "bg-gray-50 text-gray-300"
+                }`}>
+                  {status.text}
+                </span>
+                {b.target ? (
+                  <button
+                    type="button"
+                    onClick={() => openTarget(b.target!)}
+                    className="flex-shrink-0 text-xs font-semibold text-tulip-500 hover:text-tulip-600 px-2 py-1 rounded-lg hover:bg-tulip-50"
+                  >
+                    Aanpassen
+                  </button>
+                ) : (
+                  <span className="flex-shrink-0 w-[70px]" aria-hidden />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      {/* ── Locaties per sectie ── */}
+      <div id="home-sections" className="scroll-mt-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-extrabold text-gray-700 uppercase tracking-wide">
             <Home size={14} className="inline -mt-0.5 mr-1.5" />Locaties per sectie
@@ -935,7 +1019,12 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
           <Info size={12} className="text-gray-300" />
           {currentPickIds.length === 0
             ? <span><strong className="text-gray-500">Automatisch</strong> — {section.hint}</span>
-            : <span>{currentPickIds.length} locatie{currentPickIds.length !== 1 ? "s" : ""} handmatig geselecteerd</span>
+            : <span>
+                {currentPickIds.length} locatie{currentPickIds.length !== 1 ? "s" : ""} handmatig geselecteerd
+                {section.mode === "eerst"
+                  ? " — staan bovenaan, de rest volgt automatisch"
+                  : " — Home toont alleen deze"}
+              </span>
           }
         </p>
 
@@ -1061,14 +1150,14 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
       </div>
 
       {/* ── Featured routes ── */}
-      <div>
+      <div id="home-routes" className="scroll-mt-4">
         <button
           type="button"
           onClick={() => setShowRoutes((v) => !v)}
           className="w-full flex items-center justify-between mb-3"
         >
           <h3 className="text-sm font-extrabold text-gray-700 uppercase tracking-wide">
-            <Map size={14} className="inline -mt-0.5 mr-1.5" />Uitgelichte routes ({routes.filter((r) => r.is_featured).length})
+            <Map size={14} className="inline -mt-0.5 mr-1.5" />Routes op Home: uitgelicht ({routes.filter((r) => r.is_featured).length})
           </h3>
           <ChevronDown
             size={16}
