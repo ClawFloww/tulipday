@@ -5,7 +5,7 @@
 // glijdende capsule. Hoogte = --nav-height + safe area (home-indicator).
 
 import { usePathname, useParams, useRouter } from "next/navigation";
-import { Map, CalendarDays, Flower2, Route, User, type LucideIcon } from "lucide-react";
+import { Map, CalendarDays, House, Route, User, type LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { tap } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
@@ -22,7 +22,7 @@ interface Tab {
 const TABS: Tab[] = [
   { id: "map",     labelKey: "nav.map",     segment: "map",      Icon: Map          },
   { id: "plan",    labelKey: "nav.plan",    segment: "plan",     Icon: CalendarDays },
-  { id: "fields",  labelKey: "nav.home",    segment: "home",     Icon: Flower2      },
+  { id: "fields",  labelKey: "nav.home",    segment: "home",     Icon: House        },
   { id: "routes",  labelKey: "nav.routes",  segment: "routes",   Icon: Route        },
   { id: "profile", labelKey: "nav.profile", segment: "settings", Icon: User         },
 ];
