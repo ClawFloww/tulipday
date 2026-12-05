@@ -16,7 +16,7 @@ import {
 } from "@/lib/account";
 import { warning } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
-import { isPremium, refreshPremium } from "@/lib/premium";
+import { isPremium, refreshPremium, CAN_BUY_PREMIUM } from "@/lib/premium";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -125,7 +125,7 @@ function SignedIn({ account, premium, onChange }: { account: AccountInfo; premiu
         </p>
         {premium
           ? <Badge tone="success" icon={<Check size={12} aria-hidden />}>{t("account.linked")}</Badge>
-          : <Button size="sm" variant="secondary" onClick={() => router.push(`/${locale}/premium`)}>{t("account.get_premium")}</Button>}
+          : CAN_BUY_PREMIUM && <Button size="sm" variant="secondary" onClick={() => router.push(`/${locale}/premium`)}>{t("account.get_premium")}</Button>}
       </Card>
 
       <Button variant="secondary" size="lg" fullWidth icon={<LogOut size={18} />}

@@ -28,8 +28,6 @@
 	<string>Maak een foto van een bollenveld om te delen met andere TulipDay-gebruikers.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>TulipDay gebruikt je locatie om je naar bollenvelden te navigeren en de afstand tot bloeiende velden te tonen.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>TulipDay slaat geen foto's op in je bibliotheek.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Kies een foto uit je bibliotheek om te delen op TulipDay.</string>
 	<key>UILaunchStoryboardName</key>

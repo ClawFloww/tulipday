@@ -14,6 +14,7 @@ import {
   formatPriceEur,
   CURRENT_SEASON_YEAR,
   CURRENT_SEASON_PRICE,
+  CAN_BUY_PREMIUM,
 } from "@/lib/premium";
 
 interface Props {
@@ -29,7 +30,7 @@ export function PremiumPromoBanner({ locale }: Props) {
     refreshPremium().then(setPremium);
   }, []);
 
-  if (premium) return null;
+  if (premium || !CAN_BUY_PREMIUM) return null;
 
   return (
     <div className="px-5 mb-5">

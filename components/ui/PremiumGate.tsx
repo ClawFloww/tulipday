@@ -11,6 +11,7 @@ import {
   EARLY_BIRD_YEAR,
   EARLY_BIRD_PRICE,
   EARLY_BIRD_FROM_MONTH,
+  CAN_BUY_PREMIUM,
 } from "@/lib/premium";
 import { useT } from "@/lib/i18n-context";
 
@@ -28,6 +29,8 @@ export function PremiumGate({ children }: Props) {
   }, []);
 
   if (premium) return <>{children}</>;
+  // In de app geen slot met prijs (zie CAN_BUY_PREMIUM): alleen het gratis deel
+  if (!CAN_BUY_PREMIUM) return null;
 
   return (
     <div className="relative">

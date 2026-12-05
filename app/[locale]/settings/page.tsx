@@ -11,7 +11,7 @@ import {
 import { getAccount } from "@/lib/account";
 import { tap } from "@/lib/haptics";
 import { useT, type Locale } from "@/lib/i18n-context";
-import { isPremium, refreshPremium } from "@/lib/premium";
+import { isPremium, refreshPremium, CAN_BUY_PREMIUM } from "@/lib/premium";
 import { registerPushSubscription, unregisterPushSubscription, isPushSubscribed } from "@/lib/pushClient";
 import { Badge } from "@/components/ui/Badge";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -257,8 +257,12 @@ export default function SettingsPage() {
           onClick={() => router.push(`/${locale}/saved`)}
         />
 
-        <SectionLabel label={t("settings.section_premium")} />
-        <PremiumRow />
+        {CAN_BUY_PREMIUM && (
+          <>
+            <SectionLabel label={t("settings.section_premium")} />
+            <PremiumRow />
+          </>
+        )}
 
         <SectionLabel label={t("settings.section_appearance")} />
         <div className="bg-surface-2 rounded-2xl shadow-card border border-line px-4 py-4">

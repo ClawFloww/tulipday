@@ -1,7 +1,15 @@
 import { currentUserId, ensureUser } from "@/lib/auth";
+import { IS_NATIVE_BUILD } from "@/lib/links";
 import { supabase } from "@/lib/supabase";
 
 export const FREE_LOCATION_LIMIT = 10;
+/**
+ * De seizoenspas is alleen op de website te koop (Stripe). Apple en Google
+ * staan in de app geen andere betaling dan hun eigen in-app aankoop toe, en
+ * ook geen knoppen of prijzen die ernaar verwijzen. In de app dus geen
+ * kooproute; wie de pas op de website kocht, heeft hem via zijn account ook daar.
+ */
+export const CAN_BUY_PREMIUM = !IS_NATIVE_BUILD;
 export const FREE_ROUTE_LIMIT = 2;
 export const PREMIUM_FEATURES = ["All locations", "All routes", "Bloom alerts", "Offline mode", "Exclusive routes"];
 
