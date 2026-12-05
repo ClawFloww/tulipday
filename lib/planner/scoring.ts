@@ -15,6 +15,18 @@ export function isCandidate(loc: LocationCandidate, date: Date = new Date()): bo
   return true;
 }
 
+/**
+ * Buiten het bollenseizoen: er zijn velden, maar geen enkel veld heeft een
+ * bloeistatus (die wordt elk jaar op 1 juni leeggemaakt).
+ */
+export function isOffSeason(locations: Pick<LocationCandidate, "category" | "bloom_status">[]): boolean {
+  const fields = locations.filter((l) => l.category === "flower_field");
+  return fields.length > 0 && !fields.some((l) => l.bloom_status);
+}
+
+// Kale velden buiten het seizoen: minder aantrekkelijk dan horeca en attracties
+const OFF_SEASON_FIELD_FACTOR = 0.7;
+
 // ── Gemiddelde bezoektijd per categorie (minuten) ─────────────────────────
 const AVG_VISIT_MINUTES: Record<string, number> = {
   flower_field: 25,
@@ -117,20 +129,23 @@ function buildReasons(
   loc: LocationCandidate,
   profile: PlannerProfile,
   vibeTags: Vibe[],
+  offSeason: boolean,
 ): string[] {
   const reasons: string[] = [];
   const cat = loc.category ?? "";
+  // Een kaal veld is geen reden om te gaan (de melding bovenaan legt het uit)
+  const bareField = offSeason && cat === "flower_field";
 
   // Vibe-match
   const hits = vibeTags.filter((v) => profile.vibes.includes(v));
   if (hits.includes("fotografie"))  reasons.push("reason_photo");
-  if (hits.includes("bloemen"))     reasons.push("reason_flowers");
+  if (hits.includes("bloemen") && !bareField) reasons.push("reason_flowers");
   if (hits.includes("natuur"))      reasons.push("reason_nature");
   if (hits.includes("cultuur"))     reasons.push("reason_culture");
   if (hits.includes("eten"))        reasons.push("reason_food");
 
   // Groep
-  if (profile.group === "family" && cat === "flower_field") reasons.push("reason_kids");
+  if (profile.group === "family" && cat === "flower_field" && !bareField) reasons.push("reason_kids");
   if (profile.group === "couple"  && cat === "photo_spot")  reasons.push("reason_romantic");
 
   // Uniciteit: mooi én rustig (bloei en toegang staan als eigen badge bij de stop)
@@ -143,6 +158,7 @@ function buildReasons(
 export function scoreLocation(
   loc: LocationCandidate,
   profile: PlannerProfile,
+  offSeason = false,
 ): ScoredLocation {
   const vibeTags = CATEGORY_VIBE_TAGS[loc.category ?? ""] ?? [];
   const accessible = loc.access_type === "public_access";
@@ -158,14 +174,15 @@ export function scoreLocation(
   const aScore = accessibilityScore(loc.access_type, profile.group);
   const uScore = uniquenessScore(loc.photo_score);
 
-  const score =
+  const base =
     0.30 * bScore +
     0.25 * iScore +
     0.20 * gScore +
     0.10 * aScore +
     0.15 * uScore;
+  const score = offSeason && loc.category === "flower_field" ? base * OFF_SEASON_FIELD_FACTOR : base;
 
-  const reasons = buildReasons(loc, profile, vibeTags);
+  const reasons = buildReasons(loc, profile, vibeTags, offSeason);
 
   return {
     ...loc,

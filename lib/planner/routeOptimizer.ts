@@ -2,6 +2,7 @@
 // Strategie: eerst één ankerstop per gekozen vibe, daarna aanvullen met topscorers
 // in de buurt (max 2 per dorp); volgorde via nearest-neighbor TSP + 2-opt
 
+import { isOffSeason } from "./scoring";
 import type { ScoredLocation, PlannedStop, DayPlan, PlanNotice, PlannerProfile, TimeBudget, Transport, Vibe } from "./types";
 
 // ── Tijdsbudgetten (in minuten) ───────────────────────────────────────────
@@ -211,7 +212,7 @@ function buildNotices(
   const fields = scored.filter(isField);
   const wantsFlowers = profile.vibes.includes("bloemen") || selected.some(isField);
   if (wantsFlowers && fields.length > 0) {
-    if (!fields.some((l) => l.bloom_status)) {
+    if (isOffSeason(fields)) {
       notices.push({ key: "off_season" });
     } else if (!selected.some((l) => isField(l) && (l.bloom_status === "peak" || l.bloom_status === "blooming"))) {
       notices.push({ key: "few_bloom" });

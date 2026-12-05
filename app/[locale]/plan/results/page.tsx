@@ -12,7 +12,7 @@ import { success } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
-import { isCandidate, scoreLocation } from "@/lib/planner/scoring";
+import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute } from "@/lib/planner/routeOptimizer";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
@@ -111,7 +111,8 @@ export default function PlanResultsPage() {
       }
 
       const candidates = (locations as LocationCandidate[]).filter((l) => isCandidate(l));
-      const scored  = candidates.map((loc) => scoreLocation(loc, profile));
+      const offSeason = isOffSeason(candidates);
+      const scored  = candidates.map((loc) => scoreLocation(loc, profile, offSeason));
       const dayPlan = buildOptimalRoute(scored, profile);
 
       setPlan(dayPlan);

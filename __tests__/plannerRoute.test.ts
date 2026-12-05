@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { isCandidate, scoreLocation } from "@/lib/planner/scoring";
+import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute, travelMinutes, DETOUR_FACTOR, PARKING_MIN, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import type { LocationCandidate, PlannerProfile, Vibe } from "@/lib/planner/types";
 
@@ -234,5 +234,46 @@ describe("stopgegevens en fotoscore", () => {
     expect(reasons({ photo_score: 5, crowd_score: 1 })).toContain("reason_unique");
     expect(reasons({ photo_score: 5, crowd_score: 4 })).not.toContain("reason_unique");
     expect(reasons({ photo_score: 2, crowd_score: 1 })).not.toContain("reason_unique");
+  });
+});
+
+describe("buiten het bollenseizoen", () => {
+  const profile: PlannerProfile = { group: "family", time: "full", transport: "cycling", vibes: ["bloemen", "eten"], pace: "normal" };
+
+  it("herkent het seizoen aan de bloeistatus van de velden", () => {
+    expect(isOffSeason([loc("flower_field", 52.25, 4.55), loc("food", 52.25, 4.55, { bloom_status: "peak" })])).toBe(true);
+    expect(isOffSeason([loc("flower_field", 52.25, 4.55), loc("flower_field", 52.25, 4.55, { bloom_status: "early" })])).toBe(false);
+    // Zonder velden valt er niets te zeggen
+    expect(isOffSeason([loc("food", 52.25, 4.55)])).toBe(false);
+  });
+
+  it("geeft een kaal veld geen bloemen- of kinderreden", () => {
+    const field = loc("flower_field", 52.25, 4.55);
+    expect(scoreLocation(field, profile).reasons).toEqual(expect.arrayContaining(["reason_flowers", "reason_kids"]));
+    const bare = scoreLocation(field, profile, true).reasons;
+    expect(bare).not.toContain("reason_flowers");
+    expect(bare).not.toContain("reason_kids");
+  });
+
+  it("laat velden lager scoren, andere plekken niet", () => {
+    const field = loc("flower_field", 52.25, 4.55);
+    const food  = loc("food", 52.25, 4.55);
+    expect(scoreLocation(field, profile, true).score).toBeLessThan(scoreLocation(field, profile).score);
+    expect(scoreLocation(food, profile, true).score).toBe(scoreLocation(food, profile).score);
+  });
+
+  it("kiest buiten het seizoen meer horeca tussen de velden", () => {
+    // Per dorp twee velden en één horecazaak; max 2 stops per dorp
+    const villages: [number, number][] = [[52.257, 4.557], [52.29, 4.58], [52.225, 4.52], [52.22, 4.485]];
+    const places = villages.flatMap(([lat, lng]) => [
+      loc("flower_field", lat, lng, { photo_score: 4 }),
+      loc("flower_field", lat + 0.002, lng, { photo_score: 4 }),
+      loc("food", lat, lng + 0.002),
+    ]);
+    const countFood = (offSeason: boolean) => {
+      const scored = places.map((l) => scoreLocation(l, profile, offSeason));
+      return buildOptimalRoute(scored, profile).stops.filter((s) => s.category === "food").length;
+    };
+    expect(countFood(true)).toBeGreaterThan(countFood(false));
   });
 });
