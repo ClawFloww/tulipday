@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n-context";
+import { NativeGeolocation } from "@/components/NativeGeolocation";
 
 // Display font: Plus Jakarta Sans alleen voor grote titels
 const playfair = Plus_Jakarta_Sans({
@@ -62,6 +63,7 @@ export default function RootLayout({
       <body
         className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
       >
+        <NativeGeolocation />
         <I18nProvider>{children}</I18nProvider>
         <Analytics />
         <SpeedInsights />
