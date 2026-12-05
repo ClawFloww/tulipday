@@ -185,6 +185,52 @@ describe("trackFix", () => {
   });
 });
 
+describe("trackFix: voorzichtige voortgang", () => {
+  // Heen en terug over (bijna) hetzelfde pad: 300 m noord, dan 5 m ernaast terug
+  const outAndBack = buildLine([at(0, 0), at(0, 300), at(5, 300), at(5, 0)]);
+
+  it("schuift niet op bij een onnauwkeurige fix", () => {
+    const s1 = trackFix(zigzag, at(0, 100), 8, initialTrackState, 0, 0)!.state;
+    const r = trackFix(zigzag, at(0, 160), 80, s1, 0, 1000)!;
+    expect(r.along).toBeCloseTo(100, 0);
+    expect(r.state.offCount).toBe(0);
+  });
+
+  it("springt niet verder vooruit dan je in die tijd kunt komen", () => {
+    const s1 = trackFix(zigzag, at(0, 100), 8, initialTrackState, 0, 0)!.state;
+    // Na 1 s ligt de fix ineens 400 m verder langs de route
+    const r = trackFix(zigzag, at(200, 300), 8, s1, 0, 1000)!;
+    expect(r.along).toBeLessThan(200);
+    // Na een GPS-gat van 30 s kan het wel
+    const later = trackFix(zigzag, at(200, 300), 8, s1, 0, 30_000)!;
+    expect(later.along).toBeCloseTo(500, 0);
+  });
+
+  it("valt niet terug door GPS-ruis vlak na een afslag", () => {
+    const s1 = trackFix(zigzag, at(20, 200), 8, initialTrackState, 90, 0)!.state;
+    expect(s1.along).toBeCloseTo(220, 0);
+    const r = trackFix(zigzag, at(8, 200), 8, s1, null, 1000)!;
+    expect(r.along).toBeCloseTo(220, 0);
+    const m = deriveManeuvers(zigzag);
+    expect(m[nextManeuverIndex(m, r.along)].kind).toBe("left");
+  });
+
+  it("gaat wel terug als je echt bent omgekeerd", () => {
+    const s1 = trackFix(zigzag, at(0, 150), 8, initialTrackState, 0, 0)!.state;
+    const r = trackFix(zigzag, at(0, 130), 8, s1, 180, 5000)!;
+    expect(r.along).toBeCloseTo(130, 0);
+  });
+
+  it("kiest bij heen-en-terug het stuk dat jouw kant op loopt", () => {
+    let state = trackFix(outAndBack, at(0, 100), 8, initialTrackState, 0)!.state;
+    // Fix ligt net iets dichter bij het terugpad, maar je fietst naar het noorden
+    state = trackFix(outAndBack, at(3.5, 150), 8, state, 0)!.state;
+    expect(state.along!).toBeCloseTo(150, 0);
+    // Zonder rijrichting zou het terugpad (along ≈ 455) winnen
+    expect(project(outAndBack, at(3.5, 150), 60, 700)!.along).toBeGreaterThan(400);
+  });
+});
+
 describe("fetchOsrmRoute", () => {
   afterEach(() => vi.unstubAllGlobals());
 

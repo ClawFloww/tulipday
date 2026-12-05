@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { flushNow, track } from "@/lib/analytics";
+import { setNavigationActivity } from "@/lib/nativeGeolocation";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
@@ -96,6 +97,10 @@ const REJOIN_AHEAD_M   = 40;   // terugleiden naar iets vóór je, niet naar ach
 const REROUTE_COOLDOWN = 4_000;  // tussen twee herberekeningen
 const REROUTE_RETRY    = 12_000; // na een mislukte herberekening (geen toast-regen)
 const COURSE_FROM_FIXES_M = 8;   // koers uit twee fixes als het toestel er geen geeft
+// Gesproken afslag minstens zoveel seconden vooruit (fix-vertraging + uitspreken);
+// bij hoge snelheid schuiven de afstanden uit MODE daarmee op
+const ANNOUNCE_NEAR_S  = 7;
+const ANNOUNCE_FAR_S   = 25;
 const WEAK_ACCURACY_M  = 50;
 const SIGNAL_LOST_MS   = 15_000;
 
@@ -198,8 +203,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   useEffect(() => {
     if (isVoiceSupported()) setVoiceEnabled(getVoiceEnabled());
     const release = keepScreenOn();
+    setNavigationActivity(navRoute.mode);
     track("nav_start", { mode: navRoute.mode, stops: navRoute.stops.length, approach: navRoute.approach !== null });
-    return () => { release(); cancelSpeech(); };
+    return () => { release(); cancelSpeech(); setNavigationActivity(null); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -300,7 +306,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     if (currentLeg) {
       const base = mainTrack.current.along ?? 0;
       const back = project(main, pos, Math.max(0, base - 40), currentLeg.joinAlong + 300);
-      const legRes = trackFix(currentLeg.line, pos, acc, legTrack.current, course);
+      const legRes = trackFix(currentLeg.line, pos, acc, legTrack.current, course, geo.timestamp);
       const legDone = legRes && legRes.along >= currentLeg.line.length - 25;
       if ((back && back.offset < 15 && (currentLeg.kind === "rejoin" || back.along < 300)) || legDone) {
         leaveLeg(back && back.offset < 30 ? back.along : currentLeg.joinAlong);
@@ -310,21 +316,21 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
         if (legRes.offRoute) reroute(pos, currentLeg, course);
         const bearing = legRes.onRoute ? bearingAt(currentLeg.line, legRes.along) : course ?? lastBearing.current;
         lastBearing.current = bearing;
-        setFix({ point: legRes.onRoute ? legRes.point : pos, bearing, accuracy: acc, speed: spd, along: legRes.onRoute ? legRes.along : null, onLeg: true });
+        setFix({ point: legRes.onRoute ? legRes.point : pos, bearing, accuracy: acc, speed: spd, along: legRes.onRoute ? legRes.along : null, onLeg: true, time: geo.timestamp });
         setProgress({ onLeg: true, along: legRes.along, mainAlong: currentLeg.joinAlong, offset: legRes.offset, rerouting: rerouting.current });
         return;
       }
     }
 
     // Hoofdroute
-    const res = trackFix(main, pos, acc, mainTrack.current, course);
+    const res = trackFix(main, pos, acc, mainTrack.current, course, geo.timestamp);
     if (!res) return;
     mainTrack.current = res.state;
     if (res.offRoute) reroute(pos, null, course);
 
     const bearing = res.onRoute ? bearingAt(main, res.along) : course ?? lastBearing.current;
     lastBearing.current = bearing;
-    setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false });
+    setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false, time: geo.timestamp });
     setProgress({ onLeg: false, along: res.along, mainAlong: res.along, offset: res.offset, rerouting: rerouting.current });
 
     // Stops: aangekomen, voorbij gereden, of bijna bij een bollenveld
@@ -430,10 +436,12 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   useEffect(() => {
     if (!voiceEnabled || !nextManeuver || !progress || offRoute || finished) return;
     const key = `${leg?.id ?? 0}:${nextIdx}`;
-    if (distToNext <= cfg.near && !spoken.current.has(`${key}:near`)) {
+    const near = Math.max(cfg.near, (speed ?? 0) * ANNOUNCE_NEAR_S);
+    const far  = Math.max(cfg.far, (speed ?? 0) * ANNOUNCE_FAR_S);
+    if (distToNext <= near && !spoken.current.has(`${key}:near`)) {
       spoken.current.add(`${key}:near`).add(`${key}:far`);
       speak(fullInstruction(nextManeuver), locale);
-    } else if (distToNext <= cfg.far && distToNext > cfg.near * 1.5 && !spoken.current.has(`${key}:far`)) {
+    } else if (distToNext <= far && distToNext > near * 1.5 && !spoken.current.has(`${key}:far`)) {
       spoken.current.add(`${key}:far`);
       speak(t("navigation.voice_in", { distance: spokenDistance(distToNext), instruction: fullInstruction(nextManeuver) }), locale);
     }

@@ -83,11 +83,23 @@ export type Projection = {
   along:  number;
 };
 
+// Met een bekende rijrichting: een stuk lijn dat de andere kant op loopt telt
+// alsof het zoveel meter verder weg ligt (heen-en-terugpaden, paden naast elkaar)
+const WRONG_WAY_PENALTY_M = 25;
+const WRONG_WAY_DEG       = 90;
+
 /**
  * Dichtstbijzijnde plek op de lijn. Met `minAlong`/`maxAlong` zoek je alleen in
  * een venster — nodig bij rondjes waar de lijn zichzelf kruist of terugkomt.
+ * Met `course` (0–360) wint bij twijfel het stuk dat jouw kant op loopt.
  */
-export function project(line: NavLine, pos: LngLat, minAlong = -Infinity, maxAlong = Infinity): Projection | null {
+export function project(
+  line: NavLine,
+  pos: LngLat,
+  minAlong = -Infinity,
+  maxAlong = Infinity,
+  course: number | null = null,
+): Projection | null {
   const { coords, cum } = line;
   if (coords.length < 2) return null;
   const [pLng, pLat] = pos;
@@ -95,19 +107,29 @@ export function project(line: NavLine, pos: LngLat, minAlong = -Infinity, maxAlo
   const ky = M_PER_DEG;
 
   let best: Projection | null = null;
+  let bestScore = Infinity;
   for (let i = 0; i < coords.length - 1; i++) {
     if (cum[i + 1] < minAlong || cum[i] > maxAlong) continue;
     const ax = (coords[i][0] - pLng) * kx,     ay = (coords[i][1] - pLat) * ky;
     const bx = (coords[i + 1][0] - pLng) * kx, by = (coords[i + 1][1] - pLat) * ky;
     const dx = bx - ax, dy = by - ay;
     const lenSq = dx * dx + dy * dy;
+    // Alleen het deel van dit stuk dat binnen het venster valt
+    const segLen = cum[i + 1] - cum[i];
+    const tLo = segLen > 0 ? Math.max(0, (minAlong - cum[i]) / segLen) : 0;
+    const tHi = segLen > 0 ? Math.min(1, (maxAlong - cum[i]) / segLen) : 1;
     let t = lenSq === 0 ? 0 : -(ax * dx + ay * dy) / lenSq;
-    t = Math.max(0, Math.min(1, t));
-    const along = cum[i] + t * (cum[i + 1] - cum[i]);
-    if (along < minAlong || along > maxAlong) continue;
+    t = Math.max(tLo, Math.min(tHi, t));
+    const along = cum[i] + t * segLen;
     const x = ax + t * dx, y = ay + t * dy;
     const offset = Math.sqrt(x * x + y * y);
-    if (!best || offset < best.offset) {
+    let score = offset;
+    if (course !== null && lenSq > 0) {
+      const segBearing = (Math.atan2(dx, dy) * 180) / Math.PI;
+      if (Math.abs(angleDiff(segBearing, course)) > WRONG_WAY_DEG) score += WRONG_WAY_PENALTY_M;
+    }
+    if (score < bestScore) {
+      bestScore = score;
       best = {
         point: [pLng + x / kx, pLat + y / ky],
         offset,

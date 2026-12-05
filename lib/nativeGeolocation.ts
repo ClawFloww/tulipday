@@ -21,6 +21,7 @@ type NativeLocationPlugin = {
   startUpdates(): Promise<void>;
   stopUpdates(): Promise<void>;
   getCurrentPosition(): Promise<NativePosition>;
+  setActivity(options: { mode: string | null }): Promise<void>;
   addListener(event: "position", fn: (p: NativePosition) => void): Promise<PluginListenerHandle>;
   addListener(event: "error", fn: (e: { code: number; message: string }) => void): Promise<PluginListenerHandle>;
 };
@@ -108,6 +109,15 @@ function getCurrentPosition(ok: PositionCallback, err?: PositionErrorCallback | 
       if (timer) clearTimeout(timer);
       err?.(toError(e.code === "DENIED" ? 1 : 2, e.message ?? "unavailable"));
     });
+}
+
+/**
+ * Vertelt CoreLocation in de iOS-app met welk vervoer er genavigeerd wordt
+ * (null = navigatie voorbij); elders niets.
+ */
+export function setNavigationActivity(mode: "car" | "bike" | "walk" | null) {
+  if (Capacitor.getPlatform() !== "ios" || !Capacitor.isPluginAvailable("NativeLocation")) return;
+  NativeLocation.setActivity({ mode }).catch(() => undefined);
 }
 
 /** Zet navigator.geolocation in de iOS-app om naar CoreLocation; elders niets. */

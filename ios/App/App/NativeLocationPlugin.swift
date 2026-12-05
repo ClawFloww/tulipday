@@ -8,6 +8,7 @@ import CoreLocation
 /// JS: registerPlugin("NativeLocation"):
 ///   startUpdates() / stopUpdates()  → fixes via listener "position", fouten via "error"
 ///   getCurrentPosition()            → één fix
+///   setActivity({ mode })           → "car" | "bike" | "walk" | anders: algemeen
 @objc(NativeLocationPlugin)
 public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate {
 
@@ -17,7 +18,13 @@ public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManage
         CAPPluginMethod(name: "startUpdates", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopUpdates", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCurrentPosition", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setActivity", returnType: CAPPluginReturnPromise),
     ]
+
+    /// Oudere fixes zijn een bewaarde plek van CoreLocation, niet waar je nu bent
+    private let maxFixAge: TimeInterval = 10
+    /// Koers onzekerder dan dit (graden): niet doorgeven, de app schat hem dan zelf
+    private let maxCourseAccuracy: CLLocationDirectionAccuracy = 30
 
     // Alles hieronder alleen op de main thread
     private var manager: CLLocationManager?
@@ -48,6 +55,20 @@ public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManage
         DispatchQueue.main.async {
             self.watching = false
             self.manager?.stopUpdatingLocation()
+            call.resolve()
+        }
+    }
+
+    /// Vervoer tijdens navigatie: CoreLocation filtert en voorspelt daar beter op
+    /// (bij de auto o.a. plaatsing op de weg).
+    @objc func setActivity(_ call: CAPPluginCall) {
+        let mode = call.getString("mode")
+        DispatchQueue.main.async {
+            switch mode {
+            case "car":          self.locationManager().activityType = .automotiveNavigation
+            case "bike", "walk": self.locationManager().activityType = .fitness
+            default:             self.locationManager().activityType = .otherNavigation
+            }
             call.resolve()
         }
     }
@@ -93,22 +114,26 @@ public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManage
     }
 
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let loc = locations.last else { return }
+        // Ongeldig (negatieve nauwkeurigheid): overslaan
+        guard let loc = locations.last(where: { $0.horizontalAccuracy >= 0 }) else { return }
+        let courseOk = loc.course >= 0 && (loc.courseAccuracy < 0 || loc.courseAccuracy <= maxCourseAccuracy)
         let data: [String: Any] = [
             "latitude": loc.coordinate.latitude,
             "longitude": loc.coordinate.longitude,
             "accuracy": loc.horizontalAccuracy,
             "altitude": loc.verticalAccuracy >= 0 ? loc.altitude : NSNull(),
             "altitudeAccuracy": loc.verticalAccuracy >= 0 ? loc.verticalAccuracy : NSNull(),
-            // Negatief = onbekend, net als null op het web
-            "heading": loc.course >= 0 ? loc.course : NSNull(),
+            // Negatief of te onzeker = onbekend, net als null op het web
+            "heading": courseOk ? loc.course : NSNull(),
             "speed": loc.speed >= 0 ? loc.speed : NSNull(),
             "timestamp": loc.timestamp.timeIntervalSince1970 * 1000,
         ]
         let calls = pending
         pending = []
         calls.forEach { $0.resolve(data) }
-        if watching {
+        // Bij het starten levert CoreLocation eerst een oude, bewaarde plek:
+        // voor het volgen telt alleen waar je nu bent
+        if watching && -loc.timestamp.timeIntervalSinceNow <= maxFixAge {
             notifyListeners("position", data: data)
         }
     }

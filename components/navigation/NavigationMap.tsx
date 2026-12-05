@@ -28,6 +28,8 @@ export type PuckFix = {
   /** Plek langs de getoonde lijn, als de fix op die lijn ligt (voor animatie langs de route). */
   along:    number | null;
   onLeg:    boolean;
+  /** Tijdstip van de fix (ms sinds 1970); de fix is al iets oud als hij binnenkomt. */
+  time:     number;
 };
 
 export type MapStop = { id: string; lat: number; lng: number; category: string };
@@ -44,6 +46,7 @@ const BEARING_TAU = 300;
 const ZOOM_TAU    = 400;
 const PITCH_TAU   = 200;
 const MAX_PREDICT_S = 2;    // niet verder vooruit voorspellen dan dit na de laatste fix
+const MAX_FIX_AGE_MS = 1500; // ouder dan dit bij binnenkomst: klok niet te vertrouwen
 const MIN_SPEED     = 0.5;  // langzamer = stilstaan, niet voorspellen
 const HOLD_BACK_M   = 15;   // kleine fout naar achteren: stip wacht in plaats van terug te schuiven
 const JUMP_M        = 250;  // grotere sprong langs de lijn: rechtstreeks glijden
@@ -304,7 +307,10 @@ export default function NavigationMap({
   // ── Nieuwe GPS-fix → nieuw doel voor de stip ────────────────────────────
   useEffect(() => {
     if (!fix) return;
-    const now = performance.now();
+    // Voorspellen vanaf het moment van meten, niet van binnenkomst: dat haalt
+    // de vertraging van de GPS-keten weg
+    const age = Date.now() - fix.time;
+    const now = performance.now() - (age > 0 && age < MAX_FIX_AGE_MS ? age : 0);
     const p = live.current;
     const line = fix.along === null ? null : fix.onLeg ? p.leg : p.route;
     const prev = target.current;
