@@ -25,6 +25,7 @@ import { maneuverKey, nextManeuverIndex, roundDistance, type Maneuver, type Mane
 import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigation/osrm";
 import { initialTrackState, trackFix, OFF_ROUTE_M, type TrackState } from "@/lib/navigation/tracker";
 import { keepScreenOn } from "@/lib/navigation/wakeLock";
+import { MAP_STYLE_SATELLITE } from "@/lib/mapStyle";
 
 import ManeuverBanner from "./ManeuverBanner";
 import ThenPreview from "./ThenPreview";
@@ -594,9 +595,11 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
 
       {/* ── Knoppen rechts ──────────────────────────────────────────────── */}
       <div className="absolute right-3 z-30 flex flex-col gap-2" style={{ top: "calc(env(safe-area-inset-top) + 150px)" }}>
-        <IconButton aria-label={t("navigation.layers_toggle")} onClick={() => setMapStyle((s) => (s === "streets" ? "satellite" : "streets"))}>
-          <Layers size={18} className={mapStyle === "satellite" ? "text-primary" : undefined} />
-        </IconButton>
+        {MAP_STYLE_SATELLITE && (
+          <IconButton aria-label={t("navigation.layers_toggle")} onClick={() => setMapStyle((s) => (s === "streets" ? "satellite" : "streets"))}>
+            <Layers size={18} className={mapStyle === "satellite" ? "text-primary" : undefined} />
+          </IconButton>
+        )}
         {isVoiceSupported() && (
           <IconButton aria-label={voiceEnabled ? t("navigation.voice_off") : t("navigation.voice_on")} onClick={handleToggleVoice}>
             {voiceEnabled ? <Volume2 size={18} className="text-primary" /> : <VolumeX size={18} className="text-ink-3" />}

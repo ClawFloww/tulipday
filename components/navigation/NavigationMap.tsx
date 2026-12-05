@@ -34,7 +34,7 @@ export type MapStop = { id: string; lat: number; lng: number; category: string }
 
 const STYLE_URLS: Record<MapStyle, string> = {
   streets:   MAP_STYLE_STREETS,
-  satellite: MAP_STYLE_SATELLITE,
+  satellite: MAP_STYLE_SATELLITE ?? MAP_STYLE_STREETS,
 };
 
 const NAV_PITCH  = 55;

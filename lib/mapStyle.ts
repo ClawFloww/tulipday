@@ -10,22 +10,25 @@
 
 import type maplibregl from "maplibre-gl";
 
-/** Huidige key; blijft de fallback zolang de env-var nog niet overal gezet is. */
-const FALLBACK_KEY = "SeaEiJkthxx3KNUCV0aI";
-
-export const MAPTILER_KEY =
-  process.env.NEXT_PUBLIC_MAPTILER_KEY || FALLBACK_KEY;
-
-/** MapTiler-straatkaart — alleen nog in de navigatiekaart en startpuntkiezer. */
-export const MAP_STYLE_STREETS =
-  `https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_KEY}`;
-
-/** Satelliet/hybride — alleen in de navigatiekaart als alternatieve laag. */
-export const MAP_STYLE_SATELLITE =
-  `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}`;
-
 /** Standaard kaartstijl voor alle kaarten behalve de navigatiekaart. */
 export const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
+
+/** MapTiler-key alleen uit de omgeving (.env.local / Vercel), nooit in de code. */
+const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY ?? "";
+const HAS_MAPTILER = MAPTILER_KEY !== "";
+
+/**
+ * Straatkaart voor de navigatiekaart en startpuntkiezer. Zonder key valt die
+ * terug op de standaardkaart, zodat navigeren blijft werken.
+ */
+export const MAP_STYLE_STREETS = HAS_MAPTILER
+  ? `https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_KEY}`
+  : MAP_STYLE;
+
+/** Satelliet/hybride in de navigatiekaart; null zonder key (knop verborgen). */
+export const MAP_STYLE_SATELLITE: string | null = HAS_MAPTILER
+  ? `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}`
+  : null;
 
 /** Lettertype voor eigen tekstlagen; OpenFreeMap levert alleen Noto Sans-glyphs. */
 export const MAP_FONT_BOLD = ["Noto Sans Bold"];
