@@ -27,11 +27,11 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
   return (
     <button
       onClick={onClick}
-      className="flex-shrink-0 w-56 rounded-2xl overflow-hidden bg-surface-2 shadow-card
+      className="flex flex-col flex-shrink-0 w-56 rounded-2xl overflow-hidden bg-surface-2 shadow-card
                  border border-line text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
                  hover:shadow-card-hover hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
     >
-      <div className="relative h-[200px] overflow-hidden">
+      <div className="relative h-[200px] w-full flex-shrink-0 overflow-hidden">
         <Image src={route.cover_image_url ?? fallback} alt={route.title ?? "Route"} fill className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         {type && (

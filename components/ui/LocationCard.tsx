@@ -26,11 +26,11 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
   return (
     <button
       onClick={onClick}
-      className="flex-shrink-0 w-48 rounded-2xl overflow-hidden bg-surface-2 shadow-card
+      className="flex flex-col flex-shrink-0 w-48 rounded-2xl overflow-hidden bg-surface-2 shadow-card
                  border border-[var(--color-border)] text-left
                  hover:shadow-card-hover hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
     >
-      <div className="relative h-[200px] overflow-hidden">
+      <div className="relative h-[200px] w-full flex-shrink-0 overflow-hidden">
         <Image src={location.image_url ?? fallback} alt={location.title} fill className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
         {location.bloom_status && (
