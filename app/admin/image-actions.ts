@@ -13,6 +13,9 @@ import { requireAdmin } from "@/lib/adminAuth";
 
 const BUCKET = "location-images";
 
+// Een nieuwe foto heeft een andere maker: oude bronvermelding wissen.
+const NO_CREDIT = { image_credit_name: null, image_credit_url: null };
+
 export type ImageAuditKind = "location" | "route";
 
 export interface ImageAuditItem {
@@ -22,6 +25,8 @@ export interface ImageAuditItem {
   slug:       string;
   group:      string;          // category bij locaties, activity bij routes
   imageUrl:   string | null;
+  creditName: string | null;   // bronvermelding (image_credit_name)
+  creditUrl:  string | null;
   sharedWith: number;          // aantal andere items met dezelfde URL (0 = uniek)
 }
 
@@ -32,8 +37,8 @@ export async function adminGetImageAudit(): Promise<ImageAuditItem[]> {
   const sb = getAdminClient();
 
   const [locRes, routeRes] = await Promise.all([
-    sb.from("locations").select("id, title, slug, category, image_url").eq("is_active", true),
-    sb.from("routes").select("id, title, slug, activity, route_type, cover_image_url").eq("is_active", true),
+    sb.from("locations").select("id, title, slug, category, image_url, image_credit_name, image_credit_url").eq("is_active", true),
+    sb.from("routes").select("id, title, slug, activity, route_type, cover_image_url, image_credit_name, image_credit_url").eq("is_active", true),
   ]);
   if (locRes.error)   throw locRes.error;
   if (routeRes.error) throw routeRes.error;
@@ -46,6 +51,8 @@ export async function adminGetImageAudit(): Promise<ImageAuditItem[]> {
       slug:       l.slug,
       group:      l.category ?? "—",
       imageUrl:   l.image_url || null,
+      creditName: l.image_credit_name || null,
+      creditUrl:  l.image_credit_url || null,
       sharedWith: 0,
     })),
     ...(routeRes.data ?? []).map((r) => ({
@@ -55,6 +62,8 @@ export async function adminGetImageAudit(): Promise<ImageAuditItem[]> {
       slug:       r.slug,
       group:      r.activity ?? r.route_type ?? "—",
       imageUrl:   r.cover_image_url || null,
+      creditName: r.image_credit_name || null,
+      creditUrl:  r.image_credit_url || null,
       sharedWith: 0,
     })),
   ];
@@ -107,8 +116,8 @@ export async function adminUploadImage(
   const url = urlData.publicUrl;
 
   const { error: dbErr } = kind === "route"
-    ? await sb.from("routes").update({ cover_image_url: url }).eq("id", id)
-    : await sb.from("locations").update({ image_url: url }).eq("id", id);
+    ? await sb.from("routes").update({ cover_image_url: url, ...NO_CREDIT }).eq("id", id)
+    : await sb.from("locations").update({ image_url: url, ...NO_CREDIT }).eq("id", id);
   if (dbErr) return { error: dbErr.message };
 
   return { url };
@@ -127,9 +136,37 @@ export async function adminSetImageUrl(
   if (clean && !/^https?:\/\//i.test(clean)) return { error: "URL moet met http(s):// beginnen" };
 
   const sb = getAdminClient();
-  const { error } = kind === "route"
-    ? await sb.from("routes").update({ cover_image_url: clean || null }).eq("id", id)
-    : await sb.from("locations").update({ image_url: clean || null }).eq("id", id);
+  const table  = kind === "route" ? "routes" : "locations";
+  const column = kind === "route" ? "cover_image_url" : "image_url";
 
+  // Bronvermelding alleen wissen als de URL echt verandert
+  const { data: current } = await sb.from(table).select(column).eq("id", id).single();
+  const changed = (current as Record<string, string | null> | null)?.[column] !== (clean || null);
+
+  const { error } = await sb.from(table)
+    .update({ [column]: clean || null, ...(changed ? NO_CREDIT : {}) })
+    .eq("id", id);
+
+  return { error: error?.message };
+}
+
+// ─── Bronvermelding ───────────────────────────────────────────────────────────
+
+export async function adminSetImageCredit(
+  kind: ImageAuditKind,
+  id: string,
+  name: string,
+  url: string
+): Promise<{ error?: string }> {
+  requireAdmin();
+  const cleanName = name.trim();
+  const cleanUrl  = url.trim();
+  if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) return { error: "Link moet met http(s):// beginnen" };
+  if (cleanUrl && !cleanName) return { error: "Vul ook een naam in" };
+
+  const { error } = await getAdminClient()
+    .from(kind === "route" ? "routes" : "locations")
+    .update({ image_credit_name: cleanName || null, image_credit_url: cleanUrl || null })
+    .eq("id", id);
   return { error: error?.message };
 }

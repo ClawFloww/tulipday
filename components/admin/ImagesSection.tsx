@@ -11,10 +11,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
-import { ExternalLink, ImageOff, Layers, Loader2, RefreshCw, Search, Upload } from "lucide-react";
+import { ExternalLink, ImageOff, Layers, Loader2, RefreshCw, Search, Upload, UserRound } from "lucide-react";
 
 import {
   adminGetImageAudit,
+  adminSetImageCredit,
   adminSetImageUrl,
   adminUploadImage,
   type ImageAuditItem,
@@ -88,9 +89,24 @@ export function ImagesSection({ toast }: { toast: Toast }) {
   }, [items, kind, status, search]);
 
   function applyUrl(item: ImageAuditItem, url: string) {
+    // Nieuwe foto = oude bronvermelding vervalt (de server wist hem ook)
     setItems((prev) => prev.map((i) =>
-      i.id === item.id ? { ...i, imageUrl: url, sharedWith: 0 } : i
+      i.id === item.id
+        ? { ...i, imageUrl: url, sharedWith: 0, ...(url !== i.imageUrl ? { creditName: null, creditUrl: null } : {}) }
+        : i
     ));
+  }
+
+  async function handleCredit(item: ImageAuditItem, name: string, url: string): Promise<boolean> {
+    setBusyId(item.id);
+    const res = await adminSetImageCredit(item.kind, item.id, name, url);
+    setBusyId(null);
+    if (res.error) { toast(res.error, "err"); return false; }
+    setItems((prev) => prev.map((i) =>
+      i.id === item.id ? { ...i, creditName: name.trim() || null, creditUrl: url.trim() || null } : i
+    ));
+    toast("Bronvermelding opgeslagen ✓");
+    return true;
   }
 
   async function handleFile(item: ImageAuditItem, file: File) {
@@ -194,6 +210,7 @@ export function ImagesSection({ toast }: { toast: Toast }) {
               busy={busyId === item.id}
               onFile={(f) => handleFile(item, f)}
               onPasteUrl={() => handlePasteUrl(item)}
+              onCredit={(name, url) => handleCredit(item, name, url)}
             />
           ))}
         </div>
@@ -205,15 +222,25 @@ export function ImagesSection({ toast }: { toast: Toast }) {
 // ─── Rij ──────────────────────────────────────────────────────────────────────
 
 function ImageRow({
-  item, busy, onFile, onPasteUrl,
+  item, busy, onFile, onPasteUrl, onCredit,
 }: {
   item: ImageAuditItem;
   busy: boolean;
   onFile: (file: File) => void;
   onPasteUrl: () => void;
+  onCredit: (name: string, url: string) => Promise<boolean>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const [editCredit, setEditCredit] = useState(false);
+  const [creditName, setCreditName] = useState("");
+  const [creditUrl, setCreditUrl]   = useState("");
+
+  function openCredit() {
+    setCreditName(item.creditName ?? "");
+    setCreditUrl(item.creditUrl ?? "");
+    setEditCredit(true);
+  }
 
   function handleDrop(e: React.DragEvent) {
     e.preventDefault();
@@ -223,6 +250,7 @@ function ImageRow({
   }
 
   return (
+    <div className="space-y-1">
     <div
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
@@ -281,11 +309,29 @@ function ImageRow({
             </span>
           )}
         </div>
-        <p className="text-[11px] text-gray-400 truncate mt-0.5">{item.slug}</p>
+        <p className="text-[11px] text-gray-400 truncate mt-0.5">
+          {item.slug}
+          {item.imageUrl && (
+            item.creditName
+              ? <span className="text-gray-500"> · Foto: {item.creditName}</span>
+              // Eigen uploads (Supabase-storage) hebben geen vermelding nodig, externe foto's wel
+              : !item.imageUrl.includes("/storage/v1/object/public/") &&
+                <span className="text-amber-600"> · geen bronvermelding</span>
+          )}
+        </p>
       </div>
 
       {/* Acties */}
       <div className="flex items-center gap-2 flex-shrink-0">
+        {item.imageUrl && (
+          <button
+            onClick={openCredit}
+            disabled={busy}
+            className="flex items-center gap-1 px-3 py-2 text-xs font-semibold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200 disabled:opacity-40"
+          >
+            <UserRound size={13} /> Bron
+          </button>
+        )}
         <button
           onClick={onPasteUrl}
           disabled={busy}
@@ -313,6 +359,36 @@ function ImageRow({
           }}
         />
       </div>
+    </div>
+
+    {editCredit && (
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (await onCredit(creditName, creditUrl)) setEditCredit(false);
+        }}
+        className="flex flex-wrap items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-2xl"
+      >
+        <input
+          value={creditName} onChange={(e) => setCreditName(e.target.value)} autoFocus
+          placeholder="Naam fotograaf" aria-label="Naam fotograaf"
+          className="flex-1 min-w-[140px] px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300"
+        />
+        <input
+          value={creditUrl} onChange={(e) => setCreditUrl(e.target.value)}
+          placeholder="https://unsplash.com/@…" aria-label="Link fotograaf"
+          className="flex-[2] min-w-[180px] px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300"
+        />
+        <button type="submit" disabled={busy}
+          className="px-3 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 disabled:opacity-40">
+          Opslaan
+        </button>
+        <button type="button" onClick={() => setEditCredit(false)}
+          className="px-3 py-2 text-xs font-semibold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-100">
+          Annuleren
+        </button>
+      </form>
+    )}
     </div>
   );
 }

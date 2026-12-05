@@ -31,6 +31,15 @@ const BLOOM_OPTS  = ["early","blooming","peak","ending"];
 const ACCESS_OPTS = ["roadside_only","public_access","private_view_only"];
 const ROUTE_TYPES = ["car","bike","walk","family","photo"];
 
+// Waarden voor de routefilters. Moeten gelijk blijven aan de lijsten in
+// app/[locale]/routes/page.tsx, anders vindt het filter de route niet.
+const ROUTE_ACTIVITIES   = ["Fietsroute", "Wandelroute", "Mountainbikeroute", "E-Step Route"];
+const ROUTE_DIFFICULTIES = ["Makkelijk", "Gemiddeld", "Moeilijk", "Zeer uitdagend"];
+const ROUTE_DISTANCES    = ["Kort", "Middellang", "Lang", "Meerdaagse route"];
+const ROUTE_AUDIENCES    = ["Gezinnen", "Beginners", "Senioren", "Rolstoel/Buggy", "Sportieve fietsers", "Sportieve wandelaars"];
+const ROUTE_ENVIRONMENTS = ["Bos", "Duinen", "Strand", "Stad", "Polder", "Bollenvelden"];
+const ROUTE_THEMES       = ["Natuur", "Cultuur", "Historisch", "Culinair", "Fotogeniek", "Bloemen"];
+
 function slugify(s: string) {
   return s.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
 }
@@ -94,6 +103,31 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
   );
 }
 
+function MultiChips({ value, onChange, options }: {
+  value: string[] | null; onChange: (v: string[]) => void; options: string[];
+}) {
+  const current = value ?? [];
+  // Onbekende waarden uit de database ook tonen, zodat ze niet stilletjes verdwijnen
+  const all = [...options, ...current.filter((v) => !options.includes(v))];
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {all.map((o) => {
+        const on = current.includes(o);
+        return (
+          <button
+            key={o} type="button"
+            onClick={() => onChange(on ? current.filter((v) => v !== o) : [...current, o])}
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors
+              ${on ? "bg-rose-600 text-white border-rose-600" : "bg-white text-gray-600 border-gray-200 hover:border-rose-300"}`}
+          >
+            {o}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Toast({ msg, type }: { msg: string; type: "ok" | "err" }) {
   return (
     <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-xl
@@ -110,7 +144,8 @@ const EMPTY_LOC: Rec = {
   title: "", slug: "", category: "", latitude: "", longitude: "", address: "",
   short_description: "", full_description: "", flower_type: "", bloom_status: "",
   photo_score: "", crowd_score: "", access_type: "", parking_info: "",
-  best_visit_time: "", image_url: "", opening_hours: "", is_featured: false, is_active: true,
+  best_visit_time: "", image_url: "", image_credit_name: "", image_credit_url: "",
+  opening_hours: "", is_featured: false, is_active: true,
 };
 
 function LocationForm({
@@ -145,6 +180,10 @@ function LocationForm({
 
       <Field label="Address"><Input value={d.address} onChange={set("address")} /></Field>
       <Field label="Image URL"><Input value={d.image_url} onChange={set("image_url")} placeholder="https://…" /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Foto: naam fotograaf"><Input value={d.image_credit_name} onChange={set("image_credit_name")} placeholder="bijv. Lily" /></Field>
+        <Field label="Foto: link fotograaf"><Input value={d.image_credit_url} onChange={set("image_credit_url")} placeholder="https://unsplash.com/@…" /></Field>
+      </div>
       <Field label="Short description"><Textarea value={d.short_description} onChange={set("short_description")} rows={2} /></Field>
       <Field label="Full description"><Textarea value={d.full_description} onChange={set("full_description")} rows={4} /></Field>
 
@@ -213,6 +252,8 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
       crowd_score: data.crowd_score !== "" ? parseInt(data.crowd_score)   : null,
       bloom_status:  data.bloom_status  || null,
       category:      data.category      || null,
+      image_credit_name: data.image_credit_name?.trim() || null,
+      image_credit_url:  data.image_credit_url?.trim()  || null,
       access_type:   data.access_type   || null,
       opening_hours: opening_hours,
     };
@@ -413,6 +454,9 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
 const EMPTY_ROUTE: Rec = {
   title: "", slug: "", description: "", route_type: "",
   duration_minutes: "", distance_km: "", cover_image_url: "",
+  image_credit_name: "", image_credit_url: "",
+  activity: "", difficulty: "",
+  distance_category: [], target_audience: [], environment: [], themes: [],
   is_featured: false, is_active: true,
 };
 
@@ -510,6 +554,7 @@ function RouteForm({
 }: { initial: Rec; allLocations: Rec[]; onSave: (d: Rec) => void; onCancel: () => void; busy: boolean }) {
   const [d, setD] = useState<Rec>({ ...EMPTY_ROUTE, ...initial });
   const set = (k: string) => (v: string | boolean) => setD((p: Rec) => ({ ...p, [k]: v }));
+  const setList = (k: string) => (v: string[]) => setD((p: Rec) => ({ ...p, [k]: v }));
 
   useEffect(() => {
     if (!d.slug && d.title) setD((p: Rec) => ({ ...p, slug: slugify(d.title) }));
@@ -527,9 +572,23 @@ function RouteForm({
         <Field label="Duration (min)"><Input value={d.duration_minutes} onChange={set("duration_minutes")} type="number" /></Field>
         <Field label="Distance (km)"><Input value={d.distance_km} onChange={set("distance_km")} type="number" /></Field>
         <Field label="Cover image URL"><Input value={d.cover_image_url} onChange={set("cover_image_url")} placeholder="https://…" /></Field>
+        <Field label="Foto: naam fotograaf"><Input value={d.image_credit_name} onChange={set("image_credit_name")} placeholder="bijv. Lily" /></Field>
+        <Field label="Foto: link fotograaf"><Input value={d.image_credit_url} onChange={set("image_credit_url")} placeholder="https://unsplash.com/@…" /></Field>
       </div>
 
       <Field label="Description"><Textarea value={d.description} onChange={set("description")} rows={3} /></Field>
+
+      <div className="space-y-3 rounded-xl bg-gray-50 p-3">
+        <p className="text-xs text-gray-500">Filters op de routespagina — zonder activiteit staat de route alleen onder &ldquo;Alle&rdquo;.</p>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Activiteit"><Select value={d.activity} onChange={set("activity")} options={ROUTE_ACTIVITIES} /></Field>
+          <Field label="Moeilijkheid"><Select value={d.difficulty} onChange={set("difficulty")} options={ROUTE_DIFFICULTIES} /></Field>
+        </div>
+        <Field label="Afstand"><MultiChips value={d.distance_category} onChange={setList("distance_category")} options={ROUTE_DISTANCES} /></Field>
+        <Field label="Doelgroep"><MultiChips value={d.target_audience} onChange={setList("target_audience")} options={ROUTE_AUDIENCES} /></Field>
+        <Field label="Omgeving"><MultiChips value={d.environment} onChange={setList("environment")} options={ROUTE_ENVIRONMENTS} /></Field>
+        <Field label="Thema"><MultiChips value={d.themes} onChange={setList("themes")} options={ROUTE_THEMES} /></Field>
+      </div>
 
       <div className="flex gap-6">
         <Toggle checked={!!d.is_featured} onChange={set("is_featured")} label="Featured" />
@@ -584,6 +643,14 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
       duration_minutes: data.duration_minutes !== "" ? parseInt(data.duration_minutes) : null,
       distance_km:      data.distance_km      !== "" ? parseFloat(data.distance_km)    : null,
       route_type: data.route_type || null,
+      activity:   data.activity   || null,
+      difficulty: data.difficulty || null,
+      image_credit_name: data.image_credit_name?.trim() || null,
+      image_credit_url:  data.image_credit_url?.trim()  || null,
+      ...Object.fromEntries(
+        ["distance_category", "target_audience", "environment", "themes"]
+          .map((k) => [k, data[k]?.length ? data[k] : null]),
+      ),
     };
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id, created_at, ...fields } = clean;
@@ -654,7 +721,7 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
                   <p className="text-[11px] text-gray-400 truncate">{r.slug}</p>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">{r.route_type ?? "—"}</span>
+                  <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">{r.activity ?? r.route_type ?? "—"}</span>
                 </td>
                 <td className="px-4 py-3 text-gray-500 text-xs">
                   {r.distance_km ? `${r.distance_km} km` : "—"} &nbsp;
