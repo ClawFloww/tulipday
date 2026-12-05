@@ -17,6 +17,8 @@
     "refresh": "Refresh",
     "retry": "Try again",
     "back_home": "Back to home",
+    "error_title": "Something went wrong",
+    "error_body": "This part could not be loaded. Try again or go back to home.",
     "close": "Close",
     "check_in": "Check in",
     "done": "Done",

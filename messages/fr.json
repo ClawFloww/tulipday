@@ -17,6 +17,8 @@
     "refresh": "Actualiser",
     "retry": "Réessayer",
     "back_home": "Retour à l'accueil",
+    "error_title": "Un problème est survenu",
+    "error_body": "Cette partie n’a pas pu être chargée. Réessayez ou revenez à l’accueil.",
     "close": "Fermer",
     "check_in": "Confirmer",
     "done": "Terminé",

@@ -17,6 +17,8 @@
     "refresh": "Vernieuwen",
     "retry": "Opnieuw proberen",
     "back_home": "Terug naar home",
+    "error_title": "Er is iets misgegaan",
+    "error_body": "Dit onderdeel kon niet worden geladen. Probeer het opnieuw of ga terug naar home.",
     "close": "Sluiten",
     "check_in": "Aftekenen",
     "done": "Klaar",

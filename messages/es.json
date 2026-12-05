@@ -17,6 +17,8 @@
     "refresh": "Actualizar",
     "retry": "Intentar de nuevo",
     "back_home": "Volver al inicio",
+    "error_title": "Algo salió mal",
+    "error_body": "No se pudo cargar esta parte. Inténtalo de nuevo o vuelve al inicio.",
     "close": "Cerrar",
     "check_in": "Confirmar",
     "done": "Listo",

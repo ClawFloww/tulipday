@@ -17,6 +17,8 @@
     "refresh": "Aktualisieren",
     "retry": "Erneut versuchen",
     "back_home": "Zurück zur Startseite",
+    "error_title": "Etwas ist schiefgelaufen",
+    "error_body": "Dieser Teil konnte nicht geladen werden. Versuche es erneut oder kehre zur Startseite zurück.",
     "close": "Schließen",
     "check_in": "Einchecken",
     "done": "Fertig",
