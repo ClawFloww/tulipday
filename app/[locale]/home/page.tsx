@@ -237,13 +237,17 @@ export default function HomePage() {
 
       {/* Header */}
       <header className="bg-surface-2 px-5 pt-safe pb-5 border-b border-line">
-        <div className="flex items-center justify-between pt-6 mb-1">
+        <div className="flex items-end justify-between gap-3 pt-6 mb-1">
           <div>
-            <p className="text-caption text-ink-3">{t(`home.${greetingKey}`)}</p>
-            <Image src="/logo.png" alt="TulipDay" width={240} height={160} className="object-contain" priority />
+            <p className="text-caption text-ink-3 mb-2">{t(`home.${greetingKey}`)}</p>
+            {/* logo.png heeft veel transparante rand: toon alleen het beeldmerk + woordmerk (gloed mag uitlopen) */}
+            <div className="relative h-[57px] w-[184px]">
+              <Image src="/logo.png" alt="TulipDay" width={334} height={223} priority
+                     className="pointer-events-none absolute left-[-68px] top-[-78px] w-[334px] max-w-none h-auto" />
+            </div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <Button variant="secondary" size="sm" className="whitespace-nowrap" icon={<Bike size={16} aria-hidden />}
+            <Button variant="primary" size="sm" className="whitespace-nowrap rounded-full shadow-md" icon={<Bike size={18} aria-hidden />}
                     onClick={() => openSeeAll({ title: t("home.bike_rental_title"), locations: bikeRentals })}>
               {t("home.bike_rental")}
             </Button>
