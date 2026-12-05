@@ -3,7 +3,7 @@
 // Hook voor locatiebepaling met GPS en slimme fallback naar Lisse
 
 import { useState, useEffect, useCallback } from "react";
-import { haversineDistance } from "@/lib/tulipFields";
+import { distanceM } from "@/lib/geo";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -41,7 +41,7 @@ function getNearestCity(lat: number, lng: number): string {
   let nearest = KNOWN_LOCATIONS[0];
   let minDist  = Infinity;
   for (const loc of KNOWN_LOCATIONS) {
-    const d = haversineDistance(lat, lng, loc.lat, loc.lng);
+    const d = distanceM(lat, lng, loc.lat, loc.lng);
     if (d < minDist) { minDist = d; nearest = loc; }
   }
   return nearest.name;

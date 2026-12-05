@@ -7,7 +7,8 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/lib/supabase";
 import { Location, Route, OnboardingPrefs, Category, RouteType } from "@/lib/types";
-import { MAX_RECOMMENDED, EARTH_RADIUS_KM } from "@/lib/constants";
+import { MAX_RECOMMENDED } from "@/lib/constants";
+import { distanceKm } from "@/lib/geo";
 import { getCachedCoords, setCachedCoords } from "@/lib/geolocation";
 
 // ── Interne helpers ───────────────────────────────────────────────────────────
@@ -32,17 +33,6 @@ const INTENT_TO_ROUTE_TYPE: Partial<Record<string, RouteType>> = {
   family_trip: "family",
   quiet_route: "walk",
 };
-
-function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 function getRecommended(all: Location[], prefs: OnboardingPrefs | null): Location[] {
   if (!prefs) return all.slice(0, MAX_RECOMMENDED);

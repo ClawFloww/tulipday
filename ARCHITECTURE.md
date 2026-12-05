@@ -173,8 +173,7 @@ GPS/Browser     ──► useUserLocation hook     ──► Home feed, MapView,
 Supabase DB     ──► supabase client          ──► Alle pagina's (locations, routes)
 Supabase RT     ──► useLiveBloomSync         ──► Real-time bloom updates
 Supabase RT     ──► useCorsoPhotos           ──► Live corsofeed
-tulipFields.ts  ──► (in-memory)              ──► Discover, bollenvelden kaart
-OSRM API        ──► lib/routeGenerator       ──► Gegenereerde fietsroutes
+OSRM API        ──► lib/navigation/osrm      ──► Afslagen in de navigatie
 Unsplash API    ──► lib/unsplash             ──► Stockfoto-fallbacks
 ```
 
@@ -270,24 +269,6 @@ Upload foto via PhotoUploadSheet
     useLiveBloomSync() → Supabase Realtime → alle clients bijgewerkt
 ```
 
-### Route-generatie flow (nieuw)
-
-```
-Gebruiker kiest startpunt + straal + richting
-    │
-    ▼
-lib/routeGenerator.ts
-    ├── clusterFields(tulipFields, radiusKm) → clusters
-    ├── selectSpreadFields(clusters, max) → verspreide velden
-    ├── fetchOSRMRoute(start, waypoints) → geometry + afstand + duur
-    └── buildGeneratedRoute() → GeneratedRoute object
-            │
-            ▼
-    lib/bloomRoute.ts
-        ├── calcBloomScore(route, fieldStatuses) → 0-100
-        └── sortByBloomScore(routes) → gesorteerde lijst
-```
-
 ### Custom routes flow (nieuw)
 
 ```
@@ -333,7 +314,7 @@ lib/customRoutes.ts (localStorage)
 |-----|------|
 | Open-Meteo | Gratis weerdata, geen API key nodig |
 | Overpass API | OpenStreetMap queries voor routes |
-| OSRM | Routeberekening (duur, afstand) — gebruikt door `lib/routeGenerator.ts` |
+| OSRM | Wegnavigatie en afslagen — gebruikt door `lib/navigation/osrm.ts` |
 | Unsplash | Stockfoto's als fallback — gebruikt door `lib/unsplash.ts` |
 
 ### Dev / test dependencies
@@ -361,8 +342,8 @@ lib/customRoutes.ts (localStorage)
 ### Admin zonder authenticatie
 Het admin-paneel (`/admin`) gebruikt een eenvoudig wachtwoord (env-var `ADMIN_PASSWORD`). Geen OAuth, geen sessietokens, geen CSRF-bescherming. Bij een gelekt wachtwoord is er geen tweede verdedigingslaag.
 
-### tulipFields.ts als in-memory database
-`lib/tulipFields.ts` bevat 174 bollenvelden hardcoded in TypeScript. Deze data overlapt grotendeels met de `locations`-tabel in Supabase. Er zijn twee bronnen van waarheid voor bollenvelden: de hardcoded lijst (voor Discover/swipe en route-generatie) en de Supabase-tabel (voor kaart en locatiedetails). `lib/routeGenerator.ts` is volledig afhankelijk van `tulipFields.ts` — migratie naar Supabase zou ook de route-generator raken.
+### tulipFields.ts als in-memory database — opgelost
+De hardcoded bollenvelden en `lib/routeGenerator.ts` zijn verwijderd; Discover, kaart en planner lezen alleen nog de `locations`-tabel. De enige overgebleven functie (afstand) staat nu in `lib/geo.ts` (`distanceKm`, `distanceM`), samen met de losse kopieën uit `useHomeData`, `MapView` en `routeOptimizer`.
 
 ### Gemengde client/server-grens in admin
 `app/admin/page.tsx` is een client component (`"use client"`) van 1419 regels die rechtstreeks server actions aanroept. Elke wijziging aan admin-functionaliteit vereist navigeren door dit monoliet.
@@ -416,11 +397,6 @@ Bijna verdubbeld ten opzichte van de oorspronkelijk gedocumenteerde ~300 regels.
 Bottom sheet die de volledige foto-upload flow bevat: bron-selectie (camera/galerij), bijsnijden via `react-image-crop`, comprimeren via `browser-image-compression`, en Supabase Storage upload. Meerdere asynchrone stappen met foutafhandeling in één component.
 
 **Suggestie**: Upload-logica extraheren naar een `usePhotoUpload` hook.
-
-### `lib/tulipFields.ts` — 364 regels
-174 bollenvelden als hardcoded TypeScript-objecten, plus Haversine-afstandsberekening, reliability-score logica, en filter-utilities. Mengeling van data en logica. Elke update aan veldlocaties vereist een code-deploy.
-
-**Suggestie**: Data migreren naar Supabase `locations`-tabel; utility-functies apart houden.
 
 ### `lib/weather.ts` — 304 regels
 Bevat WMO-weercode mapping, score-berekeningen (cycling + walking), caps per weercode, API-response parsing, en dag-naam-formattering. Goed gestructureerd maar zou baat hebben bij splitsen in `weather-scoring.ts` en `weather-api.ts`.

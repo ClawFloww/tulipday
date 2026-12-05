@@ -11,6 +11,7 @@ import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
   Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, Image as ImageIcon, type LucideIcon,
 } from "lucide-react";
+import { distanceKm } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
@@ -99,13 +100,6 @@ interface RouteResult {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6371, toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 function fmtDuration(sec: number, t: (k: string, p?: Record<string, string | number>) => string): string {
   const min = Math.round(sec / 60);
   if (min < 60) return `${min} ${t("navigation.minute_short")}`;
@@ -149,7 +143,7 @@ function matchesFilter(loc: MapLocation, filter: FilterId, userCoords: { lat: nu
     case "horeca": return loc.category === "food";
     case "nearby":
       if (!userCoords || loc.latitude == null || loc.longitude == null) return false;
-      return haversineKm(userCoords.lat, userCoords.lng, loc.latitude, loc.longitude) <= 20;
+      return distanceKm(userCoords.lat, userCoords.lng, loc.latitude, loc.longitude) <= 20;
     default: return true;
   }
 }

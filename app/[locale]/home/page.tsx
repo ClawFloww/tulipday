@@ -10,7 +10,7 @@ import { isBloomSeason } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
 import { isCurrentlyOpen } from "@/lib/openingHours";
-import { haversineDistance } from "@/lib/tulipFields";
+import { distanceM } from "@/lib/geo";
 import { SKELETON_CARD_COUNT, SKELETON_ROUTE_COUNT } from "@/lib/constants";
 import { isPremium, refreshPremium, FREE_LOCATION_LIMIT } from "@/lib/premium";
 import { useWeather } from "@/hooks/useWeather";
@@ -56,9 +56,9 @@ const SEARCH_INPUT_CLASS =
 
 type Coords = { lat: number; lng: number };
 
-function distanceM(from: Coords, loc: Location): number | null {
+function distanceToLocation(from: Coords, loc: Location): number | null {
   if (loc.latitude == null || loc.longitude == null) return null;
-  return haversineDistance(from.lat, from.lng, loc.latitude, loc.longitude);
+  return distanceM(from.lat, from.lng, loc.latitude, loc.longitude);
 }
 
 function formatDistance(m: number, locale: string): string {
@@ -99,7 +99,7 @@ function SeeAllSheet({
     ? locations.filter((l) => l.title.toLowerCase().includes(q) || l.address?.toLowerCase().includes(q))
     : locations;
   const filtered = coords
-    ? [...matching].sort((a, b) => (distanceM(coords, a) ?? Infinity) - (distanceM(coords, b) ?? Infinity))
+    ? [...matching].sort((a, b) => (distanceToLocation(coords, a) ?? Infinity) - (distanceToLocation(coords, b) ?? Infinity))
     : matching;
 
   return (
@@ -121,7 +121,7 @@ function SeeAllSheet({
       ) : (
         <ul className="space-y-2">
           {filtered.map((loc, index) => {
-            const dist   = coords ? distanceM(coords, loc) : null;
+            const dist   = coords ? distanceToLocation(coords, loc) : null;
             const isOpen = showPartnerInfo ? isCurrentlyOpen(loc.opening_hours) : null;
             return (
             <li key={loc.id} className="flex items-center gap-2">

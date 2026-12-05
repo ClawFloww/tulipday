@@ -12,7 +12,7 @@ import { currentUserId, ensureUser } from "@/lib/auth";
 import { BLOOM_RANK } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
-import { haversineDistance } from "@/lib/tulipFields";
+import { distanceM } from "@/lib/geo";
 import { SwipeCard, type SwipeLocation } from "@/components/SwipeCard";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -89,7 +89,7 @@ export default function DiscoverPage() {
       .map((loc): SwipeLocation => {
         fetchedIds.current.add(loc.id);
         const distanceKm = pos && loc.latitude != null && loc.longitude != null
-          ? Math.round(haversineDistance(pos.lat, pos.lng, loc.latitude, loc.longitude) / 100) / 10
+          ? Math.round(distanceM(pos.lat, pos.lng, loc.latitude, loc.longitude) / 100) / 10
           : null;
         return { ...loc, distanceKm };
       })

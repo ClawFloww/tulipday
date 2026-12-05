@@ -2,6 +2,7 @@
 // Strategie: eerst één ankerstop per gekozen vibe, daarna aanvullen met topscorers
 // in de buurt (max 2 per dorp); volgorde via nearest-neighbor TSP + 2-opt
 
+import { distanceKm } from "@/lib/geo";
 import { isOffSeason } from "./scoring";
 import type { ScoredLocation, PlannedStop, DayPlan, PlanNotice, PlannerProfile, TimeBudget, Transport, Vibe } from "./types";
 
@@ -54,25 +55,12 @@ const VILLAGES = [
   { id: "de-zilk",    lat: 52.298, lng: 4.546 },
 ];
 
-// ── Haversine afstand in km ────────────────────────────────────────────────
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R  = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-    Math.cos((lat2 * Math.PI) / 180) *
-    Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 // ── Dichtstbijzijnd dorp ──────────────────────────────────────────────────
 function nearestVillage(lat: number, lng: number): string {
   let best = VILLAGES[0].id;
   let bestDist = Infinity;
   for (const v of VILLAGES) {
-    const d = haversineKm(lat, lng, v.lat, v.lng);
+    const d = distanceKm(lat, lng, v.lat, v.lng);
     if (d < bestDist) { bestDist = d; best = v.id; }
   }
   return best;
@@ -88,7 +76,7 @@ function sortByNearestNeighbor(stops: ScoredLocation[]): ScoredLocation[] {
     let nearestIdx = 0;
     let nearestDist = Infinity;
     for (let i = 0; i < remaining.length; i++) {
-      const d = haversineKm(last.latitude, last.longitude, remaining[i].latitude, remaining[i].longitude);
+      const d = distanceKm(last.latitude, last.longitude, remaining[i].latitude, remaining[i].longitude);
       if (d < nearestDist) { nearestDist = d; nearestIdx = i; }
     }
     ordered.push(remaining.splice(nearestIdx, 1)[0]);
@@ -100,7 +88,7 @@ function sortByNearestNeighbor(stops: ScoredLocation[]): ScoredLocation[] {
 function routeDistanceKm(route: ScoredLocation[]): number {
   let d = 0;
   for (let i = 0; i < route.length - 1; i++) {
-    d += haversineKm(route[i].latitude, route[i].longitude, route[i + 1].latitude, route[i + 1].longitude);
+    d += distanceKm(route[i].latitude, route[i].longitude, route[i + 1].latitude, route[i + 1].longitude);
   }
   return d;
 }
@@ -135,7 +123,7 @@ function roadKm(
   from: { lat: number; lng: number },
   to:   { lat: number; lng: number },
 ): number {
-  return haversineKm(from.lat, from.lng, to.lat, to.lng) * DETOUR_FACTOR;
+  return distanceKm(from.lat, from.lng, to.lat, to.lng) * DETOUR_FACTOR;
 }
 
 export function travelMinutes(
@@ -171,7 +159,7 @@ function rankNear(loc: ScoredLocation, chosen: ScoredLocation[], transport: Tran
   if (chosen.length === 0) return loc.score;
   let nearest = Infinity;
   for (const c of chosen) {
-    nearest = Math.min(nearest, haversineKm(loc.latitude, loc.longitude, c.latitude, c.longitude));
+    nearest = Math.min(nearest, distanceKm(loc.latitude, loc.longitude, c.latitude, c.longitude));
   }
   return loc.score - nearest * DISTANCE_PENALTY_PER_KM[transport];
 }
@@ -291,7 +279,7 @@ export function buildOptimalRoute(
   // 5. Bouw tijdblokken (start om 09:00)
   const START_HOUR_MIN = 0; // t.o.v. 09:00
   let cursor = START_HOUR_MIN;
-  let distanceKm = 0;
+  let totalKm = 0;
   let prevStop: PlannedStop | null = null;
 
   const stops: PlannedStop[] = selected.map((loc) => {
@@ -303,7 +291,7 @@ export function buildOptimalRoute(
         )
       : 0;
     cursor += travel;
-    if (prevStop) distanceKm += roadKm({ lat: prevStop.lat, lng: prevStop.lng }, { lat: loc.latitude, lng: loc.longitude });
+    if (prevStop) totalKm += roadKm({ lat: prevStop.lat, lng: prevStop.lng }, { lat: loc.latitude, lng: loc.longitude });
     const stop: PlannedStop = {
       id:          loc.id,
       name:        loc.title,
@@ -329,7 +317,7 @@ export function buildOptimalRoute(
     profile,
     stops,
     totalMin: cursor,
-    distanceKm: Math.round(distanceKm * 10) / 10,
+    distanceKm: Math.round(totalKm * 10) / 10,
     notices,
     generatedAt: new Date().toISOString(),
   };
