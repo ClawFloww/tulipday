@@ -10,27 +10,58 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+// Nep-Supabase: één geldig token en één adres in `admins`
+type FakeUser = { email: string; email_confirmed_at: string | null };
+const users: Record<string, FakeUser> = {};
+const admins = new Set<string>();
+vi.mock("@/lib/supabase-admin", () => ({
+  createAdminClient: () => ({
+    auth: {
+      getUser: async (token: string) =>
+        users[token]
+          ? { data: { user: users[token] }, error: null }
+          : { data: { user: null }, error: { message: "invalid" } },
+    },
+    from: () => ({
+      select: () => ({
+        eq: (_col: string, email: string) => ({
+          maybeSingle: async () => ({ data: admins.has(email) ? { email } : null, error: null }),
+        }),
+      }),
+    }),
+  }),
+}));
+
 import {
-  checkAdminPassword, endAdminSession, hasAdminSession, requireAdmin, startAdminSession,
+  endAdminSession, hasAdminSession, isAdminToken, requireAdmin, startAdminSession,
 } from "@/lib/adminAuth";
 
 describe("adminAuth", () => {
   beforeEach(() => {
     jar.clear();
-    process.env.ADMIN_PASSWORD = "test-wachtwoord";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
+    for (const k of Object.keys(users)) delete users[k];
+    admins.clear();
     vi.useRealTimers();
   });
 
-  it("controleert het wachtwoord", () => {
-    expect(checkAdminPassword("test-wachtwoord")).toBe(true);
-    expect(checkAdminPassword("fout")).toBe(false);
-    expect(checkAdminPassword("")).toBe(false);
+  it("accepteert alleen een geldig token van een bevestigd admin-adres", async () => {
+    users["ok"]      = { email: "Admin@Voorbeeld.nl", email_confirmed_at: "2026-01-01" };
+    users["geen"]    = { email: "iemand@voorbeeld.nl", email_confirmed_at: "2026-01-01" };
+    users["onbev"]   = { email: "admin@voorbeeld.nl", email_confirmed_at: null };
+    admins.add("admin@voorbeeld.nl");
+
+    expect(await isAdminToken("ok")).toBe(true);       // hoofdletters maken niet uit
+    expect(await isAdminToken("geen")).toBe(false);    // niet in admins
+    expect(await isAdminToken("onbev")).toBe(false);   // e-mail niet bevestigd
+    expect(await isAdminToken("vals")).toBe(false);    // ongeldig token
+    expect(await isAdminToken("")).toBe(false);
   });
 
-  it("weigert alles zonder ingesteld wachtwoord", () => {
-    delete process.env.ADMIN_PASSWORD;
-    expect(checkAdminPassword("")).toBe(false);
+  it("weigert alles zonder service role key", () => {
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     expect(hasAdminSession()).toBe(false);
+    expect(() => startAdminSession()).toThrow();
   });
 
   it("requireAdmin gooit zonder sessie en slaagt met sessie", () => {
@@ -50,9 +81,9 @@ describe("adminAuth", () => {
     expect(hasAdminSession()).toBe(false);
   });
 
-  it("maakt sessies ongeldig na een nieuw wachtwoord", () => {
+  it("maakt sessies ongeldig na een nieuwe service role key", () => {
     startAdminSession();
-    process.env.ADMIN_PASSWORD = "nieuw";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "nieuw";
     expect(hasAdminSession()).toBe(false);
   });
 

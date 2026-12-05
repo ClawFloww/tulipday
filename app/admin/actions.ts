@@ -2,7 +2,7 @@
 
 import { getAdminClient } from "@/lib/supabase-admin-client";
 import {
-  checkAdminPassword, endAdminSession, hasAdminSession, requireAdmin, startAdminSession,
+  endAdminSession, hasAdminSession, isAdminToken, requireAdmin, startAdminSession,
 } from "@/lib/adminAuth";
 
 type Res = { error?: string };
@@ -11,11 +11,9 @@ type Res = { error?: string };
 // Elke andere action hieronder begint met requireAdmin(): server actions zijn
 // los aan te roepen, de inlogpagina alleen is geen beveiliging.
 
-export async function verifyAdminPassword(password: string): Promise<boolean> {
-  if (!checkAdminPassword(password)) {
-    await new Promise((r) => setTimeout(r, 1000)); // remt raden af
-    return false;
-  }
+/** Na de e-maillink: zet de admin-sessie als het token bij een admin hoort. */
+export async function adminLoginWithToken(accessToken: string): Promise<boolean> {
+  if (!(await isAdminToken(accessToken))) return false;
   startAdminSession();
   return true;
 }

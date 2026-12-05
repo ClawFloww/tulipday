@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Check, X, Loader2, RefreshCw, MapPin, Clock } from "lucide-react";
-import { adminCheckSession, verifyAdminPassword } from "../actions";
+import { adminCheckSession } from "../actions";
 import { adminGetCorsoPhotos, adminSetCorsoPhotoStatus } from "../corso-actions";
 
 interface CorsoPhoto {
@@ -28,22 +29,13 @@ function timeAgo(iso: string) {
 
 export default function CorsoAdminPage() {
   const [authed, setAuthed]   = useState(false);
-  const [pw, setPw]           = useState("");
   const [photos, setPhotos]   = useState<CorsoPhoto[]>([]);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter]   = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [busy, setBusy]       = useState<Record<string, boolean>>({});
 
-  const [pwError, setPwError] = useState(false);
-
   // Zelfde sessie als /admin (httpOnly-cookie)
   useEffect(() => { adminCheckSession().then(setAuthed); }, []);
-
-  async function login() {
-    setPwError(false);
-    if (await verifyAdminPassword(pw)) setAuthed(true);
-    else setPwError(true);
-  }
 
   const fetchPhotos = useCallback(async () => {
     setLoading(true);
@@ -70,22 +62,15 @@ export default function CorsoAdminPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
         <div className="bg-white rounded-2xl p-8 shadow-sm w-full max-w-sm">
           <h1 className="text-xl font-extrabold text-gray-900 mb-6 text-center">Corso-foto&apos;s modereren</h1>
-          <input
-            type="password"
-            value={pw}
-            onChange={(e) => setPw(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") login(); }}
-            placeholder="Wachtwoord"
-            className="w-full px-4 py-3 rounded-xl bg-gray-100 text-sm outline-none focus:ring-2 focus:ring-tulip-300 mb-3"
-            autoFocus
-          />
-          {pwError && <p className="text-xs text-red-600 mb-3">Onjuist wachtwoord</p>}
-          <button
-            onClick={login}
-            className="w-full py-3 rounded-xl bg-tulip-500 text-white font-bold text-sm hover:bg-tulip-500 active:scale-95 transition-all"
+          <p className="text-sm text-gray-500 text-center mb-5">
+            Log eerst in via het admin-paneel; daarna werkt deze pagina ook.
+          </p>
+          <Link
+            href="/admin"
+            className="block w-full py-3 rounded-xl bg-tulip-500 text-white font-bold text-sm text-center hover:bg-tulip-600 active:scale-95 transition-all"
           >
-            Inloggen
-          </button>
+            Naar inloggen
+          </Link>
         </div>
       </div>
     );

@@ -339,8 +339,8 @@ lib/customRoutes.ts (localStorage)
 ### Locatie-ophaling gedupliceerd in kaart
 `MapView.tsx` en `RouteDetailClient.tsx` bevatten allebei eigen Supabase-queries voor locaties met bounding-box logica. Er is geen gedeelde hook of utility voor dit patroon.
 
-### Admin zonder authenticatie
-Het admin-paneel (`/admin`) gebruikt een eenvoudig wachtwoord (env-var `ADMIN_PASSWORD`). Geen OAuth, geen sessietokens, geen CSRF-bescherming. Bij een gelekt wachtwoord is er geen tweede verdedigingslaag.
+### Admin zonder authenticatie — opgelost
+Inloggen op `/admin` gaat met een e-maillink (Supabase Auth). `/admin/auth/callback` geeft het access token aan de server action `adminLoginWithToken`; `lib/adminAuth.ts` controleert het bij Supabase en kijkt of het adres in de tabel `admins` staat (migratie `20261205000010`, geen policies). Daarna een getekende httpOnly-cookie (`SameSite=Strict`, 12 uur, sleutel afgeleid van de service role key) die elke server action en `/api/push/send` met `requireAdmin`/`hasAdminSession` controleren. `ADMIN_PASSWORD` wordt niet meer gebruikt.
 
 ### tulipFields.ts als in-memory database — opgelost
 De hardcoded bollenvelden en `lib/routeGenerator.ts` zijn verwijderd; Discover, kaart en planner lezen alleen nog de `locations`-tabel. De enige overgebleven functie (afstand) staat nu in `lib/geo.ts` (`distanceKm`, `distanceM`), samen met de losse kopieën uit `useHomeData`, `MapView` en `routeOptimizer`.

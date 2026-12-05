@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import webpush from "web-push";
 import { createClient } from "@supabase/supabase-js";
+import { hasAdminSession } from "@/lib/adminAuth";
 
 function getSb() {
   return createClient(
@@ -18,9 +19,8 @@ export async function POST(req: NextRequest) {
   }
   webpush.setVapidDetails("mailto:hello@tulipday.online", publicKey, privateKey);
 
-  // Simple admin auth
-  const auth = req.headers.get("x-admin-password");
-  if (auth !== process.env.ADMIN_PASSWORD) {
+  // Alleen met een admin-sessie (cookie na de e-maillink op /admin)
+  if (!hasAdminSession()) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

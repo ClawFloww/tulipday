@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import {
-  verifyAdminPassword, adminCheckSession, adminLogout,
+  adminCheckSession, adminLogout,
   adminGetLocations, adminCreateLocation, adminUpdateLocation, adminDeleteLocation,
   adminGetRoutes, adminCreateRoute, adminUpdateRoute, adminDeleteRoute,
   adminGetRouteStops, adminAddRouteStop, adminRemoveRouteStop, adminReorderStops,
@@ -21,6 +21,7 @@ import { adminGetPhotos, adminGetPendingCount, adminApprovePhoto, adminRejectPho
 import { PartnersSection } from "@/components/admin/PartnersSection";
 import { ImagesSection } from "@/components/admin/ImagesSection";
 import { LocationPhoto, PhotoStatus } from "@/lib/types";
+import { supabase } from "@/lib/supabase";
 import { getOpeningStatus } from "@/lib/openingHours";
 import { isBloomSeason } from "@/lib/bloomStatus";
 
@@ -1192,17 +1193,35 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
 
 // ─── Login gate ───────────────────────────────────────────────────────────────
 
-function LoginGate({ onLogin }: { onLogin: () => void }) {
-  const [pwd, setPwd]     = useState("");
-  const [error, setError] = useState(false);
+const LOGIN_ERRORS: Record<string, string> = {
+  no_session: "De inloglink is verlopen of ongeldig. Vraag een nieuwe aan.",
+  no_admin:   "Dit e-mailadres heeft geen admin-toegang.",
+};
+
+// Inloggen met een e-maillink; /admin/auth/callback zet daarna de admin-sessie.
+// We melden altijd "verstuurd", ook voor onbekende adressen, zodat de pagina
+// niet verraadt welke adressen admin zijn.
+function LoginGate() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent]   = useState(false);
   const [busy, setBusy]   = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error") ?? "";
+    setError(LOGIN_ERRORS[code] ?? null);
+  }, []);
 
   async function handle(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setError(false);
-    const ok = await verifyAdminPassword(pwd);
-    if (ok) onLogin();
-    else { setError(true); setBusy(false); }
+    setBusy(true); setError(null);
+    const { error: sendError } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/admin/auth/callback` },
+    });
+    setBusy(false);
+    if (sendError) setError("Kon geen inloglink versturen. Probeer het opnieuw.");
+    else setSent(true);
   }
 
   return (
@@ -1215,26 +1234,41 @@ function LoginGate({ onLogin }: { onLogin: () => void }) {
                    className="pointer-events-none absolute left-[-68px] top-[-78px] w-[334px] max-w-none h-auto" />
           </div>
           <h1 className="text-2xl font-extrabold text-gray-900 mt-3">Admin</h1>
-          <p className="text-sm text-gray-400 mt-1">Vul het admin-wachtwoord in</p>
+          <p className="text-sm text-gray-400 mt-1">
+            {sent ? "Check je mail" : "Je krijgt een inloglink per e-mail"}
+          </p>
         </div>
-        <form onSubmit={handle} className="space-y-4">
-          <input
-            type="password" value={pwd} onChange={(e) => setPwd(e.target.value)}
-            placeholder="Wachtwoord" autoFocus
-            className={`${inputCls} ${error ? "border-red-400 bg-red-50" : ""}`}
-          />
-          {error && (
-            <p className="text-xs text-red-600 flex items-center gap-1.5">
-              <AlertCircle size={12} /> Onjuist wachtwoord
+        {sent ? (
+          <div className="space-y-4 text-center">
+            <p className="text-sm text-gray-600 break-words">
+              Als <strong>{email.trim()}</strong> admin-toegang heeft, staat de inloglink nu in je mail.
             </p>
-          )}
-          <button type="submit" disabled={busy || !pwd}
-            className="w-full py-3 bg-tulip-500 text-white font-bold rounded-xl hover:bg-tulip-600
-                       disabled:opacity-40 transition-all flex items-center justify-center gap-2">
-            {busy ? <Loader2 size={16} className="animate-spin" /> : null}
-            Inloggen
-          </button>
-        </form>
+            <button type="button" onClick={() => { setSent(false); setEmail(""); }}
+              className="text-sm font-semibold text-gray-500 hover:text-gray-800">
+              Ander e-mailadres
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handle} className="space-y-4">
+            <input
+              type="email" required autoComplete="email" inputMode="email"
+              value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder="naam@voorbeeld.nl" autoFocus
+              className={`${inputCls} ${error ? "border-red-400 bg-red-50" : ""}`}
+            />
+            {error && (
+              <p role="alert" className="text-xs text-red-600 flex items-center gap-1.5">
+                <AlertCircle size={12} /> {error}
+              </p>
+            )}
+            <button type="submit" disabled={busy || !email}
+              className="w-full py-3 bg-tulip-500 text-white font-bold rounded-xl hover:bg-tulip-600
+                         disabled:opacity-40 transition-all flex items-center justify-center gap-2">
+              {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+              Stuur inloglink
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
@@ -1778,7 +1812,7 @@ export default function AdminPage() {
   if (checking) {
     return <div className="min-h-screen bg-gray-50 flex items-center justify-center"><Loader2 size={24} className="text-gray-300 animate-spin" /></div>;
   }
-  if (!authed) return <LoginGate onLogin={() => setAuthed(true)} />;
+  if (!authed) return <LoginGate />;
 
   return (
     <div className="min-h-screen bg-gray-50">
