@@ -511,7 +511,7 @@
     "saving": "Guardando…",
     "almost_done": "Casi listo…",
     "shared": "¡Foto compartida!",
-    "shared_sub": "Tu foto ya está en el feed en directo",
+    "shared_sub": "Tu foto aparecerá en el feed en directo cuando se apruebe",
     "upload_failed": "Error al subir"
   },
   "navigation": {

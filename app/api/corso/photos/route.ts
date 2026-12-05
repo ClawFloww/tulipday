@@ -40,19 +40,33 @@ export async function POST(req: NextRequest) {
   catch { return withCors(req, NextResponse.json({ error: "Invalid JSON" }, { status: 400 })); }
 
   const { image_url, caption, stop_id, stop_naam, lat, lng } = body as {
-    image_url: string; caption?: string;
-    stop_id: string; stop_naam: string;
-    lat?: number; lng?: number;
+    image_url?: unknown; caption?: unknown;
+    stop_id?: unknown; stop_naam?: unknown;
+    lat?: unknown; lng?: unknown;
   };
 
-  if (!image_url || !stop_id || !stop_naam) {
-    return withCors(req, NextResponse.json({ error: "Missing required fields" }, { status: 400 }));
+  // Alleen foto's die de app zelf in Storage heeft gezet (corso/-map)
+  const storagePrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/location-images/corso/`;
+  if (typeof image_url !== "string" || !image_url.startsWith(storagePrefix)) {
+    return withCors(req, NextResponse.json({ error: "Invalid image_url" }, { status: 400 }));
   }
+
+  const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+  const num  = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
   const sb = getServiceClient();
   const { data, error } = await sb
     .from("corso_photos")
-    .insert({ image_url, caption: caption ?? null, stop_id, stop_naam, lat: lat ?? null, lng: lng ?? null, uploader_ip: ip, status: "pending" })
+    .insert({
+      image_url,
+      caption:     text(caption, 200),
+      stop_id:     text(stop_id, 60) ?? "onbekend",
+      stop_naam:   text(stop_naam, 60),
+      lat:         num(lat),
+      lng:         num(lng),
+      uploader_ip: ip,
+      status:      "pending",
+    })
     .select()
     .single();
 

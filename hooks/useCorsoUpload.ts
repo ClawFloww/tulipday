@@ -1,7 +1,10 @@
-// useCorsoUpload — comprimeer, upload en sla op in Supabase
+// useCorsoUpload — comprimeer, upload naar Storage en meld de foto aan via
+// /api/corso/photos. Die route schrijft met de service role en zet de foto
+// altijd op 'pending'; hij verschijnt in de feed na goedkeuring in admin.
 
 import { useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { apiUrl } from "@/lib/links";
 import { compressImage } from "@/utils/compressImage";
 
 interface UploadParams {
@@ -45,18 +48,18 @@ export function useCorsoUpload() {
         .getPublicUrl(path);
       setProgress(90);
 
-      // ── Stap 4: Sla record op in DB (90 → 100%) ──
-      const { error: dbError } = await supabase
-        .from("corso_photos")
-        .insert({
+      // ── Stap 4: Meld de foto aan ter moderatie (90 → 100%) ──
+      const res = await fetch(apiUrl("/api/corso/photos"), {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({
           image_url: urlData.publicUrl,
           caption:   caption?.trim() || null,
           stop_naam: location ?? null,
           stop_id:   location ?? "onbekend",
-          status:    "approved",
-        });
-
-      if (dbError) throw dbError;
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       setProgress(100);
       return true;

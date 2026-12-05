@@ -511,7 +511,7 @@
     "saving": "Enregistrement…",
     "almost_done": "Presque terminé…",
     "shared": "Photo partagée !",
-    "shared_sub": "Votre photo est maintenant dans le fil en direct",
+    "shared_sub": "Votre photo apparaîtra dans le fil en direct dès qu'elle sera validée",
     "upload_failed": "Échec du téléversement"
   },
   "navigation": {

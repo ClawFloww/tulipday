@@ -511,7 +511,7 @@
     "saving": "Saving…",
     "almost_done": "Almost done…",
     "shared": "Photo shared!",
-    "shared_sub": "Your photo is now in the live feed",
+    "shared_sub": "Your photo will appear in the live feed once it's approved",
     "upload_failed": "Upload failed"
   },
   "navigation": {

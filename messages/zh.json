@@ -511,7 +511,7 @@
     "saving": "保存中…",
     "almost_done": "即将完成…",
     "shared": "照片已分享!",
-    "shared_sub": "您的照片现已显示在实时动态中",
+    "shared_sub": "您的照片审核通过后将显示在实时动态中",
     "upload_failed": "上传失败"
   },
   "navigation": {
