@@ -110,11 +110,11 @@ export function PartnersSection({ toast }: { toast: Toast }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Zoek op partner, e-mail of locatie…"
-          className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-rose-300"
+          className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-tulip-300"
         />
         <button
           onClick={() => setAdding(true)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 transition-colors"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-tulip-500 text-white text-sm font-bold hover:bg-tulip-600 transition-colors"
         >
           <Plus size={15} /> Nieuwe partner
         </button>
@@ -187,12 +187,12 @@ function NewPartnerForm({
     });
     setSaving(false);
     if (res.error) { toast(res.error, "err"); return; }
-    toast("Partner aangemaakt ✓");
+    toast("Partner aangemaakt");
     onCreated();
   }
 
   const input =
-    "w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-rose-300";
+    "w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-tulip-300";
   const label = "block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1";
 
   return (
@@ -230,7 +230,7 @@ function NewPartnerForm({
         <button
           type="submit"
           disabled={saving}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-tulip-500 text-white text-sm font-bold hover:bg-tulip-600 disabled:opacity-50 transition-colors"
         >
           {saving && <Loader2 size={14} className="animate-spin" />} Aanmaken
         </button>
@@ -300,8 +300,8 @@ function PartnerCard({
     if (res.error) { toast(res.error, "err"); return; }
     toast(
       res.outcome === "invited"
-        ? "Uitnodiging verstuurd ✓"
-        : "Bestaand account gekoppeld ✓ — partner logt in via /partner/login",
+        ? "Uitnodiging verstuurd"
+        : "Bestaand account gekoppeld — partner logt in via /partner/login",
     );
     setInviteEmail("");
     onChanged();
@@ -314,7 +314,7 @@ function PartnerCard({
     if (res.error || !res.link) { toast(res.error ?? "Geen link", "err"); return; }
     try {
       await navigator.clipboard.writeText(res.link);
-      toast("Inloglink gekopieerd ✓");
+      toast("Inloglink gekopieerd");
     } catch {
       // Clipboard kan geweigerd worden; toon 'm dan zodat de link niet verloren gaat
       window.prompt("Kopieer de inloglink:", res.link);
@@ -417,7 +417,7 @@ function PartnerCard({
               <select
                 value={linkLocId}
                 onChange={(e) => setLinkLocId(e.target.value)}
-                className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-rose-300"
+                className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-tulip-300"
               >
                 <option value="">Kies een locatie…</option>
                 {available.map((l) => (
@@ -429,14 +429,14 @@ function PartnerCard({
               <select
                 value={linkCat}
                 onChange={(e) => setLinkCat(e.target.value as PartnerCategory)}
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-rose-300"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-tulip-300"
               >
                 {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
               <button
                 onClick={async () => {
                   if (!linkLocId) { toast("Kies eerst een locatie", "err"); return; }
-                  const ok = await run(() => adminLinkLocation(partner.id, linkLocId, linkCat), "Locatie gekoppeld ✓");
+                  const ok = await run(() => adminLinkLocation(partner.id, linkLocId, linkCat), "Locatie gekoppeld");
                   if (ok) setLinkLocId("");
                 }}
                 disabled={busy}
@@ -508,12 +508,12 @@ function PartnerCard({
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="naam@bedrijf.nl"
-                className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-rose-300"
+                className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-tulip-300"
               />
               <button
                 type="submit"
                 disabled={busy || !inviteEmail.trim()}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 disabled:opacity-40 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-tulip-500 text-white text-sm font-bold hover:bg-tulip-600 disabled:opacity-40 transition-colors"
               >
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
                 Uitnodigen
@@ -535,7 +535,7 @@ function PartnerCard({
                 {updates.map((u) => (
                   <div key={u.id} className="flex items-center gap-2 text-xs text-gray-600">
                     <span className="w-16 shrink-0 text-gray-400">
-                      {u.kind === "bloom" ? "🌷 bloei" : "🕒 open"}
+                      {u.kind === "bloom" ? "bloei" : "open"}
                     </span>
                     <span className="font-semibold text-gray-900">{u.status}</span>
                     {u.crowd && <span className="text-gray-400">· {u.crowd}</span>}

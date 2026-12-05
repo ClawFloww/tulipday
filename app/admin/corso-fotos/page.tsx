@@ -69,20 +69,20 @@ export default function CorsoAdminPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
         <div className="bg-white rounded-2xl p-8 shadow-sm w-full max-w-sm">
-          <h1 className="text-xl font-extrabold text-gray-900 mb-6 text-center">🌸 Corso Foto Moderatie</h1>
+          <h1 className="text-xl font-extrabold text-gray-900 mb-6 text-center">Corso-foto&apos;s modereren</h1>
           <input
             type="password"
             value={pw}
             onChange={(e) => setPw(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") login(); }}
             placeholder="Wachtwoord"
-            className="w-full px-4 py-3 rounded-xl bg-gray-100 text-sm outline-none focus:ring-2 focus:ring-rose-300 mb-3"
+            className="w-full px-4 py-3 rounded-xl bg-gray-100 text-sm outline-none focus:ring-2 focus:ring-tulip-300 mb-3"
             autoFocus
           />
           {pwError && <p className="text-xs text-red-600 mb-3">Onjuist wachtwoord</p>}
           <button
             onClick={login}
-            className="w-full py-3 rounded-xl bg-rose-500 text-white font-bold text-sm hover:bg-rose-600 active:scale-95 transition-all"
+            className="w-full py-3 rounded-xl bg-tulip-500 text-white font-bold text-sm hover:bg-tulip-500 active:scale-95 transition-all"
           >
             Inloggen
           </button>
@@ -102,7 +102,7 @@ export default function CorsoAdminPage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-extrabold text-gray-900">🌸 Corso Foto&apos;s</h1>
+          <h1 className="text-lg font-extrabold text-gray-900">Corso-foto&apos;s</h1>
           <p className="text-xs text-gray-400">Moderatie panel</p>
         </div>
         <button onClick={fetchPhotos} className="flex items-center gap-1.5 text-sm text-gray-500 font-medium">
@@ -117,7 +117,7 @@ export default function CorsoAdminPage() {
             key={f}
             onClick={() => { setFilter(f); }}
             className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors
-              ${filter === f ? "border-rose-500 text-rose-600" : "border-transparent text-gray-400"}`}
+              ${filter === f ? "border-tulip-500 text-tulip-500" : "border-transparent text-gray-400"}`}
           >
             {f === "pending"  ? `In behandeling (${counts.pending})` :
              f === "approved" ? `Goedgekeurd (${counts.approved})` :

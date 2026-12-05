@@ -3,8 +3,11 @@
 import { useState, useEffect, useTransition, useCallback, useMemo } from "react";
 import {
   LogOut, Plus, Pencil, Trash2, Save, X, ChevronUp, ChevronDown,
-  Loader2, MapPin, RefreshCw, Check, AlertCircle,
+  Loader2, MapPin, RefreshCw, Check, AlertCircle, Flower2, Utensils, Landmark, Camera,
+  SquareParking, Bike, Map, Star, Images, Handshake, BarChart3, Info, Home, Inbox, ImageOff,
+  type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
 import {
   verifyAdminPassword, adminCheckSession, adminLogout,
   adminGetLocations, adminCreateLocation, adminUpdateLocation, adminDeleteLocation,
@@ -56,7 +59,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const inputCls = "w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 transition";
+const inputCls = "w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-tulip-300 focus:border-tulip-400 transition";
 
 function Input({ value, onChange, type = "text", placeholder }: {
   value: string | number; onChange: (v: string) => void;
@@ -84,7 +87,7 @@ function Textarea({ value, onChange, rows = 3 }: { value: string; onChange: (v: 
 function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
   return (
     <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={inputCls}>
-      <option value="">— select —</option>
+      <option value="">— kies —</option>
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
   );
@@ -95,7 +98,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
     <label className="flex items-center gap-2 cursor-pointer select-none">
       <div
         onClick={() => onChange(!checked)}
-        className={`relative w-10 h-6 rounded-full transition-colors ${checked ? "bg-rose-500" : "bg-gray-200"}`}
+        className={`relative w-10 h-6 rounded-full transition-colors ${checked ? "bg-tulip-500" : "bg-gray-200"}`}
       >
         <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${checked ? "translate-x-5" : "translate-x-1"}`} />
       </div>
@@ -119,7 +122,7 @@ function MultiChips({ value, onChange, options }: {
             key={o} type="button"
             onClick={() => onChange(on ? current.filter((v) => v !== o) : [...current, o])}
             className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors
-              ${on ? "bg-rose-600 text-white border-rose-600" : "bg-white text-gray-600 border-gray-200 hover:border-rose-300"}`}
+              ${on ? "bg-tulip-500 text-white border-tulip-500" : "bg-white text-gray-600 border-gray-200 hover:border-tulip-300"}`}
           >
             {o}
           </button>
@@ -161,35 +164,35 @@ function LocationForm({
   }, [d.title]);
 
   return (
-    <div className="bg-white border border-rose-100 rounded-2xl p-5 shadow-sm space-y-4">
-      <h3 className="font-extrabold text-gray-900">{d.id ? "Edit location" : "New location"}</h3>
+    <div className="bg-white border border-tulip-100 rounded-2xl p-5 shadow-sm space-y-4">
+      <h3 className="font-extrabold text-gray-900">{d.id ? "Locatie bewerken" : "Nieuwe locatie"}</h3>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Title *"><Input value={d.title} onChange={set("title")} /></Field>
+        <Field label="Titel *"><Input value={d.title} onChange={set("title")} /></Field>
         <Field label="Slug"><Input value={d.slug} onChange={set("slug")} /></Field>
-        <Field label="Category"><Select value={d.category} onChange={set("category")} options={CATEGORIES} /></Field>
-        <Field label="Bloom status"><Select value={d.bloom_status} onChange={set("bloom_status")} options={BLOOM_OPTS} /></Field>
-        <Field label="Latitude"><Input value={d.latitude} onChange={set("latitude")} type="number" placeholder="52.2558" /></Field>
-        <Field label="Longitude"><Input value={d.longitude} onChange={set("longitude")} type="number" placeholder="4.5567" /></Field>
-        <Field label="Photo score (1-5)"><Input value={d.photo_score} onChange={set("photo_score")} type="number" /></Field>
-        <Field label="Crowd score (1-5)"><Input value={d.crowd_score} onChange={set("crowd_score")} type="number" /></Field>
-        <Field label="Access type"><Select value={d.access_type} onChange={set("access_type")} options={ACCESS_OPTS} /></Field>
-        <Field label="Flower type"><Input value={d.flower_type} onChange={set("flower_type")} placeholder="tulip, narcis" /></Field>
-        <Field label="Best visit time"><Input value={d.best_visit_time} onChange={set("best_visit_time")} /></Field>
-        <Field label="Parking info"><Input value={d.parking_info} onChange={set("parking_info")} /></Field>
+        <Field label="Categorie"><Select value={d.category} onChange={set("category")} options={CATEGORIES} /></Field>
+        <Field label="Bloeistatus"><Select value={d.bloom_status} onChange={set("bloom_status")} options={BLOOM_OPTS} /></Field>
+        <Field label="Breedtegraad"><Input value={d.latitude} onChange={set("latitude")} type="number" placeholder="52.2558" /></Field>
+        <Field label="Lengtegraad"><Input value={d.longitude} onChange={set("longitude")} type="number" placeholder="4.5567" /></Field>
+        <Field label="Fotoscore (1-5)"><Input value={d.photo_score} onChange={set("photo_score")} type="number" /></Field>
+        <Field label="Drukte (1-5)"><Input value={d.crowd_score} onChange={set("crowd_score")} type="number" /></Field>
+        <Field label="Toegang"><Select value={d.access_type} onChange={set("access_type")} options={ACCESS_OPTS} /></Field>
+        <Field label="Bloemsoort"><Input value={d.flower_type} onChange={set("flower_type")} placeholder="tulip, narcis" /></Field>
+        <Field label="Beste bezoektijd"><Input value={d.best_visit_time} onChange={set("best_visit_time")} /></Field>
+        <Field label="Parkeren"><Input value={d.parking_info} onChange={set("parking_info")} /></Field>
       </div>
 
-      <Field label="Address"><Input value={d.address} onChange={set("address")} /></Field>
-      <Field label="Image URL"><Input value={d.image_url} onChange={set("image_url")} placeholder="https://…" /></Field>
+      <Field label="Adres"><Input value={d.address} onChange={set("address")} /></Field>
+      <Field label="Afbeeldings-URL"><Input value={d.image_url} onChange={set("image_url")} placeholder="https://…" /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Foto: naam fotograaf"><Input value={d.image_credit_name} onChange={set("image_credit_name")} placeholder="bijv. Lily" /></Field>
         <Field label="Foto: link fotograaf"><Input value={d.image_credit_url} onChange={set("image_credit_url")} placeholder="https://unsplash.com/@…" /></Field>
       </div>
-      <Field label="Short description"><Textarea value={d.short_description} onChange={set("short_description")} rows={2} /></Field>
-      <Field label="Full description"><Textarea value={d.full_description} onChange={set("full_description")} rows={4} /></Field>
+      <Field label="Korte beschrijving"><Textarea value={d.short_description} onChange={set("short_description")} rows={2} /></Field>
+      <Field label="Volledige beschrijving"><Textarea value={d.full_description} onChange={set("full_description")} rows={4} /></Field>
 
       {(d.category === "food" || d.opening_hours) && (
-        <Field label='Opening hours (JSON) — bijv. {"mon":["09:00","21:00"],"sun":null}'>
+        <Field label='Openingstijden (JSON) — bijv. {"mon":["09:00","21:00"],"sun":null}'>
           <Textarea
             value={typeof d.opening_hours === "object" && d.opening_hours !== null
               ? JSON.stringify(d.opening_hours, null, 2)
@@ -201,18 +204,18 @@ function LocationForm({
       )}
 
       <div className="flex gap-6">
-        <Toggle checked={!!d.is_featured} onChange={set("is_featured")} label="Featured" />
-        <Toggle checked={!!d.is_active}   onChange={set("is_active")}   label="Active"   />
+        <Toggle checked={!!d.is_featured} onChange={set("is_featured")} label="Uitgelicht" />
+        <Toggle checked={!!d.is_active}   onChange={set("is_active")}   label="Actief"   />
       </div>
 
       <div className="flex gap-2 pt-1">
         <button onClick={() => onSave(d)} disabled={busy || !d.title}
-          className="flex items-center gap-2 px-4 py-2 bg-rose-600 text-white text-sm font-bold rounded-xl
-                     hover:bg-rose-700 disabled:opacity-40 transition-all">
-          {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
+          className="flex items-center gap-2 px-4 py-2 bg-tulip-500 text-white text-sm font-bold rounded-xl
+                     hover:bg-tulip-600 disabled:opacity-40 transition-all">
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Opslaan
         </button>
         <button onClick={onCancel} className="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200">
-          Cancel
+          Annuleren
         </button>
       </div>
     </div>
@@ -273,15 +276,15 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
     }
     setSaving(false);
     if (res.error) { toast(res.error, "err"); return; }
-    toast(id ? "Location updated ✓" : "Location created ✓");
+    toast(id ? "Locatie bijgewerkt" : "Locatie aangemaakt");
     setEditing(null); setAdding(false); load();
   }
 
   async function handleDelete(id: string, title: string) {
-    if (!confirm(`Delete "${title}"?`)) return;
+    if (!confirm(`"${title}" verwijderen?`)) return;
     const res = await adminDeleteLocation(id);
     if (res.error) { toast(res.error, "err"); return; }
-    toast("Deleted"); load();
+    toast("Verwijderd"); load();
   }
 
   async function handleBloom(id: string, status: string) {
@@ -294,13 +297,13 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
     toast("Bloeistatus bijgewerkt");
   }
 
-  const CAT_META: Record<string, { emoji: string; label: string; color: string }> = {
-    flower_field: { emoji: "🌷", label: "Bollenvelden",    color: "bg-rose-50 text-rose-700 border-rose-200"     },
-    food:         { emoji: "🍴", label: "Horeca",          color: "bg-orange-50 text-orange-700 border-orange-200" },
-    attraction:   { emoji: "🏛",  label: "Attracties",     color: "bg-amber-50 text-amber-700 border-amber-200"   },
-    photo_spot:   { emoji: "📷", label: "Fotoplekken",     color: "bg-blue-50 text-blue-700 border-blue-200"     },
-    parking:      { emoji: "🅿️",  label: "Parkeren",       color: "bg-gray-50 text-gray-600 border-gray-200"     },
-    bike_rental:  { emoji: "🚲", label: "Fietsverhuur",    color: "bg-violet-50 text-violet-700 border-violet-200" },
+  const CAT_META: Record<string, { icon: LucideIcon; label: string; color: string }> = {
+    flower_field: { icon: Flower2, label: "Bollenvelden",    color: "bg-tulip-50 text-tulip-600 border-tulip-200"     },
+    food:         { icon: Utensils, label: "Horeca",          color: "bg-orange-50 text-orange-700 border-orange-200" },
+    attraction:   { icon: Landmark, label: "Attracties",     color: "bg-amber-50 text-amber-700 border-amber-200"   },
+    photo_spot:   { icon: Camera, label: "Fotoplekken",     color: "bg-blue-50 text-blue-700 border-blue-200"     },
+    parking:      { icon: SquareParking, label: "Parkeren",       color: "bg-gray-50 text-gray-600 border-gray-200"     },
+    bike_rental:  { icon: Bike, label: "Fietsverhuur",    color: "bg-violet-50 text-violet-700 border-violet-200" },
   };
   const CAT_ORDER = ["flower_field", "food", "attraction", "photo_spot", "parking", "bike_rental"];
 
@@ -329,7 +332,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
           <select
             value={loc.bloom_status ?? ""}
             onChange={(e) => handleBloom(loc.id, e.target.value)}
-            className="text-xs text-gray-900 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-rose-300"
+            className="text-xs text-gray-900 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-tulip-300"
           >
             <option value="">—</option>
             {BLOOM_OPTS.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -350,7 +353,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
           if (res.error) { setLocations(prev => prev.map(l => l.id === loc.id ? { ...l, is_featured: !next } : l)); toast(res.error, "err"); }
         }}
           className={`w-6 h-6 rounded-full border-2 flex items-center justify-center mx-auto transition-colors
-            ${loc.is_featured ? "bg-rose-500 border-rose-500 text-white" : "border-gray-300 hover:border-rose-400"}`}>
+            ${loc.is_featured ? "bg-tulip-500 border-tulip-500 text-white" : "border-gray-300 hover:border-tulip-400"}`}>
           {loc.is_featured && <Check size={11} />}
         </button>
       </td>
@@ -369,7 +372,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-1">
           <button onClick={() => { setEditing(loc); setAdding(false); window.scrollTo(0, 0); }}
-            className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+            className="p-1.5 text-gray-400 hover:text-tulip-500 hover:bg-tulip-50 rounded-lg transition-colors">
             <Pencil size={14} />
           </button>
           <button onClick={() => handleDelete(loc.id, loc.title)}
@@ -383,7 +386,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
 
   const CategoryTable = ({ cat, items }: { cat: string; items: Rec[] }) => {
     const [open, setOpen] = useState(true);
-    const meta = CAT_META[cat] ?? { emoji: "📍", label: cat, color: "bg-gray-50 text-gray-600 border-gray-200" };
+    const meta = CAT_META[cat] ?? { icon: MapPin, label: cat, color: "bg-gray-50 text-gray-600 border-gray-200" };
     return (
       <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
         {/* Sectie header */}
@@ -392,7 +395,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
           className="w-full flex items-center gap-3 px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors border-b border-gray-200"
         >
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${meta.color}`}>
-            {meta.emoji} {meta.label}
+            <meta.icon size={12} /> {meta.label}
           </span>
           <span className="text-xs text-gray-400 font-medium">{items.length} locaties</span>
           <span className="ml-auto text-gray-400">
@@ -407,7 +410,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
                 <tr className="text-xs uppercase tracking-wide text-gray-400 border-b border-gray-100">
                   <th className="px-4 py-2 text-left font-semibold">Naam</th>
                   <th className="px-4 py-2 text-left font-semibold">{cat === "flower_field" ? "Bloei" : "Status"}</th>
-                  <th className="px-4 py-2 text-center font-semibold">Featured</th>
+                  <th className="px-4 py-2 text-center font-semibold">Uitgelicht</th>
                   <th className="px-4 py-2 text-center font-semibold">Actief</th>
                   <th className="px-4 py-2 text-right font-semibold">Acties</th>
                 </tr>
@@ -427,10 +430,10 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
       {/* Toolbar */}
       <div className="flex items-center gap-2">
         <input value={search} onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search locations…" className={`${inputCls} flex-1`} />
+          placeholder="Zoek locaties…" className={`${inputCls} flex-1`} />
         <button onClick={() => { setAdding(true); setEditing(null); }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-rose-600 text-white text-sm font-bold rounded-xl hover:bg-rose-700 flex-shrink-0">
-          <Plus size={15} /> Add
+          className="flex items-center gap-1.5 px-3 py-2 bg-tulip-500 text-white text-sm font-bold rounded-xl hover:bg-tulip-600 flex-shrink-0">
+          <Plus size={15} /> Nieuw
         </button>
         <button onClick={load} className="p-2 text-gray-400 hover:text-gray-700">
           {isPending ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
@@ -447,7 +450,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
 
       {/* Groepen per categorie */}
       {filtered.length === 0 && (
-        <p className="text-center text-gray-400 py-8 text-sm">No locations found</p>
+        <p className="text-center text-gray-400 py-8 text-sm">Geen locaties gevonden</p>
       )}
       {Object.entries(grouped).map(([cat, items]) => (
         <CategoryTable key={cat} cat={cat} items={items} />
@@ -456,7 +459,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
         <CategoryTable cat="other" items={uncategorized} />
       )}
 
-      <p className="text-xs text-gray-400 text-right">{filtered.length} of {locations.length} locations</p>
+      <p className="text-xs text-gray-400 text-right">{filtered.length} van {locations.length} locaties</p>
     </div>
   );
 }
@@ -523,7 +526,7 @@ function RouteStopsEditor({ routeId, allLocations }: { routeId: string; allLocat
 
       {stops.map((stop, i) => (
         <div key={stop.id} className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
-          <span className="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0">
+          <span className="w-6 h-6 rounded-full bg-tulip-500 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0">
             {i + 1}
           </span>
           <span className="flex-1 text-sm font-medium text-gray-800 truncate">{stop.locations.title}</span>
@@ -547,14 +550,14 @@ function RouteStopsEditor({ routeId, allLocations }: { routeId: string; allLocat
       <div className="flex gap-2">
         <select value={addLocId} onChange={(e) => setAddLocId(e.target.value)}
           className={`${inputCls} flex-1 text-xs`}>
-          <option value="">Add stop…</option>
+          <option value="">Stop toevoegen…</option>
           {allLocations.filter((l) => !usedIds.has(l.id)).map((l) => (
             <option key={l.id} value={l.id}>{l.title}</option>
           ))}
         </select>
         <button onClick={addStop} disabled={!addLocId || busy}
-          className="px-3 py-2 bg-rose-100 text-rose-700 text-xs font-bold rounded-xl hover:bg-rose-200 disabled:opacity-40 flex items-center gap-1">
-          {busy ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} Add
+          className="px-3 py-2 bg-tulip-100 text-tulip-600 text-xs font-bold rounded-xl hover:bg-tulip-200 disabled:opacity-40 flex items-center gap-1">
+          {busy ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} Toevoegen
         </button>
       </div>
     </div>
@@ -574,21 +577,21 @@ function RouteForm({
   }, [d.title]);
 
   return (
-    <div className="bg-white border border-rose-100 rounded-2xl p-5 shadow-sm space-y-4">
-      <h3 className="font-extrabold text-gray-900">{d.id ? "Edit route" : "New route"}</h3>
+    <div className="bg-white border border-tulip-100 rounded-2xl p-5 shadow-sm space-y-4">
+      <h3 className="font-extrabold text-gray-900">{d.id ? "Route bewerken" : "Nieuwe route"}</h3>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Title *"><Input value={d.title} onChange={set("title")} /></Field>
+        <Field label="Titel *"><Input value={d.title} onChange={set("title")} /></Field>
         <Field label="Slug"><Input value={d.slug} onChange={set("slug")} /></Field>
-        <Field label="Route type"><Select value={d.route_type} onChange={set("route_type")} options={ROUTE_TYPES} /></Field>
-        <Field label="Duration (min)"><Input value={d.duration_minutes} onChange={set("duration_minutes")} type="number" /></Field>
-        <Field label="Distance (km)"><Input value={d.distance_km} onChange={set("distance_km")} type="number" /></Field>
-        <Field label="Cover image URL"><Input value={d.cover_image_url} onChange={set("cover_image_url")} placeholder="https://…" /></Field>
+        <Field label="Routetype"><Select value={d.route_type} onChange={set("route_type")} options={ROUTE_TYPES} /></Field>
+        <Field label="Duur (min)"><Input value={d.duration_minutes} onChange={set("duration_minutes")} type="number" /></Field>
+        <Field label="Afstand (km)"><Input value={d.distance_km} onChange={set("distance_km")} type="number" /></Field>
+        <Field label="Omslagfoto-URL"><Input value={d.cover_image_url} onChange={set("cover_image_url")} placeholder="https://…" /></Field>
         <Field label="Foto: naam fotograaf"><Input value={d.image_credit_name} onChange={set("image_credit_name")} placeholder="bijv. Lily" /></Field>
         <Field label="Foto: link fotograaf"><Input value={d.image_credit_url} onChange={set("image_credit_url")} placeholder="https://unsplash.com/@…" /></Field>
       </div>
 
-      <Field label="Description"><Textarea value={d.description} onChange={set("description")} rows={3} /></Field>
+      <Field label="Beschrijving"><Textarea value={d.description} onChange={set("description")} rows={3} /></Field>
 
       <div className="space-y-3 rounded-xl bg-gray-50 p-3">
         <p className="text-xs text-gray-500">Filters op de routespagina — zonder activiteit staat de route alleen onder &ldquo;Alle&rdquo;.</p>
@@ -603,8 +606,8 @@ function RouteForm({
       </div>
 
       <div className="flex gap-6">
-        <Toggle checked={!!d.is_featured} onChange={set("is_featured")} label="Featured" />
-        <Toggle checked={!!d.is_active}   onChange={set("is_active")}   label="Active"   />
+        <Toggle checked={!!d.is_featured} onChange={set("is_featured")} label="Uitgelicht" />
+        <Toggle checked={!!d.is_active}   onChange={set("is_active")}   label="Actief"   />
       </div>
 
       {d.id && (
@@ -612,17 +615,17 @@ function RouteForm({
       )}
       {!d.id && (
         <p className="text-xs text-gray-400 flex items-center gap-1.5">
-          <MapPin size={11} /> Save the route first, then you can add stops.
+          <MapPin size={11} /> Sla de route eerst op, daarna kun je stops toevoegen.
         </p>
       )}
 
       <div className="flex gap-2 pt-1">
         <button onClick={() => onSave(d)} disabled={busy || !d.title}
-          className="flex items-center gap-2 px-4 py-2 bg-rose-600 text-white text-sm font-bold rounded-xl hover:bg-rose-700 disabled:opacity-40 transition-all">
-          {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
+          className="flex items-center gap-2 px-4 py-2 bg-tulip-500 text-white text-sm font-bold rounded-xl hover:bg-tulip-600 disabled:opacity-40 transition-all">
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Opslaan
         </button>
         <button onClick={onCancel} className="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200">
-          Cancel
+          Annuleren
         </button>
       </div>
     </div>
@@ -676,22 +679,22 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
         setSaving(false);
         setAdding(false);
         setEditing({ ...clean, id: r.id });
-        toast("Route created ✓ — add stops below");
+        toast("Route aangemaakt — voeg hieronder stops toe");
         load();
         return;
       }
     }
     setSaving(false);
     if (res.error) { toast(res.error, "err"); return; }
-    toast("Route saved ✓");
+    toast("Route opgeslagen");
     setEditing(null); setAdding(false); load();
   }
 
   async function handleDelete(id: string, title: string) {
-    if (!confirm(`Delete "${title}"? This also removes all its stops.`)) return;
+    if (!confirm(`"${title}" verwijderen? De stops gaan ook weg.`)) return;
     const res = await adminDeleteRoute(id);
     if (res.error) { toast(res.error, "err"); return; }
-    toast("Deleted"); load();
+    toast("Verwijderd"); load();
   }
 
   return (
@@ -699,8 +702,8 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
       <div className="flex items-center gap-2">
         <h2 className="text-sm font-bold text-gray-600 flex-1">{routes.length} routes</h2>
         <button onClick={() => { setAdding(true); setEditing(null); }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-rose-600 text-white text-sm font-bold rounded-xl hover:bg-rose-700">
-          <Plus size={15} /> Add
+          className="flex items-center gap-1.5 px-3 py-2 bg-tulip-500 text-white text-sm font-bold rounded-xl hover:bg-tulip-600">
+          <Plus size={15} /> Nieuw
         </button>
         <button onClick={load} className="p-2 text-gray-400 hover:text-gray-700">
           {isPending ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
@@ -714,17 +717,17 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
         <table className="w-full text-sm min-w-[600px]">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-              <th className="px-4 py-3 text-left font-semibold">Title</th>
+              <th className="px-4 py-3 text-left font-semibold">Titel</th>
               <th className="px-4 py-3 text-left font-semibold">Type</th>
-              <th className="px-4 py-3 text-left font-semibold">Distance / Time</th>
-              <th className="px-4 py-3 text-center font-semibold">Featured</th>
-              <th className="px-4 py-3 text-center font-semibold">Active</th>
-              <th className="px-4 py-3 text-right font-semibold">Actions</th>
+              <th className="px-4 py-3 text-left font-semibold">Afstand / tijd</th>
+              <th className="px-4 py-3 text-center font-semibold">Uitgelicht</th>
+              <th className="px-4 py-3 text-center font-semibold">Actief</th>
+              <th className="px-4 py-3 text-right font-semibold">Acties</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {routes.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400 text-sm">No routes yet</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400 text-sm">Nog geen routes</td></tr>
             )}
             {routes.map((r) => (
               <tr key={r.id} className="hover:bg-gray-50 transition-colors">
@@ -747,7 +750,7 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
                     if (res.error) { setRoutes(prev => prev.map(x => x.id === r.id ? { ...x, is_featured: !next } : x)); toast(res.error, "err"); }
                   }}
                     className={`w-6 h-6 rounded-full border-2 flex items-center justify-center mx-auto transition-colors
-                      ${r.is_featured ? "bg-rose-500 border-rose-500 text-white" : "border-gray-300 hover:border-rose-400"}`}>
+                      ${r.is_featured ? "bg-tulip-500 border-tulip-500 text-white" : "border-gray-300 hover:border-tulip-400"}`}>
                     {r.is_featured && <Check size={11} />}
                   </button>
                 </td>
@@ -766,7 +769,7 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
                     <button onClick={() => { setEditing(r); setAdding(false); window.scrollTo(0, 0); }}
-                      className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                      className="p-1.5 text-gray-400 hover:text-tulip-500 hover:bg-tulip-50 rounded-lg transition-colors">
                       <Pencil size={14} />
                     </button>
                     <button onClick={() => handleDelete(r.id, r.title)}
@@ -787,9 +790,9 @@ function RoutesSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
 // ─── Home / Featured section ──────────────────────────────────────────────────
 
 const HOME_SECTIONS = [
-  { key: "best_blooms",  label: "🌸 Beste bloei",  hint: "Automatisch: locaties met bloom_status peak of blooming" },
-  { key: "recommended",  label: "⭐ Aanbevolen",    hint: "Automatisch: op basis van onboarding-voorkeuren" },
-  { key: "photo_spots",  label: "📸 Fotoplekken",   hint: "Automatisch: locaties met categorie photo_spot" },
+  { key: "best_blooms",  label: "Beste bloei",  hint: "Automatisch: locaties met bloom_status peak of blooming" },
+  { key: "recommended",  label: "Aanbevolen",  hint: "Automatisch: op basis van onboarding-voorkeuren" },
+  { key: "photo_spots",  label: "Fotoplekken",  hint: "Automatisch: locaties met categorie photo_spot" },
 ] as const;
 type SectionKey = typeof HOME_SECTIONS[number]["key"];
 
@@ -827,7 +830,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
     try {
       const res = await adminSetHomepagePicks(section, ids);
       if (res.error) toast("Opslaan mislukt: " + res.error, "err");
-      else toast("Opgeslagen ✓");
+      else toast("Opgeslagen");
     } catch (e) {
       console.error("adminSetHomepagePicks fout:", e);
       toast("Opslaan mislukt", "err");
@@ -865,7 +868,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
 
   async function toggleFeatured(id: string, current: boolean) {
     await adminSetFeatured("routes", id, !current);
-    toast(!current ? "Featured" : "Niet meer featured");
+    toast(!current ? "Uitgelicht" : "Niet meer uitgelicht");
     const rts = await adminGetRoutes();
     setRoutes(rts);
   }
@@ -897,7 +900,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
       <div>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-extrabold text-gray-700 uppercase tracking-wide">
-            🏠 Locaties per sectie
+            <Home size={14} className="inline -mt-0.5 mr-1.5" />Locaties per sectie
           </h3>
           {saving && <p className="text-xs text-gray-400 flex items-center gap-1"><Loader2 size={11} className="animate-spin" /> Opslaan…</p>}
         </div>
@@ -911,14 +914,14 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
               onClick={() => { setActiveSection(s.key); setShowPicker(false); setSearchQuery(""); }}
               className={`px-3 py-1.5 rounded-xl text-sm font-semibold transition-all ${
                 activeSection === s.key
-                  ? "bg-rose-600 text-white shadow-sm"
+                  ? "bg-tulip-500 text-white shadow-sm"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               {s.label}
               {picks[s.key].length > 0 && (
                 <span className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                  activeSection === s.key ? "bg-white/25 text-white" : "bg-rose-100 text-rose-600"
+                  activeSection === s.key ? "bg-white/25 text-white" : "bg-tulip-100 text-tulip-500"
                 }`}>
                   {picks[s.key].length}
                 </span>
@@ -929,7 +932,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
 
         {/* Fallback hint */}
         <p className="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
-          <span className="text-gray-300">ℹ</span>
+          <Info size={12} className="text-gray-300" />
           {currentPickIds.length === 0
             ? <span><strong className="text-gray-500">Automatisch</strong> — {section.hint}</span>
             : <span>{currentPickIds.length} locatie{currentPickIds.length !== 1 ? "s" : ""} handmatig geselecteerd</span>
@@ -973,7 +976,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={loc.image_url} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
               ) : (
-                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0 text-lg">🌷</div>
+                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0"><ImageOff size={16} className="text-gray-300" /></div>
               )}
 
               {/* Info */}
@@ -1001,7 +1004,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
           <button
             type="button"
             onClick={() => setShowPicker(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-rose-600 border-2 border-dashed border-rose-200 rounded-xl hover:border-rose-400 hover:bg-rose-50 transition-all w-full justify-center"
+            className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-tulip-500 border-2 border-dashed border-tulip-200 rounded-xl hover:border-tulip-400 hover:bg-tulip-50 transition-all w-full justify-center"
           >
             <Plus size={15} /> Locatie toevoegen
           </button>
@@ -1032,14 +1035,14 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
                     onClick={() => !already && addPick(loc.id)}
                     disabled={already}
                     className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
-                      already ? "opacity-40 cursor-default" : "hover:bg-rose-50"
+                      already ? "opacity-40 cursor-default" : "hover:bg-tulip-50"
                     }`}
                   >
                     {loc.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={loc.image_url} alt="" className="w-8 h-8 rounded-lg object-cover flex-shrink-0" />
                     ) : (
-                      <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0 text-base">🌷</div>
+                      <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0"><ImageOff size={14} className="text-gray-300" /></div>
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-gray-900 truncate">{loc.title}</p>
@@ -1047,7 +1050,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
                     </div>
                     {already
                       ? <Check size={13} className="text-gray-300 flex-shrink-0" />
-                      : <Plus size={13} className="text-rose-400 flex-shrink-0" />
+                      : <Plus size={13} className="text-tulip-400 flex-shrink-0" />
                     }
                   </button>
                 );
@@ -1065,7 +1068,7 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
           className="w-full flex items-center justify-between mb-3"
         >
           <h3 className="text-sm font-extrabold text-gray-700 uppercase tracking-wide">
-            🗺 Featured routes ({routes.filter((r) => r.is_featured).length})
+            <Map size={14} className="inline -mt-0.5 mr-1.5" />Uitgelichte routes ({routes.filter((r) => r.is_featured).length})
           </h3>
           <ChevronDown
             size={16}
@@ -1080,14 +1083,14 @@ function HomeSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => v
                 <input
                   type="checkbox" checked={!!route.is_featured}
                   onChange={() => toggleFeatured(route.id, route.is_featured)}
-                  className="w-4 h-4 accent-rose-600 rounded"
+                  className="w-4 h-4 accent-tulip-500 rounded"
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{route.title}</p>
                   <p className="text-xs text-gray-400">{route.route_type} · {route.distance_km ? `${route.distance_km} km` : "—"}</p>
                 </div>
                 {route.is_featured && (
-                  <span className="text-[10px] font-bold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full">Featured</span>
+                  <span className="text-[10px] font-bold bg-tulip-100 text-tulip-500 px-2 py-0.5 rounded-full">Uitgelicht</span>
                 )}
               </label>
             ))}
@@ -1117,26 +1120,30 @@ function LoginGate({ onLogin }: { onLogin: () => void }) {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
       <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
         <div className="text-center mb-8">
-          <span className="text-5xl">🌷</span>
-          <h1 className="text-2xl font-extrabold text-gray-900 mt-3">TulipDay Admin</h1>
-          <p className="text-sm text-gray-400 mt-1">Enter your admin password</p>
+          {/* logo.png heeft veel transparante rand: zelfde uitsnede als op Home */}
+          <div className="relative h-[57px] w-[184px] mx-auto">
+            <Image src="/logo.png" alt="TulipDay" width={334} height={223} priority
+                   className="pointer-events-none absolute left-[-68px] top-[-78px] w-[334px] max-w-none h-auto" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-gray-900 mt-3">Admin</h1>
+          <p className="text-sm text-gray-400 mt-1">Vul het admin-wachtwoord in</p>
         </div>
         <form onSubmit={handle} className="space-y-4">
           <input
             type="password" value={pwd} onChange={(e) => setPwd(e.target.value)}
-            placeholder="Password" autoFocus
+            placeholder="Wachtwoord" autoFocus
             className={`${inputCls} ${error ? "border-red-400 bg-red-50" : ""}`}
           />
           {error && (
             <p className="text-xs text-red-600 flex items-center gap-1.5">
-              <AlertCircle size={12} /> Incorrect password
+              <AlertCircle size={12} /> Onjuist wachtwoord
             </p>
           )}
           <button type="submit" disabled={busy || !pwd}
-            className="w-full py-3 bg-rose-600 text-white font-bold rounded-xl hover:bg-rose-700
+            className="w-full py-3 bg-tulip-500 text-white font-bold rounded-xl hover:bg-tulip-600
                        disabled:opacity-40 transition-all flex items-center justify-center gap-2">
             {busy ? <Loader2 size={16} className="animate-spin" /> : null}
-            Login
+            Inloggen
           </button>
         </form>
       </div>
@@ -1269,7 +1276,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
             <option value="">Geen status</option>
           </select>
           <button onClick={handleBulkUpdate} disabled={selected.size === 0}
-            className="px-3 py-2 bg-rose-600 text-white text-sm font-bold rounded-xl hover:bg-rose-700 disabled:opacity-40 whitespace-nowrap transition-colors">
+            className="px-3 py-2 bg-tulip-500 text-white text-sm font-bold rounded-xl hover:bg-tulip-600 disabled:opacity-40 whitespace-nowrap transition-colors">
             Zet {selected.size > 0 ? `(${selected.size})` : "selectie"}
           </button>
           <button onClick={selectAll} className="px-3 py-2 bg-gray-100 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-200 transition-colors">
@@ -1279,7 +1286,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
       </div>
 
       {/* Statusoverzicht */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {BLOOM_OPTS_NL.map(opt => {
           const count = (grouped[opt.value] ?? []).length;
           return (
@@ -1292,7 +1299,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 size={28} className="text-rose-400 animate-spin" /></div>
+        <div className="flex justify-center py-12"><Loader2 size={28} className="text-tulip-400 animate-spin" /></div>
       ) : (
         <div className="space-y-6">
           {bloomOrder.filter(s => (grouped[s] ?? []).length > 0).map(statusKey => (
@@ -1307,11 +1314,11 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
                     key={loc.id}
                     onClick={() => toggleSelect(loc.id)}
                     className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors
-                      ${selected.has(loc.id) ? "bg-rose-50" : "hover:bg-gray-50"}`}
+                      ${selected.has(loc.id) ? "bg-tulip-50" : "hover:bg-gray-50"}`}
                   >
                     {/* Checkbox */}
                     <div className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center transition-colors
-                      ${selected.has(loc.id) ? "bg-rose-600 border-rose-600" : "border-gray-300"}`}>
+                      ${selected.has(loc.id) ? "bg-tulip-500 border-tulip-500" : "border-gray-300"}`}>
                       {selected.has(loc.id) && <Check size={10} className="text-white" />}
                     </div>
 
@@ -1323,7 +1330,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
                       value={loc.bloom_status ?? ""}
                       onClick={e => e.stopPropagation()}
                       onChange={e => handleSingleUpdate(loc.id, e.target.value)}
-                      className="text-xs text-gray-900 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-rose-300"
+                      className="text-xs text-gray-900 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-tulip-300"
                     >
                       {BLOOM_OPTS_NL.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                       <option value="">Geen status</option>
@@ -1454,7 +1461,7 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
           >
             {s.label}
             {s.id === "pending" && pendingCount > 0 && (
-              <span className="bg-rose-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+              <span className="bg-tulip-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
                 {pendingCount}
               </span>
             )}
@@ -1463,10 +1470,10 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 size={28} className="text-rose-400 animate-spin" /></div>
+        <div className="flex justify-center py-12"><Loader2 size={28} className="text-tulip-400 animate-spin" /></div>
       ) : photos.length === 0 ? (
         <div className="text-center py-12 text-gray-400">
-          <p className="text-4xl mb-3">📭</p>
+          <Inbox size={36} className="mx-auto mb-3 text-gray-300" />
           <p className="text-sm font-medium">Geen foto&apos;s met status &ldquo;{activeStatus}&rdquo;</p>
         </div>
       ) : (
@@ -1479,7 +1486,7 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
                 key={photo.id}
                 onClick={() => setActivePhotoIdx(idx)}
                 className={`relative rounded-2xl overflow-hidden border-2 cursor-pointer transition-all
-                  ${isActive ? "border-rose-500 shadow-lg scale-[1.02]" : "border-transparent hover:border-gray-200"}`}
+                  ${isActive ? "border-tulip-500 shadow-lg scale-[1.02]" : "border-transparent hover:border-gray-200"}`}
               >
                 {/* Thumbnail */}
                 {photo.public_url ? (
@@ -1506,7 +1513,7 @@ function PhotosSection({ toast }: { toast: (msg: string, type?: "ok" | "err") =>
                   )}
                   {photo.bloom_confirmed && (
                     <span className="inline-block bg-tulip-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full mt-1">
-                      🌷 Bloei bevestigd
+                      Bloei bevestigd
                     </span>
                   )}
                 </div>
@@ -1578,7 +1585,7 @@ const STAT_CARDS: { key: keyof AdminStats["counts"]; label: string; color: strin
   { key: "swipe_right",       label: "Swipe rechts",        color: "text-green-600"  },
   { key: "save",              label: "Opgeslagen",          color: "text-amber-600"  },
   { key: "share",             label: "Gedeeld",             color: "text-purple-600" },
-  { key: "photo_upload",      label: "Foto-uploads",        color: "text-rose-600"   },
+  { key: "photo_upload",      label: "Foto-uploads",        color: "text-tulip-500"   },
   { key: "nav_start",         label: "Navigatie gestart",   color: "text-gray-800"   },
   { key: "nav_finish",        label: "Navigatie afgerond",  color: "text-gray-800"   },
   { key: "website_click",     label: "Website geopend",     color: "text-gray-800"   },
@@ -1652,15 +1659,15 @@ function AnalyticsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
 
 // ─── Main dashboard ───────────────────────────────────────────────────────────
 
-const TABS: { id: Tab; label: string; emoji: string }[] = [
-  { id: "locations", label: "Locations", emoji: "📍" },
-  { id: "routes",    label: "Routes",    emoji: "🗺"  },
-  { id: "home",      label: "Home",      emoji: "⭐"  },
-  { id: "bloom",     label: "Bloei",     emoji: "🌷"  },
-  { id: "photos",    label: "Foto's",    emoji: "📸"  },
-  { id: "images",    label: "Afbeeldingen", emoji: "🖼" },
-  { id: "partners",  label: "Partners",  emoji: "🤝"  },
-  { id: "analytics", label: "Stats",     emoji: "📊"  },
+const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: "locations", label: "Locaties",     icon: MapPin    },
+  { id: "routes",    label: "Routes",       icon: Map       },
+  { id: "home",      label: "Home",         icon: Star      },
+  { id: "bloom",     label: "Bloei",        icon: Flower2   },
+  { id: "photos",    label: "Foto's",       icon: Camera    },
+  { id: "images",    label: "Afbeeldingen", icon: Images    },
+  { id: "partners",  label: "Partners",     icon: Handshake },
+  { id: "analytics", label: "Stats",        icon: BarChart3 },
 ];
 
 export default function AdminPage() {
@@ -1692,30 +1699,33 @@ export default function AdminPage() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl">🌷</span>
-            <span className="font-extrabold text-gray-900 text-base">TulipDay Admin</span>
+            <div className="relative h-[34px] w-[110px]">
+              <Image src="/logo.png" alt="TulipDay" width={200} height={134}
+                     className="pointer-events-none absolute left-[-41px] top-[-47px] w-[200px] max-w-none h-auto" />
+            </div>
+            <span className="font-extrabold text-gray-900 text-base">Admin</span>
           </div>
           <button
             onClick={async () => { await adminLogout(); setAuthed(false); }}
             className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 font-semibold transition-colors"
           >
-            <LogOut size={14} /> Logout
+            <LogOut size={14} /> Uitloggen
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="max-w-5xl mx-auto px-5 flex gap-0 border-t border-gray-100">
+        <div className="max-w-5xl mx-auto px-3 flex gap-0 border-t border-gray-100 overflow-x-auto [scrollbar-width:none]">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-1.5 px-5 py-3 text-sm font-bold border-b-2 transition-colors
+              className={`flex flex-shrink-0 items-center gap-1.5 px-3 sm:px-4 py-3 text-sm font-bold whitespace-nowrap border-b-2 transition-colors
                 ${tab === t.id
-                  ? "border-rose-600 text-rose-600"
+                  ? "border-tulip-500 text-tulip-500"
                   : "border-transparent text-gray-400 hover:text-gray-700"
                 }`}
             >
-              {t.emoji} {t.label}
+              <t.icon size={15} /> {t.label}
             </button>
           ))}
         </div>

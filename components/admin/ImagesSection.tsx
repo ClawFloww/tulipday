@@ -105,7 +105,7 @@ export function ImagesSection({ toast }: { toast: Toast }) {
     setItems((prev) => prev.map((i) =>
       i.id === item.id ? { ...i, creditName: name.trim() || null, creditUrl: url.trim() || null } : i
     ));
-    toast("Bronvermelding opgeslagen ✓");
+    toast("Bronvermelding opgeslagen");
     return true;
   }
 
@@ -125,7 +125,7 @@ export function ImagesSection({ toast }: { toast: Toast }) {
       if (res.error || !res.url) { toast(res.error ?? "Upload mislukt", "err"); return; }
 
       applyUrl(item, res.url);
-      toast(`${item.title} ✓`);
+      toast(`${item.title}`);
     } catch (e) {
       toast(e instanceof Error ? e.message : "Upload mislukt", "err");
     } finally {
@@ -141,7 +141,7 @@ export function ImagesSection({ toast }: { toast: Toast }) {
     setBusyId(null);
     if (res.error) { toast(res.error, "err"); return; }
     applyUrl(item, url.trim());
-    toast("URL opgeslagen ✓");
+    toast("URL opgeslagen");
   }
 
   return (
@@ -189,7 +189,7 @@ export function ImagesSection({ toast }: { toast: Toast }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Zoek op titel of slug…"
             className="w-full pl-9 pr-3 py-2 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl
-                       focus:outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 transition"
+                       focus:outline-none focus:ring-2 focus:ring-tulip-300 focus:border-tulip-400 transition"
           />
         </div>
       </div>
@@ -197,7 +197,7 @@ export function ImagesSection({ toast }: { toast: Toast }) {
       {/* Lijst */}
       {loading ? (
         <div className="flex justify-center py-16">
-          <Loader2 size={28} className="animate-spin text-rose-400" />
+          <Loader2 size={28} className="animate-spin text-tulip-400" />
         </div>
       ) : visible.length === 0 ? (
         <p className="text-center text-sm text-gray-400 py-16">Niets gevonden in deze selectie.</p>
@@ -256,7 +256,7 @@ function ImageRow({
       onDragLeave={() => setOver(false)}
       onDrop={handleDrop}
       className={`flex items-center gap-3 p-3 bg-white border rounded-2xl transition-all
-        ${over ? "border-rose-400 ring-2 ring-rose-200" : "border-gray-200"}`}
+        ${over ? "border-tulip-400 ring-2 ring-tulip-200" : "border-gray-200"}`}
     >
       {/* Thumbnail */}
       <div className="relative w-24 h-16 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100">
@@ -270,7 +270,7 @@ function ImageRow({
         )}
         {busy && (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-            <Loader2 size={18} className="animate-spin text-rose-500" />
+            <Loader2 size={18} className="animate-spin text-tulip-500" />
           </div>
         )}
       </div>
@@ -299,7 +299,7 @@ function ImageRow({
             <span className="text-[11px] text-gray-400">{item.group}</span>
           )}
           {!item.imageUrl && (
-            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-tulip-50 text-tulip-600">
               geen afbeelding
             </span>
           )}
@@ -342,8 +342,8 @@ function ImageRow({
         <button
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl
-                     hover:bg-rose-700 disabled:opacity-40 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-tulip-500 rounded-xl
+                     hover:bg-tulip-600 disabled:opacity-40 transition-colors"
         >
           <Upload size={13} /> {item.imageUrl ? "Vervang" : "Upload"}
         </button>
@@ -372,15 +372,15 @@ function ImageRow({
         <input
           value={creditName} onChange={(e) => setCreditName(e.target.value)} autoFocus
           placeholder="Naam fotograaf" aria-label="Naam fotograaf"
-          className="flex-1 min-w-[140px] px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300"
+          className="flex-1 min-w-[140px] px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-tulip-300"
         />
         <input
           value={creditUrl} onChange={(e) => setCreditUrl(e.target.value)}
           placeholder="https://unsplash.com/@…" aria-label="Link fotograaf"
-          className="flex-[2] min-w-[180px] px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-300"
+          className="flex-[2] min-w-[180px] px-3 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-tulip-300"
         />
         <button type="submit" disabled={busy}
-          className="px-3 py-2 text-xs font-bold text-white bg-rose-600 rounded-xl hover:bg-rose-700 disabled:opacity-40">
+          className="px-3 py-2 text-xs font-bold text-white bg-tulip-500 rounded-xl hover:bg-tulip-600 disabled:opacity-40">
           Opslaan
         </button>
         <button type="button" onClick={() => setEditCredit(false)}
@@ -396,7 +396,7 @@ function ImageRow({
 // ─── Filterpil ────────────────────────────────────────────────────────────────
 
 const TONES: Record<string, { on: string; off: string }> = {
-  rose:  { on: "bg-rose-600 text-white",   off: "bg-rose-50 text-rose-700 hover:bg-rose-100"    },
+  rose:  { on: "bg-tulip-500 text-white",   off: "bg-tulip-50 text-tulip-600 hover:bg-tulip-100"    },
   amber: { on: "bg-amber-500 text-white",  off: "bg-amber-50 text-amber-700 hover:bg-amber-100" },
   green: { on: "bg-green-600 text-white",  off: "bg-green-50 text-green-700 hover:bg-green-100" },
   gray:  { on: "bg-gray-800 text-white",   off: "bg-gray-100 text-gray-600 hover:bg-gray-200"   },
