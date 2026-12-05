@@ -82,18 +82,8 @@ export function useCorsoPhotos() {
     setPhotos((prev) =>
       prev.map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p)),
     );
-    // DB: haal huidige waarde op en verhoog
-    const { data } = await supabase
-      .from("corso_photos")
-      .select("likes")
-      .eq("id", id)
-      .single();
-    if (data) {
-      await supabase
-        .from("corso_photos")
-        .update({ likes: (data as { likes: number }).likes + 1 })
-        .eq("id", id);
-    }
+    // DB: atomisch +1 via functie (directe UPDATE mag niet meer, zie migratie 20261205000006)
+    await supabase.rpc("like_corso_photo", { p_id: id });
   }, []);
 
   // ── Foto melden ──
@@ -101,10 +91,7 @@ export function useCorsoPhotos() {
     // Meteen verbergen uit feed
     setPhotos((prev) => prev.filter((p) => p.id !== id));
     setTotalCount((c) => Math.max(0, c - 1));
-    await supabase
-      .from("corso_photos")
-      .update({ is_reported: true })
-      .eq("id", id);
+    await supabase.rpc("report_corso_photo", { p_id: id });
   }, []);
 
   // ── Init: fetch + realtime ──
