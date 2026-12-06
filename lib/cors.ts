@@ -17,7 +17,7 @@ export function withCors(req: NextRequest, res: NextResponse): NextResponse {
 export function corsPreflight(req: NextRequest): NextResponse {
   const res = withCors(req, new NextResponse(null, { status: 204 }));
   res.headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-  res.headers.set("Access-Control-Allow-Headers", "Content-Type");
+  res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.headers.set("Access-Control-Max-Age", "86400");
   return res;
 }

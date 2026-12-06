@@ -50,8 +50,7 @@ describe("parseScanResult", () => {
   });
 
   it("weigert een antwoord zonder commonName", () => {
-    const { commonName: _omit, ...rest } = valid;
-    expect(parseScanResult(JSON.stringify(rest))).toBeNull();
+    expect(parseScanResult(JSON.stringify({ ...valid, commonName: undefined }))).toBeNull();
   });
 
   it("weigert een onbekende betrouwbaarheid", () => {

@@ -1,8 +1,8 @@
 -- ============================================================
 -- Bloemenscanner: daglimiet per gebruiker
 -- ============================================================
--- De API-route /api/flower-scan roept log_flower_scan() aan namens de
--- gebruiker (ook anonieme app-accounts) vóór elke herkenning:
+-- De API-route /api/flower-scan (service role) roept log_flower_scan(user)
+-- aan vóór elke herkenning, voor elke gebruiker (ook anonieme app-accounts):
 --   • max. 10 scans per gebruiker per 24 uur → 'too_many_scans'
 --   • anders wordt de scan geteld → 'ok'
 -- We bewaren alleen wie en wanneer, nooit de foto. Rijen ouder dan
@@ -21,14 +21,14 @@ create index if not exists flower_scans_user_created_idx
 -- alleen via de functie hieronder.
 alter table public.flower_scans enable row level security;
 
-create or replace function public.log_flower_scan()
+create or replace function public.log_flower_scan(p_user uuid)
 returns text
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_user uuid := auth.uid();
+  v_user uuid := p_user;
 begin
   if v_user is null then
     raise exception 'not_authenticated' using errcode = '28000';
@@ -46,8 +46,9 @@ begin
 end;
 $$;
 
-revoke all on function public.log_flower_scan() from public, anon;
-grant execute on function public.log_flower_scan() to authenticated;
+-- Alleen de server (service role) mag tellen; clients niet.
+revoke all on function public.log_flower_scan(uuid) from public, anon, authenticated;
+grant execute on function public.log_flower_scan(uuid) to service_role;
 
 -- Elke nacht oude tellingen wissen; eerst een eventuele oude versie weghalen
 select cron.unschedule(jobid) from cron.job where jobname = 'flower-scans-opruimen';
