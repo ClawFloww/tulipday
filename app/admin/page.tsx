@@ -175,7 +175,9 @@ function LocationForm({
         <Field label="Bloeistatus"><Select value={d.bloom_status} onChange={set("bloom_status")} options={BLOOM_OPTS} /></Field>
         <Field label="Breedtegraad"><Input value={d.latitude} onChange={set("latitude")} type="number" placeholder="52.2558" /></Field>
         <Field label="Lengtegraad"><Input value={d.longitude} onChange={set("longitude")} type="number" placeholder="4.5567" /></Field>
-        <Field label="Fotoscore (1-5)"><Input value={d.photo_score} onChange={set("photo_score")} type="number" /></Field>
+        {d.category !== "food" && (
+          <Field label="Fotoscore (1-5)"><Input value={d.photo_score} onChange={set("photo_score")} type="number" /></Field>
+        )}
         <Field label="Drukte (1-5)"><Input value={d.crowd_score} onChange={set("crowd_score")} type="number" /></Field>
         <Field label="Toegang"><Select value={d.access_type} onChange={set("access_type")} options={ACCESS_OPTS} /></Field>
         <Field label="Bloemsoort"><Input value={d.flower_type} onChange={set("flower_type")} placeholder="tulip, narcis" /></Field>
@@ -253,7 +255,9 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
       ...data,
       latitude:    data.latitude    !== "" ? parseFloat(data.latitude)    : null,
       longitude:   data.longitude   !== "" ? parseFloat(data.longitude)   : null,
-      photo_score: data.photo_score !== "" ? parseInt(data.photo_score)   : null,
+      // Horeca heeft geen fotoscore (CHECK locations_food_no_photo_score)
+      photo_score: data.category !== "food" && data.photo_score !== "" && data.photo_score != null
+        ? parseInt(data.photo_score) : null,
       crowd_score: data.crowd_score !== "" ? parseInt(data.crowd_score)   : null,
       bloom_status:  data.bloom_status  || null,
       category:      data.category      || null,
