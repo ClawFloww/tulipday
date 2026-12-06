@@ -100,7 +100,7 @@ npm run release:android  # Next build → cap sync → opent Android Studio
 
 ## Store listing teksten
 
-Bijgewerkt op 5 december 2026. Geen emoji, geen merknamen van anderen (dus geen Keukenhof of Tinder:
+Bijgewerkt op 6 december 2026 (bollenvelden → bloemenvelden). Geen emoji, geen merknamen van anderen (dus geen Keukenhof of Tinder:
 richtlijn 2.3.7) en geen woord over de seizoenspas of de website-betaling (richtlijn 3.1.1).
 Limieten tussen haakjes; de huidige lengte staat erachter.
 
@@ -122,7 +122,7 @@ Limieten tussen haakjes; de huidige lengte staat erachter.
 
 ### Nederlands
 
-**Ondertitel (30)** — 28
+**Ondertitel (30)** — 29
 ```
 Bloemenvelden, bloei & routes
 ```
@@ -167,9 +167,9 @@ In zes talen: Nederlands, Engels, Duits, Frans, Spaans en Chinees. Je hebt geen 
 
 ### English (U.K.)
 
-**Subtitle (30)**
+**Subtitle (30)** — 29
 ```
-Tulip fields, bloom & routes
+Flower fields, bloom & routes
 ```
 
 **Promotional text (170)**
@@ -223,12 +223,12 @@ Available in six languages: Dutch, English, German, French, Spanish and Chinese.
 | Website | `https://tulipday.online` |
 | Privacybeleid | `https://tulipday.online/privacy` |
 
-**Korte beschrijving (80)**: nl (71) en en (75)
+**Korte beschrijving (80)**: nl (72) en en (76)
 ```
 Zie wat er bloeit, plan je dag en fiets of wandel langs de bloemenvelden
 ```
 ```
-See what is blooming, plan your day and cycle or walk past the tulip fields
+See what is blooming, plan your day and cycle or walk past the flower fields
 ```
 
 **Volledige beschrijving (4000)**: dezelfde tekst als bij App Store Connect hieronder (Nederlands en English).
