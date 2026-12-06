@@ -27,7 +27,7 @@ Zie `ARCHITECTURE.md` voor een volledig overzicht van de codebase.
 ## Brand
 
 - **Primaire kleur**: `#E8102A` — tulpenrood. Dit is rood, **nooit roze (`#E8527A` is fout)**. Gebruik altijd `bg-tulip-500` of `var(--color-primary)`.
-- **Logo**: glanzende rode tulp op rode afgeronde achtergrond, witte "TulipDay" tekst. Gebruik geen generieke bloemen-emoji als plaatshouder.
+- **Logo**: glanzende rode tulp op rode afgeronde achtergrond, witte "TulipDay" tekst. Gebruik geen generieke bloemen-emoji als plaatshouder. App-pictogram: bron is `assets/icon-tulip.svg` (vierkant, zonder afgeronde hoeken; iOS en Android ronden zelf af). Wijzig je die, genereer dan alle formaten opnieuw (iOS AppIcon, Android mipmaps, `store-assets/android/icon-512.png`).
 - **Toon**: vriendelijk, toegankelijk, Nederlands. Alle UI-copy in het Nederlands.
 - **Dark mode**: volledig ondersteund via `.dark` class op `<html>`. Gebruik altijd CSS vars (`var(--color-surface)`, `var(--color-text)`) voor achtergrond en tekst, nooit hardcoded licht/donker kleuren.
 
