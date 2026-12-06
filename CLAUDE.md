@@ -177,7 +177,7 @@ import type { Route, Location } from "@/lib/types";
 
 ### Supabase queries
 - Gebruik altijd de lazy singleton: `import { supabase } from "@/lib/supabase"`.
-- Server actions in `app/admin/actions.ts` gebruiken `getAdminClient()` (service role) — nooit de publieke client in server actions.
+- Server actions in `app/admin/` en route handlers in `app/api/` gebruiken `createAdminClient()` uit `lib/supabase-admin.ts` (service role) — nooit de publieke client in server actions.
 - Voeg altijd `.eq("is_active", true)` toe bij queries op `locations` en `routes`.
 
 ### Coördinaten

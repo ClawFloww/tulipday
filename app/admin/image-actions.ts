@@ -3,12 +3,11 @@
 // Server actions voor de Afbeeldingen-tab in het admin-paneel.
 //
 // De upload loopt bewust via een server action met de service-role client:
-// het admin-paneel draait client-side op de anon key (zie supabase-admin-client),
-// en de storage-policies op `location-images` staan geen anonieme insert toe.
+// de browser heeft alleen de anon key, en de storage-policies op `location-images` staan geen anonieme insert toe.
 // De browser comprimeert de foto eerst, hier gaat alleen de kant-en-klare
 // JPEG naar Storage.
 
-import { getAdminClient } from "@/lib/supabase-admin-client";
+import { createAdminClient } from "@/lib/supabase-admin";
 import { requireAdmin } from "@/lib/adminAuth";
 
 const BUCKET = "location-images";
@@ -34,7 +33,7 @@ export interface ImageAuditItem {
 
 export async function adminGetImageAudit(): Promise<ImageAuditItem[]> {
   requireAdmin();
-  const sb = getAdminClient();
+  const sb = createAdminClient();
 
   const [locRes, routeRes] = await Promise.all([
     sb.from("locations").select("id, title, slug, category, image_url, image_credit_name, image_credit_url").eq("is_active", true),
@@ -99,7 +98,7 @@ export async function adminUploadImage(
   if (!kind || !id || !file) return { error: "Ontbrekende velden" };
   if (!file.type.startsWith("image/")) return { error: "Geen afbeelding" };
 
-  const sb = getAdminClient();
+  const sb = createAdminClient();
 
   // Timestamp in het pad zodat een vervangen foto niet blijft hangen in caches.
   const safeSlug = (slug || id).replace(/[^a-z0-9-]/gi, "-").toLowerCase();
@@ -135,7 +134,7 @@ export async function adminSetImageUrl(
   const clean = url.trim();
   if (clean && !/^https?:\/\//i.test(clean)) return { error: "URL moet met http(s):// beginnen" };
 
-  const sb = getAdminClient();
+  const sb = createAdminClient();
   const table  = kind === "route" ? "routes" : "locations";
   const column = kind === "route" ? "cover_image_url" : "image_url";
 
@@ -164,7 +163,7 @@ export async function adminSetImageCredit(
   if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) return { error: "Link moet met http(s):// beginnen" };
   if (cleanUrl && !cleanName) return { error: "Vul ook een naam in" };
 
-  const { error } = await getAdminClient()
+  const { error } = await createAdminClient()
     .from(kind === "route" ? "routes" : "locations")
     .update({ image_credit_name: cleanName || null, image_credit_url: cleanUrl || null })
     .eq("id", id);

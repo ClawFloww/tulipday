@@ -196,8 +196,8 @@ Supabase (PostgreSQL + Storage + Realtime)
     │           ├── useCorsoPhotos.ts (Supabase Realtime)
     │           └── useCorsoUpload.ts (Supabase Storage upload)
     │
-    └── supabase-admin-client.ts (service role, server-only)
-            └── app/admin/actions.ts (server actions: CRUD, moderation)
+    └── supabase-admin.ts (createAdminClient: service role, server-only)
+            └── app/admin/*-actions.ts, app/api/* (server actions en route handlers)
 ```
 
 ### Locatie-data flow (voorbeeld: Home feed)
@@ -354,8 +354,8 @@ De hardcoded bloemenvelden en `lib/routeGenerator.ts` zijn verwijderd; Discover,
 ### i18n voor admin ontbreekt
 Het admin-paneel is volledig in hard-coded Nederlands zonder gebruik van het i18n-systeem. Niet kritiek (alleen intern), maar inconsistent met de rest van de app.
 
-### Twee Supabase admin clients
-`lib/supabase-admin.ts` en `lib/supabase-admin-client.ts` bestaan naast elkaar. Beide exporteren een admin Supabase client met service role key. Onduidelijk welke wanneer gebruikt moet worden.
+### Twee Supabase admin clients — opgelost
+Alleen nog `createAdminClient()` uit `lib/supabase-admin.ts`. Die gooit een fout als `SUPABASE_SERVICE_ROLE_KEY` ontbreekt; de oude `getAdminClient()` viel dan stilzwijgend terug op de anon key en is verwijderd.
 
 ### Geen error boundaries per pagina — opgelost
 `components/ui/ErrorScreen.tsx` (vertaald, "Opnieuw proberen" en "Terug naar home") wordt gebruikt door `app/[locale]/error.tsx` (navigatiebalk blijft staan), `app/partner/error.tsx` en `app/global-error.tsx` (laatste vangnet, ook voor admin).

@@ -1,6 +1,6 @@
 "use server";
 
-import { getAdminClient } from "@/lib/supabase-admin-client";
+import { createAdminClient } from "@/lib/supabase-admin";
 import { requireAdmin } from "@/lib/adminAuth";
 import { LocationPhoto, PhotoStatus } from "@/lib/types";
 
@@ -9,7 +9,7 @@ export type AdminPhotoTab = PhotoStatus | "reported";
 
 export async function adminGetPhotos(tab: AdminPhotoTab): Promise<LocationPhoto[]> {
   requireAdmin();
-  const sb = getAdminClient();
+  const sb = createAdminClient();
   let q = sb
     .from("location_photos")
     .select("*, locations(title)")
@@ -25,7 +25,7 @@ export async function adminGetPhotos(tab: AdminPhotoTab): Promise<LocationPhoto[
 
 export async function adminGetPendingCount(): Promise<number> {
   requireAdmin();
-  const sb = getAdminClient();
+  const sb = createAdminClient();
   const { count } = await sb
     .from("location_photos")
     .select("*", { count: "exact", head: true })
@@ -35,7 +35,7 @@ export async function adminGetPendingCount(): Promise<number> {
 
 export async function adminGetReportedCount(): Promise<number> {
   requireAdmin();
-  const { count } = await getAdminClient()
+  const { count } = await createAdminClient()
     .from("location_photos")
     .select("*", { count: "exact", head: true })
     .eq("status", "approved")
@@ -46,7 +46,7 @@ export async function adminGetReportedCount(): Promise<number> {
 /** Melding ongegrond: de foto wordt weer zichtbaar. */
 export async function adminDismissReport(id: string): Promise<void> {
   requireAdmin();
-  const { error } = await getAdminClient()
+  const { error } = await createAdminClient()
     .from("location_photos")
     .update({ is_reported: false, report_reason: null, reported_at: null })
     .eq("id", id);
@@ -55,7 +55,7 @@ export async function adminDismissReport(id: string): Promise<void> {
 
 export async function adminApprovePhoto(id: string): Promise<void> {
   requireAdmin();
-  const sb = getAdminClient();
+  const sb = createAdminClient();
 
   const { error } = await sb
     .from("location_photos")
@@ -68,7 +68,7 @@ export async function adminApprovePhoto(id: string): Promise<void> {
 
 export async function adminRejectPhoto(id: string, reason: string): Promise<void> {
   requireAdmin();
-  const sb = getAdminClient();
+  const sb = createAdminClient();
   const { error } = await sb
     .from("location_photos")
     .update({ status: "rejected", rejection_reason: reason })
@@ -78,7 +78,7 @@ export async function adminRejectPhoto(id: string, reason: string): Promise<void
 
 export async function adminEnsurePhotoBucket(): Promise<void> {
   requireAdmin();
-  const sb = getAdminClient();
+  const sb = createAdminClient();
   const { data: buckets } = await sb.storage.listBuckets();
   const exists = buckets?.some((b) => b.name === "location-photos");
   if (!exists) {

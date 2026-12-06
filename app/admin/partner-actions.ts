@@ -3,11 +3,6 @@
 // Server actions voor partner-beheer in /admin. Draaien uitsluitend server-side
 // met de service role key, zodat we RLS kunnen omzeilen én de Supabase Auth
 // admin-API mogen aanroepen (uitnodigingen versturen).
-//
-// We gebruiken bewust createAdminClient() uit lib/supabase-admin.ts en niet
-// getAdminClient(): die laatste valt stilzwijgend terug op de anon key als de
-// service role key ontbreekt. Voor het aanmaken van auth-users is die stille
-// fallback een bug in plaats van een vangnet.
 
 import { createAdminClient } from "@/lib/supabase-admin";
 import { requireAdmin } from "@/lib/adminAuth";
