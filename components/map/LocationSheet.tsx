@@ -11,10 +11,12 @@ import { useT } from "@/lib/i18n-context";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { BloomBadge } from "@/components/ui/BloomBadge";
+import { BloomForecastLine } from "@/components/ui/BloomForecastLine";
 import { Badge } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
+import type { BloomForecast } from "@/lib/bloomForecast";
 import type { Location } from "@/lib/types";
 
 export type SheetLocation = Pick<Location,
@@ -26,10 +28,12 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1490750967868-88df5691
 
 export function LocationSheet({
   location,
+  forecast,
   onClose,
   onDetails,
 }: {
   location: SheetLocation | null;
+  forecast?: BloomForecast;
   onClose:  () => void;
   onDetails: () => void;
 }) {
@@ -67,6 +71,9 @@ export function LocationSheet({
               <Badge tone={isOpen ? "success" : "danger"}>{t(isOpen ? "map.open_now" : "map.closed_now")}</Badge>
             )}
           </div>
+          {location.category === "flower_field" && (
+            <BloomForecastLine forecast={forecast} bloomStatus={location.bloom_status} className="-mt-2" />
+          )}
 
           {location.address && (
             <p className="flex items-center gap-1.5 text-caption text-ink-2">

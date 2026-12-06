@@ -1,6 +1,7 @@
 // Scoring engine — berekent een score per locatie op basis van het plannerprofield
 // Gewichten: bloom 0.30 | interest 0.25 | group 0.20 | accessibility 0.10 | uniqueness 0.15
 
+import { isPeakSoon } from "@/lib/bloomForecast";
 import { isClosedAllDay } from "@/lib/openingHours";
 import type { LocationTag } from "@/lib/types";
 import type { LocationCandidate, PlannerProfile, ScoredLocation, Vibe } from "./types";
@@ -192,7 +193,8 @@ export function scoreLocation(
   // Afgerond op 5 minuten, voor nette tijdblokken
   const avgVisitMin = Math.max(5, Math.round((baseVisitMin * PACE_VISIT_FACTOR[profile.pace]) / 5) * 5);
 
-  const bScore = bloomScore(loc.bloom_status);
+  // Verwacht vandaag/morgen in de piek telt bijna als een gemelde piek (die blijft het hoogst)
+  const bScore = isPeakSoon(loc.forecast) ? Math.max(bloomScore(loc.bloom_status), 0.9) : bloomScore(loc.bloom_status);
   const iScore = interestScore(vibeTags, profile);
   const gScore = groupScore(loc.category, tags, profile.group);
   const aScore = accessibilityScore(loc.access_type, profile.group);

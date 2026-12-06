@@ -223,7 +223,8 @@
     "no_routes": "No routes found",
     "my_location": "My location",
     "zoom_in": "Zoom in",
-    "zoom_out": "Zoom out"
+    "zoom_out": "Zoom out",
+    "filter_best_week": "Best this week"
   },
   "location": {
     "photo_view": "Photo",
@@ -995,5 +996,13 @@
     "dahlia": "Dahlia",
     "iris": "Iris",
     "mixed": "Mixed"
+  },
+  "forecast": {
+    "now_best": "At its best now",
+    "peak_in": "Peak expected in ±{days} days",
+    "past_peak": "Past its peak",
+    "confidence_high": "reliable forecast",
+    "confidence_medium": "fairly certain",
+    "uncertain": "Forecast uncertain"
   }
 }

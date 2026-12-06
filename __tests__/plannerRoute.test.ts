@@ -228,6 +228,19 @@ describe("stopgegevens en fotoscore", () => {
     expect(top.score - low.score).toBeCloseTo(0.15 * (5 - 1) / 5);
   });
 
+  it("verwachte piek telt mee, maar een gemelde piek blijft het hoogst", () => {
+    const profile: PlannerProfile = { group: "couple", time: "full", transport: "cycling", vibes: ["bloemen"], pace: "normal" };
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+    const forecast = { location_id: "x", peak_date: today, window_start: today, window_end: today, confidence: "medium" as const };
+    const expected = scoreLocation(loc("flower_field", 52.25, 4.55, { bloom_status: "blooming", forecast }), profile).score;
+    const plain    = scoreLocation(loc("flower_field", 52.25, 4.55, { bloom_status: "blooming" }), profile).score;
+    const peak     = scoreLocation(loc("flower_field", 52.25, 4.55, { bloom_status: "peak", forecast }), profile).score;
+    const unsure   = scoreLocation(loc("flower_field", 52.25, 4.55, { bloom_status: "blooming", forecast: { ...forecast, confidence: "low" as const } }), profile).score;
+    expect(expected).toBeGreaterThan(plain);
+    expect(peak).toBeGreaterThan(expected);
+    expect(unsure).toBe(plain);
+  });
+
   it("noemt een plek alleen uniek als hij mooi én rustig is", () => {
     const profile: PlannerProfile = { group: "solo", time: "full", transport: "cycling", vibes: [], pace: "normal" };
     const reasons = (extra: Partial<LocationCandidate>) => scoreLocation(loc("photo_spot", 52.25, 4.55, extra), profile).reasons;

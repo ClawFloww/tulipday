@@ -9,6 +9,8 @@ import {
   ShieldCheck, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
   Ban, Car, VolumeX, Trash2, type LucideIcon,
 } from "lucide-react";
+import { fetchBloomForecasts, type BloomForecast } from "@/lib/bloomForecast";
+import { isBloomSeason } from "@/lib/bloomStatus";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { flowerLabels } from "@/lib/routeLabels";
@@ -19,6 +21,7 @@ import { track } from "@/lib/analytics";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
+import { BloomForecastLine } from "@/components/ui/BloomForecastLine";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -94,6 +97,7 @@ export default function LocationDetailPage() {
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([]);
   const [copied, setCopied] = useState(false);
   const [showStreetView, setShowStreetView] = useState(false);
+  const [forecast, setForecast] = useState<BloomForecast | null>(null);
 
   useEffect(() => {
     if (!slug) return;
@@ -107,6 +111,12 @@ export default function LocationDetailPage() {
         setLoading(false);
       });
   }, [slug]);
+
+  const forecastFor = location?.category === "flower_field" ? location.id : null;
+  useEffect(() => {
+    if (!forecastFor || !isBloomSeason()) return;
+    fetchBloomForecasts([forecastFor]).then((m) => setForecast(m.get(forecastFor) ?? null));
+  }, [forecastFor]);
 
   useEffect(() => {
     if (!location) return;
@@ -319,6 +329,7 @@ export default function LocationDetailPage() {
             <Badge tone={catTone} icon={<Flower2 size={11} />}>{t(`category.${location.category}`)}</Badge>
           </div>
           <h1 className="text-display text-ink mb-1">{location.title}</h1>
+          <BloomForecastLine forecast={forecast} bloomStatus={location.bloom_status} className="mb-1" />
           {location.address && (
             <p className="flex items-center gap-1.5 text-body text-ink-2">
               <MapPin size={14} className="text-primary flex-shrink-0" aria-hidden /> {location.address}

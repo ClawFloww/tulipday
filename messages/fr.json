@@ -223,7 +223,8 @@
     "no_routes": "Aucun itinéraire trouvé",
     "my_location": "Ma position",
     "zoom_in": "Zoom avant",
-    "zoom_out": "Zoom arrière"
+    "zoom_out": "Zoom arrière",
+    "filter_best_week": "Au plus beau cette semaine"
   },
   "location": {
     "photo_view": "Photo",
@@ -995,5 +996,13 @@
     "dahlia": "Dahlia",
     "iris": "Iris",
     "mixed": "Mélange"
+  },
+  "forecast": {
+    "now_best": "Au plus beau maintenant",
+    "peak_in": "Pic attendu dans ±{days} jours",
+    "past_peak": "Pic passé",
+    "confidence_high": "prévision fiable",
+    "confidence_medium": "assez sûr",
+    "uncertain": "Prévision incertaine"
   }
 }

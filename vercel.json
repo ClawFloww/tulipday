@@ -1,5 +1,13 @@
 {
   "buildCommand": "npm run build",
   "framework": "nextjs",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "schedules": {
+    "bloom-forecast": {
+      "schedule": "30 5 * * *",
+      "timezone": "Europe/Amsterdam",
+      "path": "/api/cron/bloom-forecast",
+      "requestMethod": "GET"
+    }
+  }
 }

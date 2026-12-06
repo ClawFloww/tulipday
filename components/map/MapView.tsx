@@ -9,8 +9,10 @@ import { supabase } from "@/lib/supabase";
 import type { Location, LocationTag } from "@/lib/types";
 import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
-  Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
+  CalendarClock, Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
 } from "lucide-react";
+import { fetchBloomForecasts, isBestThisWeek, type BloomForecast } from "@/lib/bloomForecast";
+import { isBloomSeason } from "@/lib/bloomStatus";
 import { distanceKm } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { difficultyLabel } from "@/lib/routeLabels";
@@ -74,12 +76,13 @@ type MapLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" |
   "category" | "bloom_status" | "address" | "image_url" |
   "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours" | "tags"
->;
+> & { forecast?: BloomForecast };
 
-type FilterId = "peak" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca";
+type FilterId = "peak" | "best_week" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca";
 
 const FILTER_IDS: { id: FilterId; Icon: LucideIcon }[] = [
   { id: "peak",   Icon: Flower2 },
+  { id: "best_week", Icon: CalendarClock },
   { id: "nearby", Icon: MapPin },
   { id: "quiet",  Icon: Leaf },
   { id: "photo",  Icon: Camera },
@@ -144,6 +147,7 @@ function hasTag(loc: MapLocation, tag: LocationTag): boolean {
 function matchesFilter(loc: MapLocation, filter: FilterId, userCoords: { lat: number; lng: number } | null): boolean {
   switch (filter) {
     case "peak":   return loc.bloom_status === "peak";
+    case "best_week": return loc.bloom_status === "peak" || (loc.forecast != null && isBestThisWeek(loc.forecast));
     case "quiet":  return (loc.crowd_score ?? 99) <= 2;
     // Fotogenieke velden niet meetellen, anders toont "Foto" bijna elk veld
     case "photo":  return loc.category === "photo_spot" || (loc.category !== "flower_field" && hasTag(loc, "photogenic"));
@@ -455,14 +459,14 @@ export default function MapView() {
   // ── Fetch locations + routes for map browser ──
   const loadMapData = useCallback(() => {
     setLoadFailed(false);
-    supabase
-      .from("locations")
-      .select(MAP_SELECT)
-      .eq("is_active", true)
-      .then(({ data, error }) => {
-        if (error) setLoadFailed(true);
-        else if (data) setLocations(data as MapLocation[]);
-      });
+    Promise.all([
+      supabase.from("locations").select(MAP_SELECT).eq("is_active", true),
+      // Voorspelling alleen in het seizoen; ontbreekt hij, dan werkt de kaart gewoon
+      isBloomSeason() ? fetchBloomForecasts() : Promise.resolve(new Map<string, BloomForecast>()),
+    ]).then(([{ data, error }, forecasts]) => {
+      if (error) setLoadFailed(true);
+      else if (data) setLocations((data as MapLocation[]).map((l) => ({ ...l, forecast: forecasts.get(l.id) })));
+    });
     supabase
       .from("routes")
       .select("id,title,slug,activity,distance_km,difficulty,cover_image_url,geometry_points")
@@ -1033,7 +1037,7 @@ export default function MapView() {
   const closeRouteSheet    = useCallback(() => setSelectedMapRoute(null), []);
   const closeLocationSheet = useCallback(() => setSelected(null), []);
 
-  const filters = FILTER_IDS.map((f) => ({ ...f, label: t(`map.filter_${f.id}`) }));
+  const filters = FILTER_IDS.filter((f) => f.id !== "best_week" || isBloomSeason()).map((f) => ({ ...f, label: t(`map.filter_${f.id}`) }));
   const showRoutePanel = drawMode && waypoints.length >= 2;
 
   return (
@@ -1263,6 +1267,7 @@ export default function MapView() {
       {/* ── Locatiesheet (niet in tekenmodus) ── */}
       <LocationSheet
         location={selected && !drawMode ? selected : null}
+        forecast={selected?.forecast}
         onClose={closeLocationSheet}
         onDetails={() => selected && router.push(locationPath(locale, selected.slug))}
       />

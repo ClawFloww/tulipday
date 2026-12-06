@@ -2,6 +2,7 @@
 
 import type { OpeningHours } from "@/lib/openingHours";
 import type { LocationTag } from "@/lib/types";
+import type { BloomForecast } from "@/lib/bloomForecast";
 
 export type GroupType   = "solo" | "couple" | "family" | "friends";
 export type TimeBudget  = "2h" | "half" | "full";
@@ -32,6 +33,7 @@ export interface LocationCandidate {
   image_url:    string | null;
   opening_hours: OpeningHours | null;
   tags?:        LocationTag[] | null;
+  forecast?:    BloomForecast | null;  // bloeivoorspelling (alleen bloemenvelden, in het seizoen)
 }
 
 export interface ScoredLocation extends LocationCandidate {

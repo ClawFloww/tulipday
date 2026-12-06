@@ -223,7 +223,8 @@
     "no_routes": "No se encontraron rutas",
     "my_location": "Mi ubicación",
     "zoom_in": "Acercar",
-    "zoom_out": "Alejar"
+    "zoom_out": "Alejar",
+    "filter_best_week": "Lo mejor esta semana"
   },
   "location": {
     "photo_view": "Foto",
@@ -995,5 +996,13 @@
     "dahlia": "Dalia",
     "iris": "Iris",
     "mixed": "Mixto"
+  },
+  "forecast": {
+    "now_best": "En su mejor momento",
+    "peak_in": "Pico previsto en ±{days} días",
+    "past_peak": "Ya pasó el pico",
+    "confidence_high": "previsión fiable",
+    "confidence_medium": "bastante seguro",
+    "uncertain": "Previsión incierta"
   }
 }

@@ -223,7 +223,8 @@
     "no_routes": "Geen routes gevonden",
     "my_location": "Mijn locatie",
     "zoom_in": "Inzoomen",
-    "zoom_out": "Uitzoomen"
+    "zoom_out": "Uitzoomen",
+    "filter_best_week": "Deze week op z'n mooist"
   },
   "location": {
     "photo_view": "Foto",
@@ -995,5 +996,13 @@
     "dahlia": "Dahlia",
     "iris": "Iris",
     "mixed": "Gemengd"
+  },
+  "forecast": {
+    "now_best": "Nu op z'n mooist",
+    "peak_in": "Piek verwacht over ±{days} dagen",
+    "past_peak": "Piek is voorbij",
+    "confidence_high": "betrouwbare verwachting",
+    "confidence_medium": "redelijk zeker",
+    "uncertain": "Verwachting onzeker"
   }
 }

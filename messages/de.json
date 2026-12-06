@@ -223,7 +223,8 @@
     "no_routes": "Keine Routen gefunden",
     "my_location": "Mein Standort",
     "zoom_in": "Vergrößern",
-    "zoom_out": "Verkleinern"
+    "zoom_out": "Verkleinern",
+    "filter_best_week": "Diese Woche am schönsten"
   },
   "location": {
     "photo_view": "Foto",
@@ -995,5 +996,13 @@
     "dahlia": "Dahlie",
     "iris": "Iris",
     "mixed": "Gemischt"
+  },
+  "forecast": {
+    "now_best": "Jetzt am schönsten",
+    "peak_in": "Höhepunkt in ca. {days} Tagen erwartet",
+    "past_peak": "Höhepunkt vorbei",
+    "confidence_high": "zuverlässige Prognose",
+    "confidence_medium": "ziemlich sicher",
+    "uncertain": "Prognose unsicher"
   }
 }

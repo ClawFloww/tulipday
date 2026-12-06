@@ -223,7 +223,8 @@
     "no_routes": "未找到路线",
     "my_location": "我的位置",
     "zoom_in": "放大",
-    "zoom_out": "缩小"
+    "zoom_out": "缩小",
+    "filter_best_week": "本周最佳"
   },
   "location": {
     "photo_view": "照片",
@@ -995,5 +996,13 @@
     "dahlia": "大丽花",
     "iris": "鸢尾",
     "mixed": "混合"
+  },
+  "forecast": {
+    "now_best": "正值最佳时期",
+    "peak_in": "预计约 {days} 天后盛花",
+    "past_peak": "盛花期已过",
+    "confidence_high": "预测可靠",
+    "confidence_medium": "较为确定",
+    "uncertain": "预测不确定"
   }
 }

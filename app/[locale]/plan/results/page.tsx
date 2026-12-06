@@ -8,7 +8,8 @@ import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { ArrowLeft, Bike, Bookmark, BookmarkCheck, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
-import { isBloomStatus } from "@/lib/bloomStatus";
+import { fetchBloomForecasts } from "@/lib/bloomForecast";
+import { isBloomSeason, isBloomStatus } from "@/lib/bloomStatus";
 import { success } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
@@ -121,7 +122,10 @@ export default function PlanResultsPage() {
         return;
       }
 
-      const candidates = (locations as LocationCandidate[]).filter((l) => isCandidate(l));
+      const forecasts = isBloomSeason() ? await fetchBloomForecasts() : new Map();
+      const candidates = (locations as LocationCandidate[])
+        .filter((l) => isCandidate(l))
+        .map((l) => ({ ...l, forecast: forecasts.get(l.id) ?? null }));
       const offSeason = isOffSeason(candidates);
       const scored  = candidates.map((loc) => scoreLocation(loc, profile, offSeason));
       setVariants(buildRouteVariants(scored, profile));
