@@ -998,7 +998,11 @@
     "lily": "Lilie",
     "dahlia": "Dahlie",
     "iris": "Iris",
-    "mixed": "Gemischt"
+    "mixed": "Gemischt",
+    "muscari": "Traubenhyazinthe",
+    "fritillaria": "Schachbrettblume",
+    "allium": "Zierlauch",
+    "anemone": "Anemone"
   },
   "forecast": {
     "now_best": "Jetzt am schönsten",
@@ -1007,5 +1011,118 @@
     "confidence_high": "zuverlässige Prognose",
     "confidence_medium": "ziemlich sicher",
     "uncertain": "Prognose unsicher"
+  },
+  "scan": {
+    "open": "Blume scannen",
+    "title": "Welche Blume ist das?",
+    "intro": "Fotografiere eine einzelne Blume aus der Nähe.",
+    "pick_camera": "Foto aufnehmen",
+    "pick_gallery": "Aus der Galerie",
+    "scanning": "Blume wird erkannt…",
+    "did_you_know": "Wusstest du…",
+    "looks_like": "Sieht aus wie {name}",
+    "confidence": {
+      "low": "Nicht sicher",
+      "medium": "Ziemlich sicher",
+      "high": "Sicher"
+    },
+    "ai_facts": "Fakten automatisch geschrieben",
+    "blooming_now": "Jetzt in Blüte",
+    "navigate": "Hierhin navigieren",
+    "again": "Noch eine Blume scannen",
+    "none": "Keine Blume gefunden. Versuche es aus der Nähe.",
+    "limit": "Du hast heute schon 10 Blumen gescannt. Morgen wieder!",
+    "error": "Scannen hat nicht geklappt. Bitte versuche es erneut.",
+    "invalid_image": "Dieses Foto können wir nicht lesen. Wähle bitte ein anderes.",
+    "bulb": {
+      "tulip": {
+        "latin": "Tulipa",
+        "facts": [
+          "Tulpen stammen ursprünglich aus den Bergen Zentralasiens. Über das Osmanische Reich kamen sie im 16. Jahrhundert nach Europa.",
+          "Während der Tulpenmanie um 1637 wurde für eine einzige seltene Zwiebel manchmal so viel geboten wie für ein Haus in Amsterdam.",
+          "Die berühmten geflammten Tulpen jener Zeit verdankten ihre Streifen einem Virus. Das wurde erst im 20. Jahrhundert entdeckt."
+        ]
+      },
+      "hyacinth": {
+        "latin": "Hyacinthus orientalis",
+        "facts": [
+          "Die Hyazinthe stammt ursprünglich aus dem östlichen Mittelmeerraum und Südwestasien.",
+          "Im 18. Jahrhundert gab es eine echte Hyazinthen-Begeisterung: Gefüllte Hyazinthen waren damals teurer als Tulpen.",
+          "Ein Hyazinthenfeld riecht man oft, bevor man es sieht, so stark duftet diese Blume."
+        ]
+      },
+      "daffodil": {
+        "latin": "Narcissus",
+        "facts": [
+          "Narzissen blühen in der Bollenstreek als Erste, oft schon im März, lange vor den Tulpen.",
+          "Der Name stammt von Narziss aus der griechischen Mythologie, der sich in sein eigenes Spiegelbild verliebte.",
+          "Frisch geschnittene Narzissen geben einen Schleim ab, der andere Blumen in derselben Vase schneller welken lässt."
+        ]
+      },
+      "crocus": {
+        "latin": "Crocus",
+        "facts": [
+          "Krokusse gehören zu den ersten Blüten des Jahres und zeigen sich manchmal schon im Februar.",
+          "Safran stammt von einem Krokus: Pro Blüte werden nur die drei roten Narben von Hand geerntet.",
+          "Krokusse schließen ihre Blüten bei bewölktem Wetter und öffnen sie wieder, sobald die Sonne scheint."
+        ]
+      },
+      "muscari": {
+        "latin": "Muscari",
+        "facts": [
+          "Die Traubenhyazinthe verdankt ihren Namen den Blütenständen, die wie kleine Weintrauben aussehen.",
+          "Im Keukenhof wird jedes Frühjahr ein geschwungener Fluss aus Traubenhyazinthen gepflanzt.",
+          "Der Name Muscari kommt vom griechischen Wort für Moschus, nach dem süßen Duft mancher Arten."
+        ]
+      },
+      "iris": {
+        "latin": "Iris",
+        "facts": [
+          "Die Iris ist nach Iris benannt, der griechischen Göttin des Regenbogens, wegen ihrer vielen Farben.",
+          "Die Holländische Iris wurde in den Niederlanden gezüchtet und wird weltweit als Schnittblume verkauft.",
+          "Die Lilie im alten französischen Königswappen, die Fleur-de-Lis, ist wahrscheinlich eine stilisierte Iris."
+        ]
+      },
+      "fritillaria": {
+        "latin": "Fritillaria",
+        "facts": [
+          "Die Schachbrettblume trägt auf ihren Glocken ein kariertes Muster, fast wie ein Schachbrett.",
+          "In den Niederlanden wächst sie wild vor allem noch in der Provinz Overijssel, am Fluss Zwarte Water.",
+          "Ihre Verwandte, die Kaiserkrone, trägt einen Kranz hängender Glocken unter einem Blätterschopf."
+        ]
+      },
+      "allium": {
+        "latin": "Allium",
+        "facts": [
+          "Zierlauch ist mit Zwiebel, Knoblauch und Schnittlauch verwandt. Zerreibt man ein Blatt, riecht man es sofort.",
+          "Eine einzige runde Blüte besteht aus Hunderten kleiner, sternförmiger Einzelblüten.",
+          "Zierlauch blüht spät, im Mai und Juni, wenn die meisten Tulpen schon verblüht sind."
+        ]
+      },
+      "lily": {
+        "latin": "Lilium",
+        "facts": [
+          "Lilien blühen im Sommer, lange nach den Tulpen. Die Niederlande ziehen den größten Teil aller Lilienzwiebeln der Welt.",
+          "Eine Lilienzwiebel hat keine schützende Haut, sondern besteht aus losen Schuppen, ein bisschen wie eine Artischocke.",
+          "Lilienpollen hinterlässt hartnäckige Flecken. Deshalb schneiden Floristen die Staubblätter oft heraus."
+        ]
+      },
+      "dahlia": {
+        "latin": "Dahlia",
+        "facts": [
+          "Die Dahlie stammt aus Mexiko und ist dort die Nationalblume.",
+          "Schon die Azteken bauten Dahlien an; erst später wurden sie in Europa vor allem wegen ihrer Blüten beliebt.",
+          "Es gibt Zehntausende Dahliensorten, von knopfgroßen Blüten bis zu Blüten so groß wie ein Teller."
+        ]
+      },
+      "anemone": {
+        "latin": "Anemone",
+        "facts": [
+          "Der Name Anemone kommt vom griechischen Wort für Wind, deshalb heißt sie auch Windröschen.",
+          "Anemonen wachsen aus kleinen, harten Knollen, die man vor dem Pflanzen eine Nacht einweicht.",
+          "Viele Anemonen haben leuchtende Farben rund um ein auffällig dunkles Herz."
+        ]
+      }
+    }
   }
 }

@@ -998,7 +998,11 @@
     "lily": "Lys",
     "dahlia": "Dahlia",
     "iris": "Iris",
-    "mixed": "Mélange"
+    "mixed": "Mélange",
+    "muscari": "Muscari",
+    "fritillaria": "Fritillaire",
+    "allium": "Ail d'ornement",
+    "anemone": "Anémone"
   },
   "forecast": {
     "now_best": "Au plus beau maintenant",
@@ -1007,5 +1011,118 @@
     "confidence_high": "prévision fiable",
     "confidence_medium": "assez sûr",
     "uncertain": "Prévision incertaine"
+  },
+  "scan": {
+    "open": "Scanner une fleur",
+    "title": "Quelle est cette fleur ?",
+    "intro": "Prenez en photo une seule fleur, de près.",
+    "pick_camera": "Prendre une photo",
+    "pick_gallery": "Depuis la galerie",
+    "scanning": "Reconnaissance de la fleur…",
+    "did_you_know": "Le saviez-vous…",
+    "looks_like": "Ressemble à : {name}",
+    "confidence": {
+      "low": "Pas sûr",
+      "medium": "Assez sûr",
+      "high": "Sûr"
+    },
+    "ai_facts": "Anecdotes rédigées automatiquement",
+    "blooming_now": "En fleur maintenant",
+    "navigate": "Y aller",
+    "again": "Scanner une autre fleur",
+    "none": "Aucune fleur trouvée. Réessayez de plus près.",
+    "limit": "Vous avez déjà scanné 10 fleurs aujourd'hui. À demain !",
+    "error": "Le scan n'a pas fonctionné. Veuillez réessayer.",
+    "invalid_image": "Impossible de lire cette photo. Choisissez-en une autre.",
+    "bulb": {
+      "tulip": {
+        "latin": "Tulipa",
+        "facts": [
+          "Les tulipes viennent à l'origine des montagnes d'Asie centrale. Elles sont arrivées en Europe au XVIe siècle par l'Empire ottoman.",
+          "Pendant la tulipomanie, vers 1637, un seul bulbe rare pouvait valoir autant qu'une maison à Amsterdam.",
+          "Les célèbres tulipes flammées de l'époque devaient leurs stries à un virus, découvert seulement au XXe siècle."
+        ]
+      },
+      "hyacinth": {
+        "latin": "Hyacinthus orientalis",
+        "facts": [
+          "La jacinthe est originaire de l'est de la Méditerranée et du sud-ouest de l'Asie.",
+          "Au XVIIIe siècle, la jacinthe a connu un véritable engouement : les jacinthes doubles coûtaient alors plus cher que les tulipes.",
+          "On sent souvent un champ de jacinthes avant de le voir, tant leur parfum est puissant."
+        ]
+      },
+      "daffodil": {
+        "latin": "Narcissus",
+        "facts": [
+          "Les narcisses sont les premiers à fleurir dans la région des bulbes, souvent dès mars, bien avant les tulipes.",
+          "Leur nom vient de Narcisse, dans la mythologie grecque, tombé amoureux de son propre reflet.",
+          "Fraîchement coupés, les narcisses libèrent une sève qui fait faner plus vite les autres fleurs du même vase."
+        ]
+      },
+      "crocus": {
+        "latin": "Crocus",
+        "facts": [
+          "Les crocus comptent parmi les premières fleurs de l'année et apparaissent parfois dès février.",
+          "Le safran vient d'un crocus : on ne récolte à la main que les trois stigmates rouges de chaque fleur.",
+          "Les crocus ferment leurs fleurs par temps couvert et les rouvrent dès que le soleil revient."
+        ]
+      },
+      "muscari": {
+        "latin": "Muscari",
+        "facts": [
+          "Le muscari doit son surnom de jacinthe à grappes à ses fleurs, qui ressemblent à de minuscules grappes de raisin.",
+          "Chaque printemps, le Keukenhof plante une rivière sinueuse de muscaris.",
+          "Le nom Muscari vient du mot grec pour le musc, en référence au parfum sucré de certaines espèces."
+        ]
+      },
+      "iris": {
+        "latin": "Iris",
+        "facts": [
+          "L'iris doit son nom à Iris, déesse grecque de l'arc-en-ciel, en raison de ses nombreuses couleurs.",
+          "L'iris de Hollande a été créé aux Pays-Bas et se vend comme fleur coupée dans le monde entier.",
+          "La fleur de lys des anciennes armoiries royales françaises est probablement un iris stylisé."
+        ]
+      },
+      "fritillaria": {
+        "latin": "Fritillaria",
+        "facts": [
+          "La fritillaire pintade porte un motif en damier sur ses clochettes, un peu comme un échiquier.",
+          "Aux Pays-Bas, elle pousse encore à l'état sauvage surtout dans la province d'Overijssel, le long du Zwarte Water.",
+          "Sa cousine, la couronne impériale, porte une couronne de clochettes pendantes sous une touffe de feuilles."
+        ]
+      },
+      "allium": {
+        "latin": "Allium",
+        "facts": [
+          "L'ail d'ornement est cousin de l'oignon, de l'ail et de la ciboulette. Froissez une feuille et vous le sentirez aussitôt.",
+          "Une seule boule fleurie se compose de centaines de petites fleurs en forme d'étoile.",
+          "Les alliums fleurissent tard, en mai et juin, quand la plupart des tulipes sont fanées."
+        ]
+      },
+      "lily": {
+        "latin": "Lilium",
+        "facts": [
+          "Les lys fleurissent en été, bien après les tulipes. Les Pays-Bas produisent la plupart des bulbes de lys du monde.",
+          "Un bulbe de lys n'a pas de tunique protectrice : il est fait d'écailles détachées, un peu comme un artichaut.",
+          "Le pollen de lys tache durablement ; c'est pourquoi les fleuristes coupent souvent les étamines."
+        ]
+      },
+      "dahlia": {
+        "latin": "Dahlia",
+        "facts": [
+          "Le dahlia vient du Mexique, où il est la fleur nationale.",
+          "Les Aztèques cultivaient déjà le dahlia ; ce n'est que plus tard qu'on l'a aimé en Europe surtout pour ses fleurs.",
+          "Il existe des dizaines de milliers de variétés de dahlias, de fleurs grandes comme un bouton à d'autres larges comme une assiette."
+        ]
+      },
+      "anemone": {
+        "latin": "Anemone",
+        "facts": [
+          "Le nom anémone vient du mot grec pour le vent ; on l'appelle aussi fleur du vent.",
+          "Les anémones poussent à partir de petits tubercules durs qu'on fait tremper une nuit avant de les planter.",
+          "Beaucoup d'anémones ont des couleurs vives autour d'un cœur sombre bien visible."
+        ]
+      }
+    }
   }
 }

@@ -998,7 +998,11 @@
     "lily": "Lirio",
     "dahlia": "Dalia",
     "iris": "Iris",
-    "mixed": "Mixto"
+    "mixed": "Mixto",
+    "muscari": "Muscari",
+    "fritillaria": "Fritilaria",
+    "allium": "Ajo ornamental",
+    "anemone": "Anémona"
   },
   "forecast": {
     "now_best": "En su mejor momento",
@@ -1007,5 +1011,118 @@
     "confidence_high": "previsión fiable",
     "confidence_medium": "bastante seguro",
     "uncertain": "Previsión incierta"
+  },
+  "scan": {
+    "open": "Escanear una flor",
+    "title": "¿Qué flor es esta?",
+    "intro": "Haz una foto de cerca de una sola flor.",
+    "pick_camera": "Hacer foto",
+    "pick_gallery": "De la galería",
+    "scanning": "Reconociendo la flor…",
+    "did_you_know": "¿Sabías que…",
+    "looks_like": "Parece: {name}",
+    "confidence": {
+      "low": "No seguro",
+      "medium": "Bastante seguro",
+      "high": "Seguro"
+    },
+    "ai_facts": "Datos escritos automáticamente",
+    "blooming_now": "En flor ahora",
+    "navigate": "Ir aquí",
+    "again": "Escanear otra flor",
+    "none": "No se ha encontrado ninguna flor. Inténtalo más de cerca.",
+    "limit": "Hoy ya has escaneado 10 flores. ¡Mañana más!",
+    "error": "No se ha podido escanear. Inténtalo de nuevo.",
+    "invalid_image": "No podemos leer esta foto. Elige otra.",
+    "bulb": {
+      "tulip": {
+        "latin": "Tulipa",
+        "facts": [
+          "Los tulipanes proceden de las montañas de Asia Central. Llegaron a Europa en el siglo XVI a través del Imperio otomano.",
+          "Durante la tulipomanía, hacia 1637, por un solo bulbo raro se llegaba a pagar lo mismo que por una casa en Ámsterdam.",
+          "Los famosos tulipanes flameados de aquella época debían sus rayas a un virus, descubierto apenas en el siglo XX."
+        ]
+      },
+      "hyacinth": {
+        "latin": "Hyacinthus orientalis",
+        "facts": [
+          "El jacinto es originario del este del Mediterráneo y del suroeste de Asia.",
+          "En el siglo XVIII hubo una auténtica fiebre del jacinto: los jacintos dobles costaban más que los tulipanes.",
+          "A menudo se huele un campo de jacintos antes de verlo, tan fuerte es su aroma."
+        ]
+      },
+      "daffodil": {
+        "latin": "Narcissus",
+        "facts": [
+          "Los narcisos son los primeros en florecer en la región de los bulbos, a menudo ya en marzo, mucho antes que los tulipanes.",
+          "Su nombre viene de Narciso, de la mitología griega, que se enamoró de su propio reflejo.",
+          "Recién cortados, los narcisos sueltan una savia que hace que otras flores del mismo jarrón se marchiten antes."
+        ]
+      },
+      "crocus": {
+        "latin": "Crocus",
+        "facts": [
+          "Los azafranes de primavera están entre las primeras flores del año y a veces asoman ya en febrero.",
+          "El azafrán viene de un crocus: de cada flor solo se recogen a mano los tres estigmas rojos.",
+          "Los crocus cierran sus flores cuando está nublado y las vuelven a abrir en cuanto sale el sol."
+        ]
+      },
+      "muscari": {
+        "latin": "Muscari",
+        "facts": [
+          "El muscari, o jacinto uva, debe su nombre a sus racimos de flores, que parecen diminutos racimos de uvas.",
+          "Cada primavera, Keukenhof planta un río serpenteante de muscaris.",
+          "El nombre Muscari viene de la palabra griega para almizcle, por el aroma dulce de algunas especies."
+        ]
+      },
+      "iris": {
+        "latin": "Iris",
+        "facts": [
+          "El iris debe su nombre a Iris, diosa griega del arcoíris, por sus muchos colores.",
+          "El iris holandés se creó en los Países Bajos y se vende como flor cortada en todo el mundo.",
+          "La flor de lis del antiguo escudo real francés es probablemente un iris estilizado."
+        ]
+      },
+      "fritillaria": {
+        "latin": "Fritillaria",
+        "facts": [
+          "La fritilaria tiene un dibujo ajedrezado en sus campanillas, casi como un tablero de ajedrez.",
+          "En los Países Bajos todavía crece silvestre sobre todo en la provincia de Overijssel, a orillas del Zwarte Water.",
+          "Su pariente, la corona imperial, lleva un anillo de campanas colgantes bajo un penacho de hojas."
+        ]
+      },
+      "allium": {
+        "latin": "Allium",
+        "facts": [
+          "El ajo ornamental es pariente de la cebolla, el ajo y el cebollino. Si frotas una hoja, lo notarás enseguida.",
+          "Una sola cabeza redonda está formada por cientos de pequeñas flores en forma de estrella.",
+          "Los allium florecen tarde, en mayo y junio, cuando la mayoría de los tulipanes ya han terminado."
+        ]
+      },
+      "lily": {
+        "latin": "Lilium",
+        "facts": [
+          "Las azucenas florecen en verano, mucho después que los tulipanes. Los Países Bajos producen la mayoría de los bulbos de azucena del mundo.",
+          "Un bulbo de azucena no tiene piel protectora: está formado por escamas sueltas, un poco como una alcachofa.",
+          "El polen de azucena mancha mucho; por eso los floristas suelen cortar los estambres."
+        ]
+      },
+      "dahlia": {
+        "latin": "Dahlia",
+        "facts": [
+          "La dalia viene de México, donde es la flor nacional.",
+          "Los aztecas ya cultivaban dalias; solo más tarde se apreciaron en Europa sobre todo por sus flores.",
+          "Existen decenas de miles de variedades de dalia, desde flores del tamaño de un botón hasta otras tan grandes como un plato."
+        ]
+      },
+      "anemone": {
+        "latin": "Anemone",
+        "facts": [
+          "El nombre anémona viene de la palabra griega para viento; por eso también se llama flor del viento.",
+          "Las anémonas crecen de pequeños tubérculos duros que se ponen en remojo una noche antes de plantarlos.",
+          "Muchas anémonas tienen colores vivos alrededor de un llamativo centro oscuro."
+        ]
+      }
+    }
   }
 }

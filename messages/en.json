@@ -998,7 +998,11 @@
     "lily": "Lily",
     "dahlia": "Dahlia",
     "iris": "Iris",
-    "mixed": "Mixed"
+    "mixed": "Mixed",
+    "muscari": "Grape hyacinth",
+    "fritillaria": "Fritillary",
+    "allium": "Ornamental onion",
+    "anemone": "Anemone"
   },
   "forecast": {
     "now_best": "At its best now",
@@ -1007,5 +1011,118 @@
     "confidence_high": "reliable forecast",
     "confidence_medium": "fairly certain",
     "uncertain": "Forecast uncertain"
+  },
+  "scan": {
+    "open": "Scan a flower",
+    "title": "Which flower is this?",
+    "intro": "Take a close-up photo of a single flower.",
+    "pick_camera": "Take photo",
+    "pick_gallery": "From gallery",
+    "scanning": "Recognising flower…",
+    "did_you_know": "Did you know…",
+    "looks_like": "Looks like {name}",
+    "confidence": {
+      "low": "Not sure",
+      "medium": "Fairly sure",
+      "high": "Sure"
+    },
+    "ai_facts": "Facts written automatically",
+    "blooming_now": "In bloom now",
+    "navigate": "Navigate here",
+    "again": "Scan another flower",
+    "none": "No flower found. Try again from closer by.",
+    "limit": "You've already scanned 10 flowers today. Try again tomorrow!",
+    "error": "Scanning didn't work. Please try again.",
+    "invalid_image": "We can't read this photo. Please choose another one.",
+    "bulb": {
+      "tulip": {
+        "latin": "Tulipa",
+        "facts": [
+          "Tulips originally come from the mountains of Central Asia. They reached Europe via the Ottoman Empire in the 16th century.",
+          "During tulip mania around 1637, a single rare bulb could fetch as much as a house in Amsterdam.",
+          "The famous flamed tulips of that era got their stripes from a virus, something only discovered in the 20th century."
+        ]
+      },
+      "hyacinth": {
+        "latin": "Hyacinthus orientalis",
+        "facts": [
+          "The hyacinth originally comes from the eastern Mediterranean and south-west Asia.",
+          "In the 18th century there was a real hyacinth craze: double hyacinths were more expensive than tulips.",
+          "You can often smell a hyacinth field before you see it, the scent is that strong."
+        ]
+      },
+      "daffodil": {
+        "latin": "Narcissus",
+        "facts": [
+          "Daffodils are the earliest bloomers in the bulb region, often flowering in March, well before the tulips.",
+          "The Latin name comes from Narcissus in Greek mythology, who fell in love with his own reflection.",
+          "Freshly cut daffodils release a sap that makes other flowers in the same vase wilt faster."
+        ]
+      },
+      "crocus": {
+        "latin": "Crocus",
+        "facts": [
+          "Crocuses are among the first flowers of the year and sometimes appear as early as February.",
+          "Saffron comes from a crocus: only the three red stigmas of each flower are picked, by hand.",
+          "Crocuses close their flowers in cloudy weather and open again as soon as the sun comes out."
+        ]
+      },
+      "muscari": {
+        "latin": "Muscari",
+        "facts": [
+          "The grape hyacinth gets its name from its flower clusters, which look like tiny bunches of grapes.",
+          "Every spring, Keukenhof plants a winding river of grape hyacinths.",
+          "The name Muscari comes from the Greek word for musk, after the sweet scent of some species."
+        ]
+      },
+      "iris": {
+        "latin": "Iris",
+        "facts": [
+          "The iris is named after Iris, the Greek goddess of the rainbow, because of its many colours.",
+          "The Dutch iris was bred in the Netherlands and is sold as a cut flower all over the world.",
+          "The fleur-de-lis in the old French royal arms is probably a stylised iris."
+        ]
+      },
+      "fritillaria": {
+        "latin": "Fritillaria",
+        "facts": [
+          "The snake's head fritillary has a chequered pattern on its bells, a bit like a chessboard.",
+          "In the Netherlands it still grows wild mainly in the province of Overijssel, along the Zwarte Water river.",
+          "Its relative, the crown imperial, carries a ring of hanging bells beneath a tuft of leaves."
+        ]
+      },
+      "allium": {
+        "latin": "Allium",
+        "facts": [
+          "Ornamental onions are related to onion, garlic and chives. Crush a leaf and you'll smell it right away.",
+          "A single round flower head is made up of hundreds of small star-shaped flowers.",
+          "Alliums bloom late, in May and June, when most tulips have finished."
+        ]
+      },
+      "lily": {
+        "latin": "Lilium",
+        "facts": [
+          "Lilies bloom in summer, long after the tulips. The Netherlands grows most of the world's lily bulbs.",
+          "A lily bulb has no protective skin; it is made of loose scales, a bit like an artichoke.",
+          "Lily pollen leaves stubborn stains, which is why florists often snip off the stamens."
+        ]
+      },
+      "dahlia": {
+        "latin": "Dahlia",
+        "facts": [
+          "The dahlia comes from Mexico, where it is the national flower.",
+          "The Aztecs already grew dahlias; only later did Europeans come to love them mainly for their flowers.",
+          "There are tens of thousands of dahlia varieties, from button-sized flowers to blooms as big as a plate."
+        ]
+      },
+      "anemone": {
+        "latin": "Anemone",
+        "facts": [
+          "The name anemone comes from the Greek word for wind, which is why it is also called windflower.",
+          "Anemones grow from small, hard tubers that you soak overnight before planting.",
+          "Many anemones have bright colours around a striking dark centre."
+        ]
+      }
+    }
   }
 }

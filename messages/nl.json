@@ -998,7 +998,11 @@
     "lily": "Lelie",
     "dahlia": "Dahlia",
     "iris": "Iris",
-    "mixed": "Gemengd"
+    "mixed": "Gemengd",
+    "muscari": "Blauw druifje",
+    "fritillaria": "Kievitsbloem",
+    "allium": "Sierui",
+    "anemone": "Anemoon"
   },
   "forecast": {
     "now_best": "Nu op z'n mooist",
@@ -1007,5 +1011,118 @@
     "confidence_high": "betrouwbare verwachting",
     "confidence_medium": "redelijk zeker",
     "uncertain": "Verwachting onzeker"
+  },
+  "scan": {
+    "open": "Bloem scannen",
+    "title": "Welke bloem is dit?",
+    "intro": "Maak een foto van één bloem, van dichtbij.",
+    "pick_camera": "Foto maken",
+    "pick_gallery": "Uit galerij",
+    "scanning": "Bloem herkennen…",
+    "did_you_know": "Wist je dat…",
+    "looks_like": "Lijkt op {name}",
+    "confidence": {
+      "low": "Niet zeker",
+      "medium": "Vrij zeker",
+      "high": "Zeker"
+    },
+    "ai_facts": "Weetjes automatisch geschreven",
+    "blooming_now": "Nu in bloei",
+    "navigate": "Navigeer hierheen",
+    "again": "Nog een bloem scannen",
+    "none": "Geen bloem gevonden. Probeer het van dichterbij.",
+    "limit": "Je hebt vandaag al 10 bloemen gescand. Morgen weer!",
+    "error": "Scannen lukte niet. Probeer het opnieuw.",
+    "invalid_image": "Deze foto kunnen we niet lezen. Kies een andere foto.",
+    "bulb": {
+      "tulip": {
+        "latin": "Tulipa",
+        "facts": [
+          "Tulpen komen oorspronkelijk uit de bergen van Centraal-Azië. Via het Ottomaanse Rijk kwamen ze in de 16e eeuw naar Europa.",
+          "Tijdens de tulpenmanie rond 1637 werd voor één zeldzame bol soms evenveel geboden als voor een huis in Amsterdam.",
+          "De beroemde gevlamde tulpen uit die tijd kregen hun strepen door een virus. Dat werd pas in de 20e eeuw ontdekt."
+        ]
+      },
+      "hyacinth": {
+        "latin": "Hyacinthus orientalis",
+        "facts": [
+          "De hyacint komt oorspronkelijk uit het oosten van het Middellandse Zeegebied en Zuidwest-Azië.",
+          "In de 18e eeuw was er een echte hyacintenrage: dubbele hyacinten waren toen duurder dan tulpen.",
+          "Een hyacintenveld ruik je vaak al voordat je het ziet, zo sterk geurt deze bloem."
+        ]
+      },
+      "daffodil": {
+        "latin": "Narcissus",
+        "facts": [
+          "Narcissen zijn de vroegste bloeiers van de Bollenstreek: vaak bloeien ze al in maart, ruim voor de tulpen.",
+          "De naam komt van Narcissus uit de Griekse mythologie, die verliefd werd op zijn eigen spiegelbeeld.",
+          "Vers afgesneden narcissen geven slijm af dat andere bloemen in dezelfde vaas sneller laat verwelken."
+        ]
+      },
+      "crocus": {
+        "latin": "Crocus",
+        "facts": [
+          "Krokussen horen bij de eerste bloeiers van het jaar en steken soms al in februari hun kop op.",
+          "Saffraan komt van een krokus: per bloem worden alleen de drie rode stempels met de hand geoogst.",
+          "Krokussen sluiten hun bloemen bij bewolkt weer en gaan weer open zodra de zon schijnt."
+        ]
+      },
+      "muscari": {
+        "latin": "Muscari",
+        "facts": [
+          "Het blauwe druifje dankt zijn naam aan de bloemtrosjes, die op kleine trosjes druiven lijken.",
+          "In de Keukenhof wordt elk voorjaar een slingerende rivier van blauwe druifjes aangeplant.",
+          "De naam Muscari komt van het Griekse woord voor muskus, naar de zoete geur van sommige soorten."
+        ]
+      },
+      "iris": {
+        "latin": "Iris",
+        "facts": [
+          "De iris is genoemd naar Iris, de Griekse godin van de regenboog, vanwege de vele kleuren.",
+          "De Hollandse iris is in Nederland ontstaan uit kruisingen en wordt wereldwijd als snijbloem verkocht.",
+          "De lelie in het oude Franse koningswapen, de fleur-de-lis, is waarschijnlijk een gestileerde iris."
+        ]
+      },
+      "fritillaria": {
+        "latin": "Fritillaria",
+        "facts": [
+          "De kievitsbloem heeft een geblokt patroon op zijn klokjes, een beetje zoals een schaakbord.",
+          "In het wild groeit de kievitsbloem in Nederland nog vooral in Overijssel, langs het Zwarte Water.",
+          "Familielid de keizerskroon draagt een krans van hangende klokken onder een kuif van blaadjes."
+        ]
+      },
+      "allium": {
+        "latin": "Allium",
+        "facts": [
+          "Sierui is familie van ui, knoflook en bieslook. Kneus een blad en je ruikt het meteen.",
+          "Eén bolle bloem bestaat uit honderden kleine, stervormige bloemetjes.",
+          "Sieruien bloeien laat, in mei en juni, als de meeste tulpen al zijn uitgebloeid."
+        ]
+      },
+      "lily": {
+        "latin": "Lilium",
+        "facts": [
+          "Lelies bloeien in de zomer, lang na de tulpen. Nederland kweekt het grootste deel van alle leliebollen ter wereld.",
+          "Een leliebol heeft geen beschermende huid, maar bestaat uit losse schubben, een beetje als een artisjok.",
+          "Lelie-stuifmeel geeft hardnekkige vlekken. Daarom knippen bloemisten de meeldraden er vaak uit."
+        ]
+      },
+      "dahlia": {
+        "latin": "Dahlia",
+        "facts": [
+          "De dahlia komt uit Mexico en is daar de nationale bloem.",
+          "De Azteken kweekten de dahlia al; pas later werd hij in Europa vooral om de bloemen geliefd.",
+          "Er bestaan tienduizenden dahliarassen, van bloemetjes als een knoop tot bloemen zo groot als een bord."
+        ]
+      },
+      "anemone": {
+        "latin": "Anemone",
+        "facts": [
+          "De naam anemoon komt van het Griekse woord voor wind. Daarom heet hij ook wel windbloem.",
+          "Anemonen groeien uit kleine, harde knolletjes die je vóór het planten een nacht laat weken.",
+          "Veel anemonen hebben felle kleuren rond een opvallend donker hart."
+        ]
+      }
+    }
   }
 }
