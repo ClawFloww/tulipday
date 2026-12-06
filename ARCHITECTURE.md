@@ -20,7 +20,7 @@ tulipday/
 │   │   ├── route/custom/       # Gedeelde aangepaste routes
 │   │   ├── discover/           # Swipe-kaarten discovery
 │   │   ├── location/[slug]/    # Locatiedetailpagina
-│   │   ├── saved/              # Opgeslagen items (sessie-gebaseerd)
+│   │   ├── saved/              # Opgeslagen items (per account)
 │   │   ├── settings/           # App-instellingen
 │   │   ├── weather/            # Weerdetailpagina
 │   │   ├── onboarding/         # Onboarding flow bij eerste gebruik
@@ -215,17 +215,20 @@ Supabase (PostgreSQL + Storage + Realtime)
 5. Klik → router.push(`/${locale}/location/${slug}`)
 ```
 
-### Session-based opgeslagen items
+### Opgeslagen items (per account)
 
 ```
-getOrCreateSessionId()          ← localStorage "tulipday_session_id"
-    │
+ensureUser()  (lib/auth.ts)     ← bestaande sessie, anders signInAnonymously()
+    │                              + eenmalig claim_legacy_session (oude session_id-items)
     ▼
 supabase.from("saved_items")
-    .insert({ session_id, item_type, item_id })
+    .insert({ item_type, item_id })   ← user_id = auth.uid() (default + RLS)
     │
     ▼
-saved/page.tsx haalt op via .eq("session_id", sessionId)
+saved/page.tsx haalt op via .eq("user_id", userId)
+
+Inloggen (lib/account.ts) → /api/account/merge → merge_anonymous_user:
+items van het anonieme account verhuizen naar het echte account.
 ```
 
 ### Weer data flow
@@ -354,11 +357,11 @@ Het admin-paneel is volledig in hard-coded Nederlands zonder gebruik van het i18
 ### Twee Supabase admin clients
 `lib/supabase-admin.ts` en `lib/supabase-admin-client.ts` bestaan naast elkaar. Beide exporteren een admin Supabase client met service role key. Onduidelijk welke wanneer gebruikt moet worden.
 
-### Geen error boundaries per pagina
-Er is één `error.tsx` op locale-niveau. Individuele pagina's hebben geen eigen error recovery; een crash in een component gooit de hele locale-layout omver.
+### Geen error boundaries per pagina — opgelost
+`components/ui/ErrorScreen.tsx` (vertaald, "Opnieuw proberen" en "Terug naar home") wordt gebruikt door `app/[locale]/error.tsx` (navigatiebalk blijft staan), `app/partner/error.tsx` en `app/global-error.tsx` (laatste vangnet, ook voor admin).
 
-### Sessie-gebaseerde opgeslagen items zonder privacy
-`saved_items` zijn gekoppeld aan een random session ID in localStorage. Bij het wissen van browserdata verliest de gebruiker al zijn opgeslagen items permanent. Er is geen account-herstel mogelijkheid.
+### Sessie-gebaseerde opgeslagen items zonder privacy — opgelost
+`saved_items` hangen aan `user_id` (migratie `20261006000000`, RLS op eigen rijen). Iedereen krijgt zo nodig een anoniem account; oude `session_id`-items worden eenmalig geclaimd. Bij inloggen verhuizen de items via `/api/account/merge` naar het echte account, dus ze komen terug op een ander toestel. Alleen wie nooit inlogt en zijn browserdata wist, verliest ze nog.
 
 ### geometry_points als JSON-array in plaats van PostGIS
 Route-geometrie is opgeslagen als een JSON-array van `[lat, lng]` pairs in een gewone `jsonb` kolom. PostGIS zou spatial queries en afstandsberekeningen mogelijk maken zonder client-side verwerking.
