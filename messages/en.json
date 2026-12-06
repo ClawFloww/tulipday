@@ -574,6 +574,8 @@
     "upload_failed": "Upload failed"
   },
   "navigation": {
+    "history_label": "Did you know…",
+    "history_close": "Close fact",
     "locating": "Finding your location…",
     "enable_gps": "Make sure GPS is enabled",
     "no_gps_title": "No location access",

@@ -574,6 +574,8 @@
     "upload_failed": "Error al subir"
   },
   "navigation": {
+    "history_label": "¿Sabías que…?",
+    "history_close": "Cerrar dato",
     "locating": "Localizando…",
     "enable_gps": "Asegúrate de que el GPS está activado",
     "no_gps_title": "Sin acceso a la ubicación",

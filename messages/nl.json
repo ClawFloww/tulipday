@@ -574,6 +574,8 @@
     "upload_failed": "Upload mislukt"
   },
   "navigation": {
+    "history_label": "Wist je dat…",
+    "history_close": "Weetje sluiten",
     "locating": "Locatie bepalen…",
     "enable_gps": "Zorg dat GPS is ingeschakeld",
     "no_gps_title": "Geen locatietoegang",

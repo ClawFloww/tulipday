@@ -574,6 +574,8 @@
     "upload_failed": "上传失败"
   },
   "navigation": {
+    "history_label": "你知道吗…",
+    "history_close": "关闭小知识",
     "locating": "正在定位…",
     "enable_gps": "请确保已开启 GPS",
     "no_gps_title": "无位置访问权限",

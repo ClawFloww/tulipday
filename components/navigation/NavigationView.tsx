@@ -6,15 +6,16 @@
 // volgen de eerstvolgende afslag, resterende afstand en tijd, off-route-
 // herberekening, aankomst bij stops en gesproken instructies.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUp, ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, CornerUpLeft, CornerUpRight,
   RotateCcw, RefreshCw, Navigation, Flag, Flower2, Layers, Locate, LocateOff, Volume2, VolumeX, SignalLow,
 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { flushNow, track } from "@/lib/analytics";
 import { setNavigationActivity } from "@/lib/nativeGeolocation";
@@ -28,10 +29,12 @@ import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigati
 import { initialTrackState, trackFix, OFF_ROUTE_M, POOR_ACCURACY_M, type TrackState } from "@/lib/navigation/tracker";
 import { blendedSpeed, initialPace, updatePace, type Pace } from "@/lib/navigation/pace";
 import { keepScreenOn } from "@/lib/navigation/wakeLock";
+import { lineBounds, pickHistoryFact, type HistoryFact } from "@/lib/navigation/history";
 import { MAP_STYLE_SATELLITE } from "@/lib/mapStyle";
 
 import ManeuverBanner from "./ManeuverBanner";
 import ThenPreview from "./ThenPreview";
+import HistoryFactCard from "./HistoryFactCard";
 import SpeedIndicator from "./SpeedIndicator";
 import NavigationActionSheet from "./NavigationActionSheet";
 import MapsPickerSheet from "./MapsPickerSheet";
@@ -106,6 +109,8 @@ const ANNOUNCE_NEAR_S  = 7;
 const ANNOUNCE_FAR_S   = 25;
 const WEAK_ACCURACY_M  = 50;
 const SIGNAL_LOST_MS   = 15_000;
+// In de auto verschijnt een weetje pas als je (bijna) stilstaat: niet lezen tijdens het rijden
+const CAR_STILL_MPS    = 2;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -169,6 +174,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const [mapStyle,        setMapStyle]        = useState<MapStyle>("streets");
   const [voiceEnabled,    setVoiceEnabled]    = useState(false);
   const [bloomLocal,      setBloomLocal]      = useState<Record<string, BloomStatus>>({});
+  const [historyFact,     setHistoryFact]     = useState<HistoryFact | null>(null);
 
   // Refs voor de GPS-callback (die wordt één keer geregistreerd)
   const legRef       = useRef(leg);
@@ -187,6 +193,12 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const legIds       = useRef(1);
   const alertedStops = useRef(new Set<number>());
   const spoken       = useRef(new Set<string>());
+  // Historische weetjes: geladen rond de route; getoond = id's die al voorbij kwamen
+  const historyFacts   = useRef<HistoryFact[]>([]);
+  const historyShown   = useRef(new Set<string>());
+  const historyLastAt  = useRef<number | null>(null);
+  const historyPending = useRef<HistoryFact | null>(null);
+  const historyOpen    = useRef(false);
   useEffect(() => { legRef.current = leg; }, [leg]);
   useEffect(() => { visitedRef.current = visited; }, [visited]);
 
@@ -221,6 +233,41 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   }, []);
 
   useEffect(() => { progressRef.current = progress; }, [progress]);
+
+  // ── Historische weetjes rond de route laden ──────────────────────────────
+  useEffect(() => {
+    if (main.coords.length === 0) return;
+    const b = lineBounds(main);
+    let cancelled = false;
+    supabase
+      .from("history_facts")
+      .select("id, slug, latitude, longitude, radius_m, year_label, title, body")
+      .eq("is_active", true)
+      .gte("latitude", b.minLat).lte("latitude", b.maxLat)
+      .gte("longitude", b.minLng).lte("longitude", b.maxLng)
+      .then(({ data }) => { if (!cancelled && data) historyFacts.current = data as HistoryFact[]; });
+    return () => { cancelled = true; };
+  }, [main]);
+  useEffect(() => { historyOpen.current = historyFact !== null; }, [historyFact]);
+
+  // Stabiel, zodat het kaartje zijn verdwijn-timer niet bij elke GPS-fix herstart
+  const closeHistory = useCallback(() => setHistoryFact(null), []);
+
+  // Weetje kiezen bij deze fix; in de auto wachten tot je stilstaat
+  function checkHistory(pos: LngLat, acc: number | null, spd: number | null, now: number) {
+    if (historyOpen.current) return;
+    if (!historyPending.current) {
+      const next = pickHistoryFact(historyFacts.current, pos, acc, historyShown.current, historyLastAt.current, now);
+      if (!next) return;
+      historyShown.current.add(next.id);
+      historyPending.current = next;
+    }
+    if (navRoute.mode === "car" && (spd === null || spd > CAR_STILL_MPS)) return;
+    historyLastAt.current = now;
+    historyOpen.current = true;
+    setHistoryFact(historyPending.current);
+    historyPending.current = null;
+  }
 
   // ── Afhaken meten: ook als het scherm niet via de stopknop sluit ────────
   // Terug (knop/gebaar) → unmount; app of tab sluiten → pagehide. Uitstellen
@@ -316,6 +363,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     setSpeed(spd);
     setAccuracy(acc);
     setPace((p) => updatePace(p, spd, geo.timestamp, cfg.courseSpeed));
+    checkHistory(pos, acc, spd, Date.now());
 
     let currentLeg = legRef.current;
 
@@ -618,6 +666,18 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
               text={thenManeuver.street ?? actionText(thenManeuver)}
             />
           )}
+          <AnimatePresence>
+            {historyFact && (
+              <HistoryFactCard
+                key={historyFact.id}
+                fact={historyFact}
+                locale={locale}
+                label={t("navigation.history_label")}
+                closeLabel={t("navigation.history_close")}
+                onClose={closeHistory}
+              />
+            )}
+          </AnimatePresence>
           {signalProblem && (
             <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-caption text-warning shadow-md" role="status">
               <SignalLow size={14} aria-hidden /> {signalProblem}
