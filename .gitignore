@@ -20,6 +20,12 @@
 .DS_Store
 *.pem
 
+# Android-ondertekensleutels en hun wachtwoorden: nooit in git
+*.keystore
+*.jks
+key.properties
+keystore.properties
+
 # debug
 npm-debug.log*
 yarn-debug.log*

@@ -67,12 +67,18 @@ npm run release:android  # Next build → cap sync → opent Android Studio
 1. Open `android/` folder in Android Studio
 2. **Build → Generate Signed Bundle / APK**
 3. Kies **Android App Bundle (.aab)** (vereist door Google Play)
-4. Maak een **keystore** aan (bewaar dit bestand veilig!):
-   - Key alias: `tulipday`
-   - Bewaar wachtwoord op een veilige plek
+4. Maak een **nieuwe keystore** aan (**Create new…**). Dit wordt je uploadsleutel:
+   - Bewaar hem **buiten de projectmap**, bijvoorbeeld `~/Documents/sleutels/tulipday-upload.jks`, met een back-up (bijv. in je wachtwoordmanager)
+   - Key alias: `upload`
+   - Wachtwoord in je wachtwoordmanager, nooit in een bestand in de repo
+   - **Niet** `tulipday-OUD-openbaar.keystore` gebruiken: die stond in de openbare repo en is daarmee niet meer geheim
 5. Build type: **Release**
 
+> Sleutelbestanden (`*.keystore`, `*.jks`, `key.properties`) staan in `.gitignore`. Zet ze nooit in git.
+
 ### 4. Upload naar Play Console
+- Laat **Play App Signing** aan (standaard bij nieuwe apps): Google bewaart de echte ondertekensleutel, jouw sleutel is alleen om te uploaden. Raak je die kwijt of lekt hij, dan kan Google hem vervangen
+- Nieuw ontwikkelaarsaccount (persoonlijk): eerst een **gesloten test** met minimaal 12 testers, 14 dagen lang, voordat je naar productie mag
 - **Production → Releases → Create new release**
 - Upload de `.aab` file
 - Vul release notes in
