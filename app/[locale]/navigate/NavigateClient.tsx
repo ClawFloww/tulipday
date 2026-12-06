@@ -69,6 +69,7 @@ export default function NavigateClient() {
   const generated = searchParams.get("generated") === "true";
   const dest      = searchParams.get("dest");
   const destName  = searchParams.get("name") ?? t("navigation.destination");
+  const destLocId = searchParams.get("loc") ?? undefined;
   const destMode  = parseMode(searchParams.get("mode"));
 
   const [baseRoute,   setBaseRoute]   = useState<NavRoute | null>(null); // zonder aanrijden
@@ -199,7 +200,7 @@ export default function NavigateClient() {
         if (!routed) { setError("no_route"); return; }
         setNavRoute({
           name: destName, mode: destMode,
-          stops: [{ id: "dest", name: destName, lat, lng, category: "destination" }],
+          stops: [{ id: "dest", name: destName, lat, lng, category: "destination", location_id: destLocId }],
           line: routed.line, maneuvers: routed.maneuvers,
           durationMinutes: Math.round(routed.durationS / 60),
           approach: null,
@@ -218,7 +219,7 @@ export default function NavigateClient() {
 
     prepare();
     return () => { cancelled = true; };
-  }, [baseRoute, startPhase, customStart, dest, destName, destMode, navRoute, attempt]);
+  }, [baseRoute, startPhase, customStart, dest, destName, destLocId, destMode, navRoute, attempt]);
 
   if (error) {
     const content = {

@@ -902,6 +902,22 @@
       "accommodatie": "Unterkunft",
       "bollenveld": "Blumenfeld",
       "evenement": "Veranstaltung"
+    },
+    "stats": {
+      "title": "Ergebnisse",
+      "intro": "Anonyme Zählungen: wie oft Besucher deinen Ort sahen, auf Website oder Navigieren tippten, eine Route zu dir starteten oder deinen Ort als Stopp in ihrer Tagesplanung bekamen.",
+      "period_7d": "7 Tage",
+      "period_30d": "30 Tage",
+      "period_season": "Saison",
+      "views": "Aufrufe",
+      "taps": "Tipps",
+      "routes": "Routen",
+      "on_route": "Auf einer Route gezeigt",
+      "per_day": "Zahlen pro Tag",
+      "day": "Tag",
+      "empty_title": "Noch keine Besucher gemessen",
+      "empty": "Sobald die Blüte beginnt, erscheinen hier deine Zahlen.",
+      "load_error": "Deine Zahlen konnten nicht geladen werden"
     }
   },
   "corso": {

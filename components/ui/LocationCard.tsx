@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import { Location } from "@/lib/types";
 import { BloomBadge } from "./BloomBadge";
@@ -7,6 +8,7 @@ import { LocationStatusBadge } from "./LocationStatusBadge";
 import { PhotoCredit } from "./PhotoCredit";
 import { MapPin, Star } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { usePartnerImpression } from "@/lib/tracking/partnerEvents";
 import type { LocationPartnerStatus } from "@/hooks/useLocationStatuses";
 
 interface LocationCardProps {
@@ -18,6 +20,8 @@ interface LocationCardProps {
 
 export function LocationCard({ location, onClick, status }: LocationCardProps) {
   const { t } = useT();
+  const cardRef = useRef<HTMLButtonElement>(null);
+  usePartnerImpression(cardRef, location.id, "list");
   const fallback = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=600";
   // "Leeweg, Noordwijkerhout · veld 3": het veldnummer op een eigen regel, zodat
   // het bij lange straatnamen niet wegvalt achter de afkapping.
@@ -25,6 +29,7 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
 
   return (
     <button
+      ref={cardRef}
       onClick={onClick}
       className="flex flex-col flex-shrink-0 w-48 rounded-2xl overflow-hidden bg-surface-2 shadow-card
                  border border-[var(--color-border)] text-left

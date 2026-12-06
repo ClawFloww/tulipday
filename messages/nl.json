@@ -902,6 +902,22 @@
       "accommodatie": "Accommodatie",
       "bollenveld": "Bloemenveld",
       "evenement": "Evenement"
+    },
+    "stats": {
+      "title": "Resultaten",
+      "intro": "Anonieme tellingen: hoe vaak bezoekers je plek zagen, op Website of Navigeer tikten, een route naar je startten of je plek als stop in hun dagplanning kregen.",
+      "period_7d": "7 dagen",
+      "period_30d": "30 dagen",
+      "period_season": "Seizoen",
+      "views": "Weergaven",
+      "taps": "Tikken",
+      "routes": "Routes",
+      "on_route": "Langs route getoond",
+      "per_day": "Cijfers per dag",
+      "day": "Dag",
+      "empty_title": "Nog geen bezoekers gemeten",
+      "empty": "Zodra de bloei begint verschijnen hier je cijfers.",
+      "load_error": "Je cijfers konden niet worden geladen"
     }
   },
   "corso": {

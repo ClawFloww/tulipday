@@ -91,6 +91,15 @@ export interface CurrentBloomStatus {
   updated_at: string | null;
 }
 
+/** Dagtotalen uit de Supabase-functie partner_stats (anonieme tellingen). */
+export interface PartnerStatsDay {
+  day:            string; // YYYY-MM-DD, Nederlandse tijd
+  card_views:     number;
+  cta_clicks:     number;
+  routes_started: number;
+  shown_on_route: number;
+}
+
 // ─── Admin-view types ─────────────────────────────────────────────────────────
 // Vormen die app/admin/partner-actions.ts teruggeeft aan het admin-paneel.
 // Ze staan hier en niet in het actions-bestand zelf, omdat een "use server"-

@@ -15,6 +15,7 @@ import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
 import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
 import { buildRouteVariants } from "@/lib/planner/routeOptimizer";
+import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
@@ -146,6 +147,11 @@ export default function PlanResultsPage() {
     [variants, plan],
   );
   const mapStops = useMemo(() => plan?.stops ?? [], [plan]);
+
+  // Partners zien hoe vaak hun plek als stop in een dagplanning stond (1× per sessie)
+  useEffect(() => {
+    for (const stop of plan?.stops ?? []) trackPartnerEvent(stop.id, "shown_on_route", { source: "route" });
+  }, [plan]);
 
   function chooseVariant(id: string) {
     const next = variants.find((v) => v.id === id);

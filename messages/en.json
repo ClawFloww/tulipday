@@ -902,6 +902,22 @@
       "accommodatie": "Accommodation",
       "bollenveld": "Flower field",
       "evenement": "Event"
+    },
+    "stats": {
+      "title": "Results",
+      "intro": "Anonymous counts: how often visitors saw your place, tapped Website or Navigate, started a route to you or got your place as a stop in their day plan.",
+      "period_7d": "7 days",
+      "period_30d": "30 days",
+      "period_season": "Season",
+      "views": "Views",
+      "taps": "Taps",
+      "routes": "Routes",
+      "on_route": "Shown on a route",
+      "per_day": "Figures per day",
+      "day": "Day",
+      "empty_title": "No visitors measured yet",
+      "empty": "Your figures will appear here once the bloom starts.",
+      "load_error": "Your figures could not be loaded"
     }
   },
   "corso": {

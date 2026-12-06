@@ -3,11 +3,13 @@
 // Sheet bij het aantikken van een locatie op de kaart: foto, bloeistatus en
 // "Navigeer hierheen" (in-app navigatie op de fiets). Niet-modaal, zodat de kaart erboven bedienbaar blijft.
 
+import { useEffect } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { ChevronRight, MapPin, Navigation } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { isCurrentlyOpen } from "@/lib/openingHours";
+import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Badge } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -35,6 +37,11 @@ export function LocationSheet({
   const router = useRouter();
   const { locale } = useParams<{ locale: string }>();
   const isOpen = location?.category === "food" ? isCurrentlyOpen(location.opening_hours) : null;
+
+  const locationId = location?.id;
+  useEffect(() => {
+    if (locationId) trackPartnerEvent(locationId, "card_viewed", { source: "map" });
+  }, [locationId]);
 
   return (
     <BottomSheet open={location !== null} onClose={onClose} modal={false} showClose title={location?.title}>
@@ -74,10 +81,12 @@ export function LocationSheet({
                 fullWidth
                 icon={<Navigation size={16} aria-hidden />}
                 onClick={() => {
+                  trackPartnerEvent(location.id, "cta_clicked", { cta: "directions", source: "map" });
                   const params = new URLSearchParams({
                     dest: `${location.latitude},${location.longitude}`,
                     name: location.title,
                     mode: "bike",
+                    loc:  location.id,
                   });
                   router.push(`/${locale}/navigate?${params.toString()}`);
                 }}

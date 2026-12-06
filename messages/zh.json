@@ -902,6 +902,22 @@
       "accommodatie": "住宿",
       "bollenveld": "花田",
       "evenement": "活动"
+    },
+    "stats": {
+      "title": "效果",
+      "intro": "匿名统计：访客看到你的地点、点击网站或导航、开始前往你的路线，或在一日行程中把你的地点作为一站的次数。",
+      "period_7d": "7 天",
+      "period_30d": "30 天",
+      "period_season": "花季",
+      "views": "浏览",
+      "taps": "点击",
+      "routes": "路线",
+      "on_route": "路线上展示",
+      "per_day": "每日数据",
+      "day": "日期",
+      "empty_title": "尚未统计到访客",
+      "empty": "花期开始后，你的数据会显示在这里。",
+      "load_error": "无法加载你的数据"
     }
   },
   "corso": {

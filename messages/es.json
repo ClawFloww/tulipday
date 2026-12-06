@@ -902,6 +902,22 @@
       "accommodatie": "Alojamiento",
       "bollenveld": "Campo de flores",
       "evenement": "Evento"
+    },
+    "stats": {
+      "title": "Resultados",
+      "intro": "Recuentos anónimos: cuántas veces los visitantes vieron tu lugar, tocaron Web o Navegar, iniciaron una ruta hacia ti o recibieron tu lugar como parada en su plan del día.",
+      "period_7d": "7 días",
+      "period_30d": "30 días",
+      "period_season": "Temporada",
+      "views": "Vistas",
+      "taps": "Toques",
+      "routes": "Rutas",
+      "on_route": "Mostrado en una ruta",
+      "per_day": "Cifras por día",
+      "day": "Día",
+      "empty_title": "Aún no se han medido visitantes",
+      "empty": "Tus cifras aparecerán aquí cuando empiece la floración.",
+      "load_error": "No se pudieron cargar tus cifras"
     }
   },
   "corso": {

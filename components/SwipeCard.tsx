@@ -9,6 +9,7 @@ import { Check, Heart, MapPin, Navigation, X } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { flowerLabels } from "@/lib/routeLabels";
 import { tap } from "@/lib/haptics";
+import { usePartnerImpression } from "@/lib/tracking/partnerEvents";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { IconButton } from "@/components/ui/IconButton";
@@ -40,6 +41,8 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
 
   const startX = useRef(0);
   const startY = useRef(0);
+  const cardRef = useRef<HTMLElement>(null);
+  usePartnerImpression(cardRef, location.id, "swipe", isTop);
 
   const visitOpacity = dx > OVERLAY_START ? Math.min((dx - OVERLAY_START) / (SWIPE_THRESHOLD - OVERLAY_START), 1) : 0;
   const skipOpacity  = dx < -OVERLAY_START ? Math.min((-dx - OVERLAY_START) / (SWIPE_THRESHOLD - OVERLAY_START), 1) : 0;
@@ -100,7 +103,7 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
       className="w-full select-none"
       aria-hidden={!isTop}
     >
-      <article className="overflow-hidden rounded-3xl bg-surface-2 shadow-card">
+      <article ref={cardRef} className="overflow-hidden rounded-3xl bg-surface-2 shadow-card">
         {/* ── Foto ─────────────────────────────────────────────── */}
         <div className="relative h-56 overflow-hidden bg-primary-subtle">
           {location.image_url ? (

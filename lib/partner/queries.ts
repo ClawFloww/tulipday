@@ -13,6 +13,7 @@ import type {
   CurrentBloomStatus,
   CurrentOperationalStatus,
   OperationalStatus,
+  PartnerStatsDay,
 } from "./types";
 
 /** Haalt de meest recente operationele status voor één partner_location op. */
@@ -84,4 +85,22 @@ export async function reportPartnerBloom(input: {
   });
   if (error) return "error";
   return data === "ok" || data === "off_season" || data === "too_often" ? data : "error";
+}
+
+/** Dagtotalen (weergaven, tikken, routes) van de eigen partner; null bij een fout. */
+export async function getPartnerStats(partnerId: string, from: string, to: string): Promise<PartnerStatsDay[] | null> {
+  const { data, error } = await supabase.rpc("partner_stats", {
+    p_partner_id: partnerId,
+    p_from:       from,
+    p_to:         to,
+  });
+  if (error) return null;
+  // bigint komt als getal of tekst terug, afhankelijk van de grootte
+  return ((data ?? []) as Record<keyof PartnerStatsDay, string | number>[]).map((r) => ({
+    day:            String(r.day),
+    card_views:     Number(r.card_views),
+    cta_clicks:     Number(r.cta_clicks),
+    routes_started: Number(r.routes_started),
+    shown_on_route: Number(r.shown_on_route),
+  }));
 }

@@ -10,8 +10,8 @@ export const metadata = {
 // Bij elke wijziging in welke gegevens de app verstuurt: hier én de
 // samenvatting settings.privacy_* in messages/*.json bijwerken.
 
-const UPDATED_EN = "5 December 2026";
-const UPDATED_NL = "5 december 2026";
+const UPDATED_EN = "6 December 2026";
+const UPDATED_NL = "6 december 2026";
 const CONTACT = "hello@tulipday.online";
 const BRAND = "#E8102A";
 
@@ -114,6 +114,10 @@ export default function PrivacyPage() {
             <Li>Anonymous usage statistics, such as which pages and locations are opened and
                 whether navigation was started. These are linked to a random session ID, not
                 to your name or email address</Li>
+            <Li>Counts for our partners (businesses listed in the app): how often their place
+                was shown, how often Website or Navigate was tapped, and how often a route to
+                it was started. These counts contain no user ID, session ID or IP address and
+                are stored to the hour; partners only see totals per day</Li>
           </Ul>
           <P>
             Settings such as language, theme and onboarding choices are stored only on your
@@ -235,6 +239,10 @@ export default function PrivacyPage() {
             <Li>Anonieme gebruiksstatistieken, zoals welke pagina&apos;s en plekken geopend worden
                 en of de navigatie is gestart. Die hangen aan een willekeurig sessie-ID, niet
                 aan je naam of e-mailadres</Li>
+            <Li>Tellingen voor onze partners (bedrijven die in de app staan): hoe vaak hun plek
+                in beeld kwam, hoe vaak op Website of Navigeer werd getikt en hoe vaak een route
+                ernaartoe werd gestart. Die tellingen bevatten geen gebruikers-ID, sessie-ID of
+                IP-adres en worden per uur opgeslagen; partners zien alleen totalen per dag</Li>
           </Ul>
           <P>
             Instellingen zoals taal, thema en keuzes uit de introductie staan alleen op je

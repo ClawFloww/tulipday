@@ -6,6 +6,7 @@ import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
 import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
 import { track } from "@/lib/analytics";
+import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { isBloomSeason } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
@@ -518,7 +519,10 @@ export default function HomePage() {
           setSeeAllOpen(false);
           router.push(locationPath(locale, loc.slug));
         }}
-        onWebsite={(loc) => track("website_click", { location_id: loc.id, category: loc.category, source: "home_list" })}
+        onWebsite={(loc) => {
+          track("website_click", { location_id: loc.id, category: loc.category, source: "home_list" });
+          trackPartnerEvent(loc.id, "cta_clicked", { cta: "website", source: "list" });
+        }}
       />
 
     </div>

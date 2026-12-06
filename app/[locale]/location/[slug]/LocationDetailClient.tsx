@@ -16,6 +16,7 @@ import { publicUrl, resolveParam } from "@/lib/links";
 import { isCurrentlyOpen, getWeekSchedule } from "@/lib/openingHours";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { track } from "@/lib/analytics";
+import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Button } from "@/components/ui/Button";
@@ -147,11 +148,13 @@ export default function LocationDetailPage() {
   function handleNavigate() {
     if (!location?.latitude || !location?.longitude) return;
     track("navigate", { location_id: location.id });
+    trackPartnerEvent(location.id, "cta_clicked", { cta: "directions", source: "detail" });
     // In-app navigatie (fase 3); Google/Apple Maps blijft daar als terugvaloptie
     const query = new URLSearchParams({
       dest: `${location.latitude},${location.longitude}`,
       name: location.title,
       mode: "bike",
+      loc:  location.id,
     });
     router.push(`/${params.locale}/navigate?${query.toString()}`);
   }
@@ -454,7 +457,10 @@ export default function LocationDetailPage() {
             href={location.website_url}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => track("website_click", { location_id: location.id, category: location.category, source: "detail" })}
+            onClick={() => {
+              track("website_click", { location_id: location.id, category: location.category, source: "detail" });
+              trackPartnerEvent(location.id, "cta_clicked", { cta: "website", source: "detail" });
+            }}
             className="max-w-lg mx-auto mb-2 w-full flex items-center justify-center gap-2 min-h-touch rounded-xl text-label
                        bg-surface-3 text-ink-2 active:scale-[0.98] transition-transform duration-fast
                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"

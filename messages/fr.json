@@ -902,6 +902,22 @@
       "accommodatie": "Hébergement",
       "bollenveld": "Champ de fleurs",
       "evenement": "Événement"
+    },
+    "stats": {
+      "title": "Résultats",
+      "intro": "Comptages anonymes : combien de fois les visiteurs ont vu votre lieu, touché Site web ou Itinéraire, lancé un trajet vers vous ou reçu votre lieu comme étape de leur journée.",
+      "period_7d": "7 jours",
+      "period_30d": "30 jours",
+      "period_season": "Saison",
+      "views": "Vues",
+      "taps": "Clics",
+      "routes": "Trajets",
+      "on_route": "Affiché sur un trajet",
+      "per_day": "Chiffres par jour",
+      "day": "Jour",
+      "empty_title": "Aucun visiteur mesuré pour l’instant",
+      "empty": "Vos chiffres apparaîtront ici dès le début de la floraison.",
+      "load_error": "Impossible de charger vos chiffres"
     }
   },
   "corso": {

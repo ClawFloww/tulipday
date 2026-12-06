@@ -18,6 +18,7 @@ import {
 import { useT } from "@/lib/i18n-context";
 import { flushNow, track } from "@/lib/analytics";
 import { setNavigationActivity } from "@/lib/nativeGeolocation";
+import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
@@ -212,6 +213,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     const release = keepScreenOn();
     setNavigationActivity(navRoute.mode);
     track("nav_start", { mode: navRoute.mode, stops: navRoute.stops.length, approach: navRoute.approach !== null });
+    for (const stop of navRoute.stops) {
+      if (stop.location_id) trackPartnerEvent(stop.location_id, "route_started", { source: "route" });
+    }
     return () => { release(); cancelSpeech(); setNavigationActivity(null); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
