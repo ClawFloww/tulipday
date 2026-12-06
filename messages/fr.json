@@ -336,7 +336,10 @@
     "spots": "{count} spots",
     "route_map": "Carte de l'itinéraire",
     "route_stops": "Arrêts de l'itinéraire",
-    "start_route": "Démarrer l'itinéraire"
+    "start_route": "Démarrer l'itinéraire",
+    "sights_title": "À voir en chemin",
+    "sights_count": "{count} lieux le long de cet itinéraire",
+    "source": "source"
   },
   "saved_page": {
     "tab_custom": "Perso",
@@ -504,7 +507,8 @@
     "report_reason_wrong_place": "Ne correspond pas à ce lieu",
     "report_submit": "Signaler",
     "report_done": "Merci, nous allons examiner la photo.",
-    "report_error": "Le signalement est impossible pour le moment. Réessayez plus tard."
+    "report_error": "Le signalement est impossible pour le moment. Réessayez plus tard.",
+    "photo_n": "Photo {n}"
   },
   "tour": {
     "step1_title": "Accueil",
@@ -652,7 +656,8 @@
     "bloom_thanks": "Merci ! Votre signalement a été envoyé.",
     "bloom_too_often": "Vous venez de signaler ce champ.",
     "bloom_off_season": "Vous pouvez signaler la floraison de février à mai.",
-    "bloom_failed": "L'envoi a échoué. Réessayez plus tard."
+    "bloom_failed": "L'envoi a échoué. Réessayez plus tard.",
+    "kmh": "km/h"
   },
   "planner": {
     "header_eyebrow": "Votre itinéraire du jour",

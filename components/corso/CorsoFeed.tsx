@@ -4,10 +4,14 @@
 
 import { useState, useCallback } from "react";
 import Image from "next/image";
-import { Camera, Heart, Flag, MoreHorizontal, X } from "lucide-react";
+import { ArrowUp, Camera, Heart, Flag, MoreHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/lib/i18n-context";
+import { tap } from "@/lib/haptics";
 import { useCorsoPhotos, type CorsoPhoto } from "@/hooks/useCorsoPhotos";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { IconButton } from "@/components/ui/IconButton";
 import { CorsoPhotoModal } from "./CorsoPhotoModal";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -40,11 +44,12 @@ function PhotoCard({
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.25 }}
-      className="rounded-2xl overflow-hidden shadow-card mb-2"
-      style={{ backgroundColor: "var(--color-surface-2)" }}
+      className="rounded-2xl overflow-hidden shadow-card mb-2 bg-surface-2"
     >
       {/* Foto */}
-      <button className="relative w-full block" onClick={() => onOpen(photo)}>
+      <button type="button" aria-label={t("corso.photo_alt")}
+              className="relative w-full block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+              onClick={() => onOpen(photo)}>
         <Image
           src={photo.image_url}
           alt={photo.caption ?? t("corso.photo_alt")}
@@ -56,10 +61,9 @@ function PhotoCard({
       </button>
 
       {/* Meta */}
-      <div className="px-2.5 pt-1.5 pb-2">
+      <div className="px-2.5 pt-1.5 pb-1">
         {photo.caption && (
-          <p className="text-xs font-medium leading-snug mb-1.5 line-clamp-2"
-             style={{ color: "var(--color-text)" }}>
+          <p className="text-label font-medium mb-1.5 line-clamp-2 text-ink">
             {photo.caption}
           </p>
         )}
@@ -68,50 +72,53 @@ function PhotoCard({
           <div className="flex items-center gap-2">
             {/* Like */}
             <button
-              onClick={() => { if (!liked) onLike(photo.id); }}
+              type="button"
+              onClick={() => { if (!liked) { tap(); onLike(photo.id); } }}
               aria-label={t("corso.like")}
-              className={`flex items-center gap-1 text-xs font-semibold transition-all active:scale-90 ${
-                liked ? "text-corso" : "hover:text-corso"
+              aria-pressed={liked}
+              className={`-ml-2 flex min-h-touch min-w-touch items-center justify-center gap-1 rounded-full px-2 text-label transition-transform active:scale-90
+                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                liked ? "text-corso" : "text-ink-3 hover:text-corso"
               }`}
-              style={{ color: liked ? "var(--color-corso)" : "var(--color-text-3)" }}
             >
-              <Heart size={13} className={liked ? "fill-corso" : ""} />
+              <Heart size={14} className={liked ? "fill-corso" : ""} />
               {photo.likes > 0 && <span>{photo.likes}</span>}
             </button>
 
-            <span className="text-[10px]" style={{ color: "var(--color-text-3)" }}>
+            <span className="text-caption text-ink-3">
               {timeAgo(photo.created_at, t)}
             </span>
           </div>
 
           {/* Drie stippen menu */}
           <div className="relative">
-            <button
+            <IconButton
+              variant="ghost"
               onClick={() => setShowMenu((v) => !v)}
               aria-label={t("corso.more_options")}
-              className="w-6 h-6 flex items-center justify-center rounded-full transition-colors hover:bg-surface-3"
-              style={{ color: "var(--color-text-3)" }}
+              aria-expanded={showMenu}
+              className="-mr-2 text-ink-3"
             >
-              <MoreHorizontal size={14} />
-            </button>
+              <MoreHorizontal size={16} />
+            </IconButton>
 
             {showMenu && (
               <div
-                className="absolute bottom-7 right-0 z-10 rounded-xl overflow-hidden shadow-lg border border-[var(--color-border)] min-w-[130px]"
-                style={{ backgroundColor: "var(--color-surface-2)" }}
+                className="absolute bottom-11 right-0 z-10 rounded-xl overflow-hidden shadow-lg border border-line bg-surface-2 min-w-[150px]"
               >
                 <button
+                  type="button"
                   onClick={() => { onReport(photo.id); setShowMenu(false); }}
-                  className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-corso hover:bg-corso-light transition-colors"
+                  className="flex items-center gap-2 w-full px-3 min-h-touch text-label text-corso hover:bg-corso-light transition-colors"
                 >
-                  <Flag size={12} /> {t("corso.report_photo")}
+                  <Flag size={14} aria-hidden /> {t("corso.report_photo")}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowMenu(false)}
-                  className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold hover:bg-surface-3 transition-colors"
-                  style={{ color: "var(--color-text-2)" }}
+                  className="flex items-center gap-2 w-full px-3 min-h-touch text-label text-ink-2 hover:bg-surface-3 transition-colors"
                 >
-                  <X size={12} /> {t("common.cancel")}
+                  <X size={14} aria-hidden /> {t("common.cancel")}
                 </button>
               </div>
             )}
@@ -190,13 +197,10 @@ export function CorsoFeed() {
       {/* Live teller banner */}
       <div className="px-4 pt-3 pb-2 flex items-center gap-2">
         <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-70"
-                style={{ backgroundColor: "var(--color-corso)" }} />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5"
-                style={{ backgroundColor: "var(--color-corso)" }} />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-70 bg-corso" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-corso" />
         </span>
-        <span className={`text-xs font-bold transition-all ${totalCount > 0 ? "scale-105" : ""}`}
-              style={{ color: "var(--color-text-2)" }}>
+        <span className="text-label text-ink-2">
           {t(totalCount === 1 ? "corso.feed_count_one" : "corso.feed_count_other", { count: totalCount })}
         </span>
       </div>
@@ -210,28 +214,19 @@ export function CorsoFeed() {
             exit={{ opacity: 0, y: -8 }}
             className="mx-4 mb-3"
           >
-            <button
-              onClick={refreshWithNew}
-              className="w-full py-2.5 rounded-xl text-xs font-bold text-white active:scale-95 transition-all"
-              style={{ backgroundColor: "var(--color-corso)" }}
-            >
-              ↑ {t(newPhotoCount === 1 ? "corso.new_photos_one" : "corso.new_photos_other", { count: newPhotoCount })}
-            </button>
+            <Button size="sm" fullWidth onClick={refreshWithNew}
+                    icon={<ArrowUp size={16} aria-hidden />}
+                    className="!bg-corso hover:!bg-corso">
+              {t(newPhotoCount === 1 ? "corso.new_photos_one" : "corso.new_photos_other", { count: newPhotoCount })}
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Lege state */}
       {!isLoading && photos.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
-          <Camera size={44} className="mb-4 text-corso" aria-hidden />
-          <p className="text-base font-bold" style={{ color: "var(--color-text)" }}>
-            {t("corso.empty_title")}
-          </p>
-          <p className="text-sm mt-1" style={{ color: "var(--color-text-3)" }}>
-            {t("corso.empty_body")}
-          </p>
-        </div>
+        <EmptyState icon={<Camera size={28} />} title={t("corso.empty_title")}
+                    description={t("corso.empty_body")} />
       )}
 
       {/* Skeleton */}
@@ -270,13 +265,9 @@ export function CorsoFeed() {
       {/* Meer laden */}
       {!isLoading && hasMore && (
         <div className="px-4 pt-4">
-          <button
-            onClick={loadMore}
-            className="w-full py-3 rounded-xl border text-sm font-bold transition-colors hover:bg-surface-2 active:scale-95"
-            style={{ borderColor: "var(--color-border)", color: "var(--color-text-2)" }}
-          >
+          <Button variant="secondary" fullWidth onClick={loadMore}>
             {t("corso.load_more")}
-          </button>
+          </Button>
         </div>
       )}
 

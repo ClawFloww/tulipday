@@ -47,8 +47,10 @@ export function CorsoLiveBanner() {
   return (
     <div className="mx-4 mb-6">
       <button
+        type="button"
         onClick={() => router.push(`/${locale}/corso`)}
-        className="w-full px-5 py-4 rounded-2xl text-white flex items-center justify-between gap-3 shadow-md active:scale-95 transition-all"
+        className="w-full px-5 py-4 rounded-2xl text-on-primary flex items-center justify-between gap-3 shadow-md tap-scale
+                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         style={{ background: "linear-gradient(135deg, var(--color-corso) 0%, color-mix(in srgb, var(--color-corso) 70%, white) 100%)" }}
       >
         <div className="text-left">
@@ -58,14 +60,14 @@ export function CorsoLiveBanner() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-surface-2 opacity-70" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-surface-2" />
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest opacity-90">
+            <span className="text-caption font-bold uppercase tracking-widest opacity-90">
               {t("corso.banner_live", { year: new Date().getFullYear() })}
             </span>
           </div>
 
-          <p className="text-base font-extrabold leading-tight">{t("corso.banner_title")}</p>
+          <p className="text-headline">{t("corso.banner_title")}</p>
 
-          <p className="text-xs opacity-80 mt-0.5">
+          <p className="text-label font-medium opacity-90 mt-0.5">
             {photoCount !== null
               ? t(photoCount === 1 ? "corso.banner_count_one" : "corso.banner_count_other", { count: photoCount })
               : t("corso.banner_cta")}

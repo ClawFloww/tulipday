@@ -51,17 +51,17 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
       </div>
 
       <div className="px-3 pt-2.5 pb-3 space-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-primary"
+        <p className="text-caption font-bold uppercase tracking-wide text-primary"
            >
           {t(`category.${location.category}`)}
         </p>
-        <h3 className="text-sm font-bold leading-tight text-ink">
+        <h3 className="text-body font-bold leading-tight text-ink">
           <span className="block line-clamp-2 min-h-10">{titleMain}</span>
-          {titleSub && <span className="block pt-0.5 text-[11px] font-semibold text-ink-2">{titleSub}</span>}
+          {titleSub && <span className="block pt-0.5 text-caption font-bold text-ink-2">{titleSub}</span>}
         </h3>
 
         {location.address && (
-          <p className="flex items-center gap-1 text-[11px] truncate text-ink-3"
+          <p className="flex items-center gap-1 text-caption truncate text-ink-3"
              >
             <MapPin size={10} className="flex-shrink-0" />
             <span className="truncate">{location.address}</span>

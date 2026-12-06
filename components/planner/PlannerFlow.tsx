@@ -6,8 +6,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, UserRound, Baby, Smile, Clock, Bike, Car, Footprints, Flower2, Camera, Landmark, UtensilsCrossed, Trees, Gauge, ChevronRight, Bookmark } from "lucide-react";
+import { Users, UserRound, Baby, Smile, Clock, Bike, Car, Footprints, Flower2, Camera, Landmark, UtensilsCrossed, Trees, Gauge, ChevronRight, Bookmark, Check } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { tap } from "@/lib/haptics";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Button } from "@/components/ui/Button";
 import type { GroupType, TimeBudget, Transport, Vibe, Pace, PlannerProfile } from "@/lib/planner/types";
@@ -117,22 +118,19 @@ function StepCard<T>({
         {Array.from({ length: total }).map((_, i) => (
           <div
             key={i}
-            className="h-1.5 rounded-full transition-all duration-300"
-            style={{
-              flex:            i === step ? 2 : 1,
-              backgroundColor: i <= step ? "var(--color-primary)" : "var(--color-border)",
-            }}
+            className={`h-1.5 rounded-full transition-[flex-grow,background-color] duration-slow ${
+              i === step ? "flex-[2]" : "flex-1"} ${i <= step ? "bg-primary" : "bg-line"}`}
           />
         ))}
       </div>
 
       {/* Vraag */}
       <div className="mb-6">
-        <h2 className="text-xl font-bold leading-snug text-ink" >
+        <h2 className="text-title text-ink">
           {title}
         </h2>
         {sub && (
-          <p className="text-sm mt-1 text-ink-3" >
+          <p className="text-body mt-1 text-ink-2">
             {sub}
           </p>
         )}
@@ -145,35 +143,30 @@ function StepCard<T>({
           return (
             <button
               key={String(opt.value)}
-              onClick={() => onSelect(opt.value)}
+              type="button"
+              onClick={() => { tap(); onSelect(opt.value); }}
               aria-pressed={active}
-              className="flex items-center gap-4 px-5 py-4 rounded-2xl text-left transition-all active:scale-[0.98]"
-              style={{
-                backgroundColor: active ? "var(--color-primary)" : "var(--color-surface-2)",
-                border:          `2px solid ${active ? "var(--color-primary)" : "var(--color-border)"}`,
-                color:           active ? "#fff" : "var(--color-text)",
-              }}
+              className={`flex items-center gap-4 px-5 py-4 min-h-touch rounded-2xl text-left border-2 transition-[transform,background-color,border-color] duration-fast active:scale-[0.98]
+                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+                active ? "bg-primary border-primary text-on-primary" : "bg-surface-2 border-line text-ink"
+              }`}
             >
-              <span style={{ opacity: active ? 1 : 0.6 }}>{opt.icon}</span>
+              <span className={active ? "" : "text-ink-3"}>{opt.icon}</span>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm">{opt.label}</p>
+                <p className="text-headline">{opt.label}</p>
                 {opt.sub && (
-                  <p className="text-xs mt-0.5" style={{ color: active ? "rgba(255,255,255,0.8)" : "var(--color-text-3)" }}>
+                  <p className={`text-label font-medium mt-0.5 ${active ? "opacity-90" : "text-ink-3"}`}>
                     {opt.sub}
                   </p>
                 )}
               </div>
-              {active && !multi && (
-                <div className="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center flex-shrink-0">
-                  <div className="w-2.5 h-2.5 rounded-full bg-white" />
-                </div>
-              )}
-              {active && multi && (
-                <div className="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center flex-shrink-0">
-                  <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
-                    <path d="M1 5l3.5 3.5L11 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
+              {active && (
+                <span className="relative w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" aria-hidden>
+                  <span className="absolute inset-0 rounded-full bg-on-primary opacity-[0.3]" />
+                  {multi
+                    ? <Check size={14} strokeWidth={3} className="relative" />
+                    : <span className="relative w-2.5 h-2.5 rounded-full bg-on-primary" />}
+                </span>
               )}
             </button>
           );
@@ -183,23 +176,14 @@ function StepCard<T>({
       {/* Navigatie */}
       <div className="flex gap-3 pt-4">
         {onBack && (
-          <button
-            onClick={onBack}
-            className="flex-1 py-3.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.97]"
-            style={{ backgroundColor: "var(--color-surface-2)", color: "var(--color-text-2)", border: "1.5px solid var(--color-border)" }}
-          >
+          <Button variant="secondary" size="lg" className="flex-1" onClick={onBack}>
             {t("common.back")}
-          </button>
+          </Button>
         )}
-        <button
-          onClick={onNext}
-          disabled={nextDisabled}
-          className="flex-[2] flex items-center justify-center gap-2 py-3.5 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.97] disabled:opacity-40 bg-primary"
-          
-        >
+        <Button size="lg" className="flex-[2]" onClick={onNext} disabled={nextDisabled}>
           {displayNextLabel}
-          <ChevronRight size={16} />
-        </button>
+          <ChevronRight size={16} aria-hidden />
+        </Button>
       </div>
     </div>
   );
@@ -280,13 +264,13 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-surface" >
+    <div className="flex flex-col min-h-screen bg-surface">
       {/* Header */}
-      <div className="flex-shrink-0 px-5 pt-14 pb-4 bg-surface-2 border-b border-line" >
-        <p className="text-xs font-bold uppercase tracking-widest mb-0.5 text-primary" >
+      <div className="flex-shrink-0 px-5 pt-safe pb-4 bg-surface-2 border-b border-line">
+        <p className="pt-6 text-caption font-bold uppercase tracking-widest mb-0.5 text-primary">
           {t("planner.header_eyebrow")}
         </p>
-        <h1 className="text-lg font-bold text-ink" >
+        <h1 className="text-title text-ink">
           {t("planner.header_title")}
         </h1>
         {hasSaved && (

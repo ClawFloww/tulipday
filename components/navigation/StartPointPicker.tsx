@@ -11,6 +11,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { motion } from "framer-motion";
 import { Check, X, MapPin } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { MAP_PRIMARY } from "@/lib/mapIcons";
+import { Button } from "@/components/ui/Button";
 
 import type { NavStop } from "./NavigationView";
 import { MAP_STYLE_STREETS } from "@/lib/mapStyle";
@@ -68,7 +70,7 @@ export default function StartPointPicker({
         map.addLayer({
           id: "picker-route-line", type: "line", source: "picker-route",
           layout: { "line-join": "round", "line-cap": "round" },
-          paint:  { "line-color": "#E8102A", "line-width": 5, "line-opacity": 0.7 },
+          paint:  { "line-color": MAP_PRIMARY, "line-width": 5, "line-opacity": 0.7 },
         });
       }
 
@@ -77,7 +79,7 @@ export default function StartPointPicker({
         const el = document.createElement("div");
         el.style.cssText = [
           "width:24px", "height:24px", "border-radius:50%",
-          idx === 0 ? "background:#E8102A" : "background:#9CA3AF",
+          idx === 0 ? `background:${MAP_PRIMARY}` : "background:#9CA3AF",
           "border:3px solid white",
           "display:flex", "align-items:center", "justify-content:center",
           "color:white", "font-weight:800", "font-size:11px",
@@ -142,30 +144,22 @@ export default function StartPointPicker({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="fixed inset-0 z-[70] flex flex-col bg-surface"
-      
     >
       {/* Top instructie */}
       <div
         className="absolute top-0 left-0 right-0 z-10 px-3"
         style={{ paddingTop: "max(env(safe-area-inset-top), 12px)" }}
       >
-        <div
-          className="rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 bg-surface-2 border border-line"
-          
-        >
-          <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0">
-            <MapPin size={18} className="text-primary" />
+        <div className="rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3 bg-surface-2 border border-line">
+          <div className="w-9 h-9 rounded-full bg-primary-subtle flex items-center justify-center flex-shrink-0">
+            <MapPin size={18} className="text-primary" aria-hidden />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-extrabold leading-tight text-ink" >
-              {t("navigation.pick_start_title")}
-            </p>
-            <p className="text-xs mt-0.5 truncate text-ink-3" >
-              {routeName}
-            </p>
+            <p className="text-headline text-ink">{t("navigation.pick_start_title")}</p>
+            <p className="text-label font-medium mt-0.5 truncate text-ink-3">{routeName}</p>
           </div>
         </div>
-        <p className="text-center text-xs mt-2 px-4 font-semibold text-ink-2" >
+        <p className="mx-auto mt-2 w-fit rounded-full bg-surface-2 px-3 py-1 text-center text-label text-ink-2 shadow-sm">
           {t("navigation.pick_start_hint")}
         </p>
       </div>
@@ -175,32 +169,16 @@ export default function StartPointPicker({
 
       {/* Footer met Annuleer / Bevestig */}
       <div
-        className="absolute bottom-0 left-0 right-0 z-10 px-3 pt-3 flex gap-2"
-        style={{
-          backgroundColor: "var(--color-surface-2)",
-          borderTop: "1px solid var(--color-border)",
-          paddingBottom: "max(env(safe-area-inset-bottom), 12px)",
-        }}
+        className="absolute bottom-0 left-0 right-0 z-10 px-3 pt-3 flex gap-2 bg-surface-2 border-t border-line"
+        style={{ paddingBottom: "max(env(safe-area-inset-bottom), 12px)" }}
       >
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-2xl text-sm font-bold active:scale-95 transition-transform bg-surface-3 text-ink"
-          
-        >
-          <X size={14} />
+        <Button variant="secondary" className="flex-1" onClick={onCancel} icon={<X size={16} aria-hidden />}>
           {t("common.cancel")}
-        </button>
-        <button
-          type="button"
-          onClick={() => picked && onConfirm(picked)}
-          disabled={!picked}
-          className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-2xl bg-primary text-white text-sm font-bold active:scale-95 transition-transform disabled:opacity-40 disabled:active:scale-100"
-          style={{ boxShadow: picked ? "0 4px 12px rgba(232,16,42,0.35)" : "none" }}
-        >
-          <Check size={14} />
+        </Button>
+        <Button className="flex-1" onClick={() => picked && onConfirm(picked)} disabled={!picked}
+                icon={<Check size={16} aria-hidden />}>
           {t("navigation.pick_start_confirm")}
-        </button>
+        </Button>
       </div>
     </motion.div>
   );

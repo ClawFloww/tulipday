@@ -50,7 +50,7 @@ function daysUntilSeason(now: Date): number {
 }
 
 const SEARCH_INPUT_CLASS =
-  "w-full min-h-[48px] pl-10 pr-10 rounded-xl text-[15px] text-ink bg-surface-3 border border-transparent " +
+  "w-full min-h-[48px] pl-10 pr-10 rounded-xl text-body text-ink bg-surface-3 border border-transparent " +
   "placeholder:text-ink-3 focus:outline-none focus:border-primary transition-colors duration-fast";
 
 // ── Alles-zien overlay ────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ function SeeAllSheet({
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-bold truncate text-ink">{loc.title}</p>
+                  <p className="text-body font-bold truncate text-ink">{loc.title}</p>
                   {loc.address && <p className="text-caption truncate mt-0.5 text-ink-3">{loc.address}</p>}
                   {(dist != null || isOpen != null) && (
                     <div className="flex items-center gap-2 mt-1">
@@ -248,7 +248,7 @@ export default function HomePage() {
   // Data-fetching, filtering en near-me logica
   const {
     bestBlooms, recommended, recommendedRoutes, photoSpots, horeca, bikeRentals,
-    prefs, loading, error, searchResults, nearMeLoading, userCoords, handleNearMe,
+    prefs, loading, error, reload, searchResults, nearMeLoading, userCoords, handleNearMe,
   } = useHomeData({ searchQuery: debouncedSearch });
 
   // Partner-statussen voor alle locaties die op deze pagina worden getoond.
@@ -348,7 +348,10 @@ export default function HomePage() {
       {error && (
         <div role="alert" className="mx-5 mt-4 px-4 py-3 rounded-xl flex items-start gap-2.5 bg-surface-2 border border-line text-label text-ink-2">
           <AlertTriangle size={16} className="text-warning flex-shrink-0 mt-0.5" aria-hidden />
-          {t("common.load_error")}
+          <div className="flex-1">
+            <p>{t("common.load_error")}</p>
+            <Button size="sm" variant="secondary" onClick={reload} className="mt-2">{t("common.retry")}</Button>
+          </div>
         </div>
       )}
 
@@ -404,8 +407,8 @@ export default function HomePage() {
                 <Flower2 size={18} aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-extrabold leading-tight">{t("home.discover_title")}</span>
-                <span className="block truncate text-[11px] leading-snug mt-0.5 opacity-85">{t(inSeason ? "home.discover_body" : "home.discover_body_off")}</span>
+                <span className="block text-body font-bold leading-tight">{t("home.discover_title")}</span>
+                <span className="block truncate text-caption leading-snug mt-0.5 opacity-85">{t(inSeason ? "home.discover_body" : "home.discover_body_off")}</span>
               </span>
               <ChevronRight size={18} aria-hidden />
             </button>

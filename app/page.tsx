@@ -34,7 +34,7 @@ export default function SplashPage() {
           <Image src="/logo.png" alt="TulipDay" width={360} height={240} className="object-contain drop-shadow-sm" priority />
         </div>
 
-        <p className="text-sm text-tulip-400 font-semibold tracking-widest uppercase mb-8">
+        <p className="text-body text-tulip-400 font-semibold tracking-widest uppercase mb-8">
           {t("splash.tagline")}
         </p>
 
@@ -45,9 +45,9 @@ export default function SplashPage() {
             <button
               key={locale}
               onClick={() => handleLanguage(locale)}
-              className={`w-full py-3.5 rounded-xl font-bold text-base transition-all duration-200 active:scale-[0.98]
+              className={`w-full py-3.5 rounded-xl text-headline transition-all duration-200 active:scale-[0.98]
                 ${primary
-                  ? "bg-tulip-500 text-white shadow-lg shadow-tulip-200 hover:bg-tulip-600"
+                  ? "bg-tulip-500 text-on-primary shadow-lg shadow-tulip-200 hover:bg-tulip-600"
                   : "bg-white dark:bg-white/10 text-tulip-500 dark:text-white border-2 border-tulip-200 dark:border-white/20 shadow-sm hover:border-tulip-400 hover:bg-tulip-50 dark:hover:bg-white/20"
                 }`}
             >
@@ -56,7 +56,7 @@ export default function SplashPage() {
           ))}
         </div>
 
-        <p className="mt-8 text-xs text-tulip-200 font-medium tracking-wide">
+        <p className="mt-8 text-label font-normal text-tulip-200 font-medium tracking-wide">
           {t("splash.footer")}
         </p>
       </div>

@@ -53,7 +53,7 @@ function InfoCard({ icon, label, value, sub }: { icon: React.ReactNode; label: s
         {icon}
         <span className="text-caption font-semibold uppercase tracking-wide">{label}</span>
       </div>
-      <p className="text-[15px] font-bold leading-snug text-ink">{value}</p>
+      <p className="text-body font-bold leading-snug text-ink">{value}</p>
       {sub && <p className="text-label font-normal leading-snug text-ink-2">{sub}</p>}
     </div>
   );
@@ -378,7 +378,7 @@ export default function LocationDetailPage() {
                 <div key={i} className={`flex-1 h-2 rounded-full ${i < location.crowd_score! ? CROWD_COLORS[crowdIdx] : "bg-surface-3"}`} />
               ))}
             </div>
-            <p className="text-[15px] font-bold text-ink">{t(`location.${CROWD_KEYS[crowdIdx]}`)}</p>
+            <p className="text-body font-bold text-ink">{t(`location.${CROWD_KEYS[crowdIdx]}`)}</p>
           </div>
         )}
 
@@ -413,7 +413,7 @@ export default function LocationDetailPage() {
           <button
             onClick={() => { setUploadKey((k) => k + 1); setShowUpload(true); }}
             className="mt-3 w-full flex items-center justify-center gap-2 min-h-[48px] rounded-xl
-                       border-2 border-dashed border-line-strong text-primary font-bold text-[15px]
+                       border-2 border-dashed border-line-strong text-primary font-bold text-body
                        hover:border-primary hover:bg-primary-subtle transition-colors duration-fast
                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
@@ -524,20 +524,20 @@ function OpeningHoursCard({
             return (
               <div key={key} className={`flex flex-col items-center gap-1 rounded-xl py-1.5 px-0.5
                 ${isToday ? "bg-primary-subtle" : ""}`}>
-                <span className={`text-[10px] font-bold uppercase ${isToday ? "text-primary" : "text-ink-3"}`}>
+                <span className={`text-caption font-bold uppercase ${isToday ? "text-primary" : "text-ink-3"}`}>
                   {t(`location.day_${key}`)}
                 </span>
                 {schedule ? (
                   <>
-                    <span className="text-[10px] font-semibold leading-tight text-ink">
+                    <span className="text-caption font-bold leading-tight text-ink">
                       {schedule[0]}
                     </span>
-                    <span className="text-[10px] leading-tight text-ink-3">
+                    <span className="text-caption leading-tight text-ink-3">
                       {schedule[1]}
                     </span>
                   </>
                 ) : (
-                  <span className="text-[10px] font-medium text-ink-3">—</span>
+                  <span className="text-caption font-medium text-ink-3">—</span>
                 )}
               </div>
             );

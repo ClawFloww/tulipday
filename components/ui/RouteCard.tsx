@@ -40,11 +40,11 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
       </div>
 
       <div className="px-3 pt-2.5 pb-3 space-y-1.5">
-        <h3 className="text-sm font-bold leading-tight line-clamp-2 text-ink"
+        <h3 className="text-body font-bold leading-tight line-clamp-2 text-ink"
             >
           {route.title}
         </h3>
-        <div className="flex items-center gap-3 text-[11px] text-ink-3"
+        <div className="flex items-center gap-3 text-caption text-ink-3"
              >
           {route.distance_km != null && <span className="font-medium">{route.distance_km} km</span>}
           {route.duration_minutes != null && (
@@ -57,7 +57,7 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
           <PhotoCredit name={route.image_credit_name} url={route.image_credit_url} linked={false} />
         )}
         {route.attribution && (
-          <p className="text-[9px] truncate" style={{ color: "var(--color-text-3)", opacity: 0.7 }}>
+          <p className="text-caption font-normal truncate text-ink-3">
             {route.attribution}
           </p>
         )}

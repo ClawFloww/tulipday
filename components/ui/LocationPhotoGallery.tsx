@@ -11,6 +11,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 
 interface Props {
@@ -39,7 +40,7 @@ function isToday(dateStr: string): boolean {
 
 function PhotoSkeleton() {
   return (
-    <div className="w-full aspect-[4/3] rounded-2xl animate-pulse bg-surface-3"  />
+    <Skeleton className="w-full aspect-[4/3] rounded-2xl" />
   );
 }
 
@@ -120,11 +121,10 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
     return (
       <div className="space-y-3">
         <SectionTitle t={t} />
-        <div className="flex flex-col items-center justify-center gap-2 py-8 rounded-2xl text-center bg-surface-3"
-             >
-          <Camera size={28} style={{ color: "var(--color-text-3)" }} />
-          <p className="text-sm font-bold text-ink" >{t("photos.empty_title")}</p>
-          <p className="text-xs max-w-[220px] leading-relaxed text-ink-3" >{t("photos.empty_body")}</p>
+        <div className="flex flex-col items-center justify-center gap-2 px-6 py-8 rounded-2xl text-center bg-surface-3">
+          <Camera size={28} className="text-ink-3" aria-hidden />
+          <p className="text-headline text-ink">{t("photos.empty_title")}</p>
+          <p className="text-label font-medium max-w-[240px] text-ink-2">{t("photos.empty_body")}</p>
         </div>
       </div>
     );
@@ -137,7 +137,7 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <SectionTitle t={t} />
-        <span className="text-xs font-medium text-ink-3" >
+        <span className="text-caption font-mono text-ink-3">
           {activeIdx + 1} / {allPhotos.length}
         </span>
       </div>
@@ -149,7 +149,7 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
           <img
             key={current.id}
             src={imageUrl}
-            alt={current.caption ?? "Bezoekersfoto"}
+            alt={current.caption ?? t("photos.photo_n", { n: activeIdx + 1 })}
             className="w-full h-full object-cover"
           />
 
@@ -179,32 +179,22 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
 
           {/* Nav buttons */}
           {activeIdx > 0 && (
-            <button
-              onClick={prev}
-              aria-label={t("photos.prev_photo")}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full
-                         bg-black/30 backdrop-blur-sm text-white flex items-center justify-center
-                         hover:bg-black/50 transition-colors"
-            >
+            <IconButton variant="overlay" onClick={prev} aria-label={t("photos.prev_photo")}
+                        className="absolute left-2 top-1/2 -translate-y-1/2">
               <ChevronLeft size={18} />
-            </button>
+            </IconButton>
           )}
           {activeIdx < allPhotos.length - 1 && (
-            <button
-              onClick={next}
-              aria-label={t("photos.next_photo")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full
-                         bg-black/30 backdrop-blur-sm text-white flex items-center justify-center
-                         hover:bg-black/50 transition-colors"
-            >
+            <IconButton variant="overlay" onClick={next} aria-label={t("photos.next_photo")}
+                        className="absolute right-2 top-1/2 -translate-y-1/2">
               <ChevronRight size={18} />
-            </button>
+            </IconButton>
           )}
         </div>
 
         {/* Caption */}
         {current.caption && (
-          <p className="mt-2 text-sm italic leading-relaxed px-1 text-ink-2" >
+          <p className="mt-2 text-body italic px-1 text-ink-2">
             &ldquo;{current.caption}&rdquo;
           </p>
         )}
@@ -216,15 +206,18 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
           {allPhotos.map((p, i) => (
             <button
               key={p.id}
+              type="button"
               onClick={() => setActiveIdx(i)}
-              aria-label={`Foto ${i + 1}`}
-              className={`flex-shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-all
+              aria-label={t("photos.photo_n", { n: i + 1 })}
+              aria-current={i === activeIdx || undefined}
+              className={`flex-shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-[transform,opacity]
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
                 ${i === activeIdx ? "border-primary scale-105" : "border-transparent opacity-60 hover:opacity-100"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={p.public_url ?? ""}
-                alt={`Thumbnail ${i + 1}`}
+                alt=""
                 className="w-full h-full object-cover"
               />
             </button>
@@ -258,8 +251,8 @@ export default function LocationPhotoGallery({ locationId, pendingPhotos = [] }:
 
 function SectionTitle({ t }: { t: (k: string) => string }) {
   return (
-    <h2 className="flex items-center gap-2 text-base font-extrabold text-ink" >
-      <Flower2 size={16} className="text-primary" />
+    <h2 className="flex items-center gap-2 text-headline text-ink">
+      <Flower2 size={16} className="text-primary" aria-hidden />
       {t("photos.gallery_title")}
     </h2>
   );
@@ -268,8 +261,8 @@ function SectionTitle({ t }: { t: (k: string) => string }) {
 function Badge({ color, label }: { color: "amber" | "green" | "tulip"; label: string }) {
   const cls = {
     // Volle kleur: CSS-variabelen ondersteunen geen /opacity-modifier
-    amber: "bg-warning text-white",
-    green: "bg-success text-white",
+    amber: "bg-warning text-on-primary",
+    green: "bg-success text-on-primary",
     tulip: "bg-primary text-on-primary",
   }[color];
   return (

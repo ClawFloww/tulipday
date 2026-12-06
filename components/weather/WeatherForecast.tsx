@@ -12,6 +12,8 @@ import type { DailyForecast } from "@/lib/weather";
 
 interface Props {
   daily:      DailyForecast[];
+  /** Laden mislukt: niets tonen in plaats van eeuwig skeletons (de weerkaart toont de fout). */
+  failed?:    boolean;
   className?: string;
 }
 
@@ -22,8 +24,9 @@ function dayLabel(day: DailyForecast, index: number, locale: string, today: stri
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-export default function WeatherForecast({ daily, className = "" }: Props) {
+export default function WeatherForecast({ daily, failed = false, className = "" }: Props) {
   const { t, locale } = useT();
+  if (failed && daily.length === 0) return null;
   const today = t("weather.today");
   const bestIdx = daily.findIndex((d) => d.isBestDay);
 
@@ -64,7 +67,7 @@ export default function WeatherForecast({ daily, className = "" }: Props) {
                   </div>
 
                   {day.precipitationSum > 0.1 && (
-                    <span className="flex items-center gap-0.5 font-mono text-[10px] font-semibold text-info">
+                    <span className="flex items-center gap-0.5 font-mono text-caption font-bold text-info">
                       <Droplets size={10} aria-hidden />
                       {day.precipitationSum.toFixed(1)}
                     </span>
@@ -80,7 +83,7 @@ export default function WeatherForecast({ daily, className = "" }: Props) {
                         transition={{ delay: 0.25 + i * 0.05, duration: 0.5 }}
                       />
                     </div>
-                    <p className="text-center font-mono text-[10px] font-bold leading-none" style={{ color }}>
+                    <p className="text-center font-mono text-caption font-bold leading-none" style={{ color }}>
                       {day.cyclingScore}
                     </p>
                   </div>

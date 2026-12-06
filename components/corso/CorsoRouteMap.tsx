@@ -7,8 +7,12 @@ import {
   CORSO_STOPS, LICHTJES_CORSO, CorsoStopData, StopStatus,
   getStopStatuses, getCorsoPhase, msUntilCorso, getCorsoDate,
 } from "@/lib/corsoData";
-import { Clock, X, Star } from "lucide-react";
+import { Clock, Star } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { tap } from "@/lib/haptics";
+import { MAP_STYLE, tintMap } from "@/lib/mapStyle";
+import { Badge } from "@/components/ui/Badge";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 
 // Taalcode voor datumnotatie per app-taal
 const DATE_LOCALE: Record<string, string> = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR", es: "es-ES", zh: "zh-CN" };
@@ -58,14 +62,14 @@ function CorsoHeader() {
   return (
     <div className={`px-4 py-3 flex items-center justify-between gap-2
       ${phase === "live"
-        ? "bg-corso text-white"
+        ? "bg-corso text-on-primary"
         : "bg-surface-2 border-b border-line"}`}
     >
       <div>
-        <p className={`text-xs font-semibold uppercase tracking-widest ${phase === "live" ? "text-white/70" : "text-ink-3"}`}>
+        <p className={`text-caption font-semibold uppercase tracking-widest ${phase === "live" ? "opacity-80" : "text-ink-3"}`}>
           {t("corso.header_label")}
         </p>
-        <p className={`text-sm font-extrabold ${phase === "live" ? "text-white" : "text-ink"}`}>
+        <p className={`text-headline ${phase === "live" ? "" : "text-ink"}`}>
           {phase === "live"      && t("corso.live_now")}
           {phase === "ended"     && t("corso.ended", { year })}
           {phase === "before"    && dateStr}
@@ -75,15 +79,15 @@ function CorsoHeader() {
 
       {(phase === "before" || phase === "today_countdown") && remaining > 0 && (
         <div className="text-right flex-shrink-0">
-          <p className="text-[10px] text-ink-3 font-medium">{t("corso.remaining")}</p>
-          <p className="text-sm font-extrabold text-corso tabular-nums">
+          <p className="text-caption text-ink-3">{t("corso.remaining")}</p>
+          <p className="text-headline text-corso font-mono">
             <Countdown targetMs={remaining} />
           </p>
         </div>
       )}
 
       {phase === "live" && (
-        <span className="flex-shrink-0 px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-bold animate-pulse">
+        <span className="flex-shrink-0 px-2.5 py-1 rounded-full border border-current text-label animate-pulse">
           {t("corso.live")}
         </span>
       )}
@@ -95,7 +99,7 @@ function CorsoHeader() {
 
 interface SheetStop extends CorsoStopData { status: StopStatus }
 
-function StopSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) {
+function StopSheetBody({ stop }: { stop: SheetStop }) {
   const { t } = useT();
   const color = STATUS_COLOR[stop.status];
   const statusLabel =
@@ -104,70 +108,51 @@ function StopSheet({ stop, onClose }: { stop: SheetStop; onClose: () => void }) 
                                 t("corso.status_arrival");
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 bg-surface-2 rounded-t-3xl shadow-2xl z-20 p-5 pb-8">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-extrabold flex-shrink-0"
-            style={{ backgroundColor: color }}
-          >
-            {stop.id}
-          </div>
-          <div>
-            <h3 className="text-base font-extrabold text-ink">{stop.plaats}</h3>
-            <p className="text-xs text-ink-3">{statusLabel}</p>
-          </div>
+    <div className="pb-1">
+      <div className="flex items-center gap-3 mb-3">
+        {/* Kleur volgt de kaartmarkering (MapLibre-hex) */}
+        <div
+          className="w-11 h-11 rounded-full flex items-center justify-center text-on-primary text-headline flex-shrink-0"
+          style={{ backgroundColor: color }}
+        >
+          {stop.id}
         </div>
-        <button onClick={onClose} aria-label={t("common.close")} className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-3">
-          <X size={18} />
-        </button>
+        <div>
+          <h3 className="text-headline text-ink">{stop.plaats}</h3>
+          <p className="text-label font-medium text-ink-3">{statusLabel}</p>
+        </div>
       </div>
 
-      <div className="flex items-center gap-2 mb-3">
-        <span className="px-3 py-1 rounded-full text-xs font-bold text-white" style={{ backgroundColor: color }}>
-          <Clock size={12} className="mr-1 inline" aria-hidden />{stop.tijd}
-        </span>
-        {stop.tribune && (
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-surface-3 text-ink-2">
-            {t("corso.tribune")}
-          </span>
-        )}
-        {stop.pauze && (
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-surface-3 text-ink-2">
-            {t("corso.pause")}
-          </span>
-        )}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <Badge icon={<Clock size={12} aria-hidden />}>{stop.tijd}</Badge>
+        {stop.tribune && <Badge>{t("corso.tribune")}</Badge>}
+        {stop.pauze && <Badge>{t("corso.pause")}</Badge>}
       </div>
 
       {stop.infoKey && (
-        <p className="text-sm text-ink-2 leading-relaxed">{t(`corso.stop_info.${stop.infoKey}`)}</p>
+        <p className="text-body text-ink-2">{t(`corso.stop_info.${stop.infoKey}`)}</p>
       )}
     </div>
   );
 }
 
-function LichtjesSheet({ onClose }: { onClose: () => void }) {
+function LichtjesSheetBody() {
   const { t } = useT();
   return (
-    <div className="absolute bottom-0 left-0 right-0 bg-surface-2 rounded-t-3xl shadow-2xl z-20 p-5 pb-8">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-extrabold bg-warning flex-shrink-0">
-            <Star size={18} fill="white" />
-          </div>
-          <div>
-            <h3 className="text-base font-extrabold text-ink">{LICHTJES_CORSO.plaats}</h3>
-            <p className="text-xs text-warning font-semibold">{t("corso.lichtjes_subtitle")}</p>
-          </div>
+    <div className="pb-1">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="w-11 h-11 rounded-full flex items-center justify-center text-on-primary bg-warning flex-shrink-0">
+          <Star size={18} className="fill-current" aria-hidden />
         </div>
-        <button onClick={onClose} aria-label={t("common.close")} className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-3"><X size={18} /></button>
+        <div>
+          <h3 className="text-headline text-ink">{LICHTJES_CORSO.plaats}</h3>
+          <p className="text-label text-warning">{t("corso.lichtjes_subtitle")}</p>
+        </div>
       </div>
       <div className="mb-3">
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-surface-3 text-ink-2">
-          {t("corso.time_hour", { time: LICHTJES_CORSO.tijd })}
-        </span>
+        <Badge icon={<Clock size={12} aria-hidden />}>{t("corso.time_hour", { time: LICHTJES_CORSO.tijd })}</Badge>
       </div>
-      <p className="text-sm text-ink-2 leading-relaxed">{t(`corso.stop_info.${LICHTJES_CORSO.infoKey}`)}</p>
+      <p className="text-body text-ink-2">{t(`corso.stop_info.${LICHTJES_CORSO.infoKey}`)}</p>
     </div>
   );
 }
@@ -189,6 +174,7 @@ export function CorsoRouteMap() {
   const lichtjesMarkerRef = useRef<maplibregl.Marker | null>(null);
   const [sheet, setSheet]         = useState<ActiveSheet>(null);
   const [statuses, setStatuses]   = useState<StopStatus[]>(() => getStopStatuses(new Date()));
+  const closeSheet = useCallback(() => setSheet(null), []);
 
   // Refresh statuses every minute
   useEffect(() => {
@@ -201,11 +187,12 @@ export function CorsoRouteMap() {
     if (!mapRef.current || mapInst.current) return;
     const map = new maplibregl.Map({
       container: mapRef.current,
-      style: "https://tiles.openfreemap.org/styles/positron",
+      style: MAP_STYLE,
       center: [4.530, 52.310],
       zoom: 9.5,
       attributionControl: false,
     });
+    tintMap(map);
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     mapInst.current = map;
@@ -270,6 +257,7 @@ export function CorsoRouteMap() {
       el.addEventListener("mouseenter", () => { el.style.transform = "scale(1.2)"; });
       el.addEventListener("mouseleave", () => { el.style.transform = "scale(1)"; });
       el.addEventListener("click", () => {
+        tap();
         setSheet({ type: "stop", stop: { ...stop, status } });
       });
 
@@ -293,7 +281,7 @@ export function CorsoRouteMap() {
     lEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
     lEl.addEventListener("mouseenter", () => { lEl.style.transform = "scale(1.2)"; });
     lEl.addEventListener("mouseleave", () => { lEl.style.transform = "scale(1)"; });
-    lEl.addEventListener("click", () => setSheet({ type: "lichtjes" }));
+    lEl.addEventListener("click", () => { tap(); setSheet({ type: "lichtjes" }); });
 
     lichtjesMarkerRef.current = new maplibregl.Marker({ element: lEl })
       .setLngLat([LICHTJES_CORSO.lng, LICHTJES_CORSO.lat])
@@ -317,7 +305,7 @@ export function CorsoRouteMap() {
       <CorsoHeader />
 
       {/* Legend */}
-      <div className="absolute top-16 left-3 z-10 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-sm space-y-1.5">
+      <div className="absolute top-16 left-3 z-10 bg-surface-2 rounded-xl px-3 py-2 shadow-sm space-y-1.5">
         {[
           { color: STATUS_COLOR.passed,  label: t("corso.legend_passed")   },
           { color: STATUS_COLOR.current, label: t("corso.legend_now")      },
@@ -326,21 +314,23 @@ export function CorsoRouteMap() {
         ].map(({ color, label }) => (
           <div key={label} className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: color }} />
-            <span className="text-[11px] text-ink-2 font-medium">{label}</span>
+            <span className="text-caption text-ink-2">{label}</span>
           </div>
         ))}
         <div className="flex items-center gap-1.5">
           <span className="h-3 w-3 flex-shrink-0 rounded-full border border-white" style={{ background: "#a855f7" }} aria-hidden />
-          <span className="text-[11px] text-ink-2 font-medium">{t("corso.tribune")}</span>
+          <span className="text-caption text-ink-2">{t("corso.tribune")}</span>
         </div>
       </div>
 
       {/* Map */}
       <div ref={mapRef} className="flex-1 w-full" />
 
-      {/* Bottom sheet */}
-      {sheet?.type === "stop"    && <StopSheet stop={sheet.stop} onClose={() => setSheet(null)} />}
-      {sheet?.type === "lichtjes" && <LichtjesSheet onClose={() => setSheet(null)} />}
+      {/* Bottom sheet — kaart blijft bedienbaar */}
+      <BottomSheet open={sheet !== null} onClose={closeSheet} modal={false} showClose>
+        {sheet?.type === "stop"     && <StopSheetBody stop={sheet.stop} />}
+        {sheet?.type === "lichtjes" && <LichtjesSheetBody />}
+      </BottomSheet>
     </div>
   );
 }

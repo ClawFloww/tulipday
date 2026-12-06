@@ -37,7 +37,7 @@ function Accordion({ icon, title, accent = "text-ink-2", children }: {
         className="w-full flex items-center gap-3 px-4 min-h-[56px] text-left hover:bg-surface-3 transition-colors duration-fast
                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
         <span className={`flex-shrink-0 ${accent}`}>{icon}</span>
-        <span className="flex-1 text-[15px] font-bold text-ink">{title}</span>
+        <span className="flex-1 text-body font-bold text-ink">{title}</span>
         <ChevronDown size={18} className={`flex-shrink-0 text-ink-3 transition-transform duration-base ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence initial={false}>
@@ -70,7 +70,7 @@ function SettingsRow({ icon, label, description, accent = "text-ink-2", right, o
                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <span className={`flex-shrink-0 ${accent}`}>{icon}</span>
       <span className="flex-1 min-w-0 text-left">
-        <span className="block text-[15px] font-bold text-ink truncate">{label}</span>
+        <span className="block text-body font-bold text-ink truncate">{label}</span>
         {description && <span className="block text-caption text-ink-3 mt-0.5">{description}</span>}
       </span>
       {right && <span className="flex-shrink-0">{right}</span>}
@@ -100,7 +100,7 @@ function LanguageSetting() {
     <div className="bg-surface-2 rounded-2xl shadow-card border border-line overflow-hidden">
       <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line">
         <Globe size={18} className="text-primary flex-shrink-0" />
-        <span className="text-[15px] font-bold flex-1 text-ink">{t("settings.language")}</span>
+        <span className="text-body font-bold flex-1 text-ink">{t("settings.language")}</span>
       </div>
       <div role="radiogroup" aria-label={t("settings.language")} className="grid grid-cols-2 gap-2 p-2">
         {LANGUAGES.map(({ locale: l, label }) => {
@@ -156,7 +156,7 @@ function PushToggle() {
         {subscribed ? <Bell size={18} /> : <BellOff size={18} />}
       </span>
       <span className="flex-1 text-left">
-        <span className="block text-[15px] font-bold text-ink">{t("settings.push_title")}</span>
+        <span className="block text-body font-bold text-ink">{t("settings.push_title")}</span>
         <span className="block text-caption mt-0.5 text-ink-3">{subscribed ? t("settings.push_on") : t("settings.push_off")}</span>
       </span>
       {loading
@@ -269,7 +269,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3 mb-3">
             <Monitor size={18} className="text-primary flex-shrink-0" />
             <div>
-              <p className="text-[15px] font-bold text-ink">{t("settings.theme_title")}</p>
+              <p className="text-body font-bold text-ink">{t("settings.theme_title")}</p>
               <p className="text-caption text-ink-3">{t("settings.theme_desc")}</p>
             </div>
           </div>

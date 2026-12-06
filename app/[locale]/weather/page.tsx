@@ -68,7 +68,7 @@ export default function WeatherPage() {
 
         {/* 7-daagse voorspelling */}
         {(weather.isLoading || weather.daily.length > 0) && (
-          <WeatherForecast daily={weather.daily} />
+          <WeatherForecast daily={weather.daily} failed={!!weather.error} />
         )}
 
       </div>

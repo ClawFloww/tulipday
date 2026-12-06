@@ -61,8 +61,8 @@ function ActionButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-40 disabled:active:scale-100 bg-surface-3 text-ink"
-      
+      className="flex flex-col items-center justify-center gap-1 min-h-[56px] py-2.5 rounded-xl text-caption font-semibold transition-transform active:scale-95
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:active:scale-100 bg-surface-3 text-ink"
     >
       {icon}
       <span className="truncate max-w-full px-1">{label}</span>
@@ -128,11 +128,11 @@ export default function NavigationActionSheet({
             className="overflow-hidden"
           >
             {/* Stop card */}
-            <div className="px-5 pt-3 pb-3 border-t border-line" >
-              <p className="text-[11px] font-extrabold tracking-wider uppercase text-primary mb-1">
+            <div className="px-5 pt-3 pb-3 border-t border-line">
+              <p className="text-caption font-bold tracking-wider uppercase text-primary mb-1">
                 {approachPhase ? t("navigation.to_start") : t("navigation.next_stop_label")}
               </p>
-              <p className="text-lg font-extrabold truncate text-ink" >
+              <p className="text-headline truncate text-ink">
                 {approachPhase ? routeName : (activeStop?.name ?? routeName)}
               </p>
               {isFlower && !approachPhase && (
@@ -191,7 +191,7 @@ export default function NavigationActionSheet({
                     }}
                   >
                     <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-extrabold flex-shrink-0"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-on-primary text-label flex-shrink-0"
                       style={{
                         backgroundColor: isVisited ? "var(--color-success)" : isActive ? "var(--color-primary)" : "var(--color-border)",
                       }}
@@ -199,17 +199,17 @@ export default function NavigationActionSheet({
                       {isVisited ? <Check size={12} /> : idx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate text-ink" >
+                      <p className="text-body font-semibold truncate text-ink">
                         {stop.name}
                       </p>
                       {isActive && (
-                        <p className="text-[11px] font-bold text-primary">
+                        <p className="text-caption font-bold text-primary">
                           {t("navigation.navigate_now")}
                         </p>
                       )}
                     </div>
                     {!isVisited && !isActive && (
-                      <ChevronRight size={14} style={{ color: "var(--color-text-3)" }} />
+                      <ChevronRight size={14} className="text-ink-3" aria-hidden />
                     )}
                   </div>
                 );

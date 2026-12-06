@@ -235,7 +235,7 @@ export default function PlanResultsPage() {
   const travelTotal = endMin - visitTotal;
 
   return (
-    <div className="min-h-screen pb-40 bg-surface" >
+    <div className="min-h-screen pb-40 bg-surface">
 
       {/* Header */}
       <div className="border-b border-line bg-surface-2 px-5 pb-5 pt-safe">
@@ -265,21 +265,21 @@ export default function PlanResultsPage() {
         {/* Samenvatting-pills */}
         <div className="flex gap-2 flex-wrap">
           <span
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-surface-3 text-ink-2"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label bg-surface-3 text-ink-2"
             
           >
             <TransportPill transport={plan.profile.transport} />
             {t(`planner.transport.${plan.profile.transport}`)}
           </span>
           <span
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-surface-3 text-ink-2"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label bg-surface-3 text-ink-2"
             
           >
             <Clock size={14} />
             {totalHStr}
           </span>
           <span
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-surface-3 text-ink-2"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label bg-surface-3 text-ink-2"
             
           >
             <MapPin size={14} />
@@ -307,7 +307,7 @@ export default function PlanResultsPage() {
 
       {/* Start-tijd en verdeling reizen / bezoeken */}
       <div className="px-5 pt-5 pb-1">
-        <p className="text-xs font-bold text-ink-3" >
+        <p className="text-label text-ink-3">
           {t("plan_results.timing", { start: formatTime(0), end: formatTime(endMin) })}
         </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-3">
@@ -359,10 +359,10 @@ export default function PlanResultsPage() {
               >
                 {/* Tijd-kolom */}
                 <div className="flex flex-col items-center flex-shrink-0 pt-0.5" style={{ width: 44 }}>
-                  <span className="text-[11px] font-bold tabular-nums text-primary" >
+                  <span className="text-caption font-bold tabular-nums text-primary">
                     {formatTime(stop.startMin)}
                   </span>
-                  <span className="text-[10px] mt-0.5 text-ink-3" >
+                  <span className="text-caption mt-0.5 text-ink-3">
                     {stop.durationMin} {t("navigation.minute_short")}
                   </span>
                 </div>
@@ -386,7 +386,7 @@ export default function PlanResultsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start gap-1.5 mb-1.5">
                     <span
-                      className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${isLast ? "bg-success" : "bg-primary"}`}
+                      className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-caption font-bold text-on-primary ${isLast ? "bg-success" : "bg-primary"}`}
                     >
                       {isLast ? <Check size={12} strokeWidth={3} aria-hidden /> : idx + 1}
                     </span>
@@ -436,7 +436,7 @@ export default function PlanResultsPage() {
                     
                   />
                   <TravelIcon transport={plan.profile.transport} />
-                  <span className="text-[11px] font-medium text-ink-3" >
+                  <span className="text-caption font-medium text-ink-3">
                     {t("plan_results.travel", { min: travelMin })}
                   </span>
                 </div>

@@ -81,6 +81,8 @@ interface UseHomeDataResult {
   prefs:             OnboardingPrefs | null;
   loading:           boolean;
   error:             boolean;
+  /** Opnieuw ophalen na een laadfout. */
+  reload:            () => void;
   searchResults:     Location[] | null;
   nearMeLoading:     boolean;
   userCoords:        { lat: number; lon: number } | null;
@@ -96,6 +98,7 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
   const [photoSpots,     setPhotoSpots]     = useState<Location[]>([]);
   const [loading,        setLoading]        = useState(true);
   const [error,          setError]          = useState(false);
+  const [reloadKey,      setReloadKey]      = useState(0);
   const [userCoords,     setUserCoords]     = useState<{ lat: number; lon: number } | null>(null);
   const [nearMeLoading,  setNearMeLoading]  = useState(false);
   const [picksBySection, setPicksBySection] = useState<Record<string, string[]>>({});
@@ -110,6 +113,7 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
+      setError(false);
       const [
         { data: allLocs,  error: locsError },
         { data: routes,   error: routesError },
@@ -162,7 +166,7 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
       setLoading(false);
     }
     fetchData();
-  }, []);
+  }, [reloadKey]);
 
   // Herbereken aanbevolen locaties als data, prefs of picks wijzigt
   useEffect(() => {
@@ -259,6 +263,7 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
     prefs,
     loading,
     error,
+    reload: () => setReloadKey((k) => k + 1),
     searchResults,
     nearMeLoading,
     userCoords,

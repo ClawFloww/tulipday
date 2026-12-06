@@ -27,7 +27,7 @@ const VARIANTS: Record<Variant, string> = {
 // Alle maten halen minimaal 44px hoogte (touch target)
 const SIZES: Record<Size, string> = {
   sm: "min-h-touch px-3.5 text-label gap-1.5 rounded-xl",
-  md: "min-h-[48px] px-4 text-[15px] font-bold gap-2 rounded-xl",
+  md: "min-h-[48px] px-4 text-body font-bold gap-2 rounded-xl",
   lg: "min-h-[54px] px-5 text-headline gap-2 rounded-2xl",
 };
 

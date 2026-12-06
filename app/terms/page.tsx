@@ -10,7 +10,6 @@ export const metadata = {
 // op de website moeten de voorwaarden vóór het afrekenen kunnen lezen. De
 // tekst komt uit constants/legal.ts (dezelfde als in de onboarding).
 
-const BRAND = "#E8102A";
 
 function Terms({ text }: { text: string }) {
   return (
@@ -18,10 +17,10 @@ function Terms({ text }: { text: string }) {
       {text.split("\n\n").map((block) => {
         const [first, ...rest] = block.split("\n");
         return (
-          <section key={first} style={{ marginBottom: 28 }}>
-            <h3 style={{ fontSize: 16, fontWeight: 700, color: "#1A1A1A", marginBottom: 8 }}>{first}</h3>
+          <section key={first} className="mb-7">
+            <h3 className="text-headline text-ink mb-2">{first}</h3>
             {rest.map((line) => (
-              <p key={line} style={{ fontSize: 15, color: "#444", lineHeight: 1.7, marginBottom: 8 }}>{line}</p>
+              <p key={line} className="text-body text-ink-2 leading-relaxed mb-2">{line}</p>
             ))}
           </section>
         );
@@ -32,40 +31,30 @@ function Terms({ text }: { text: string }) {
 
 export default function TermsPage() {
   return (
-    <div style={{
-      minHeight: "100vh",
-      backgroundColor: "#FAFAF9",
-      padding: "0 0 60px",
-      fontFamily: "Inter, system-ui, sans-serif",
-    }}>
-      <div style={{
-        position: "relative",
-        backgroundColor: BRAND,
-        padding: "calc(env(safe-area-inset-top) + 48px) 24px 32px",
-        textAlign: "center",
-      }}>
+    <div className="min-h-screen bg-surface pb-16">
+      <div className="relative bg-primary px-6 pb-8 pt-[calc(env(safe-area-inset-top)+48px)] text-center text-on-primary">
         <BackButton />
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#fff", margin: 0 }}>
+        <h1 className="text-display font-display">
           TulipDay
         </h1>
-        <p style={{ fontSize: 14, color: "rgba(255,255,255,0.85)", marginTop: 4 }}>
+        <p className="text-label font-medium opacity-90 mt-1">
           Terms of Use · Gebruiksvoorwaarden
         </p>
       </div>
 
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 24px" }}>
-        <p style={{ fontSize: 13, color: "#767676", marginBottom: 32 }}>
+      <div className="mx-auto max-w-[680px] px-6 py-10">
+        <p className="text-label font-normal text-ink-3 mb-8">
           Versie {TERMS_VERSION} · {TERMS_DATE} ·{" "}
-          <a href="#en" style={{ color: BRAND, fontWeight: 600 }}>English below</a> ·{" "}
-          <a href="/privacy" style={{ color: BRAND, fontWeight: 600 }}>Privacybeleid / Privacy policy</a>
+          <a href="#en" className="text-primary font-semibold underline-offset-2 hover:underline">English below</a> ·{" "}
+          <a href="/privacy" className="text-primary font-semibold underline-offset-2 hover:underline">Privacybeleid / Privacy policy</a>
         </p>
 
-        <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A1A", marginBottom: 24 }}>Gebruiksvoorwaarden</h2>
+        <h2 className="text-title text-ink mb-6">Gebruiksvoorwaarden</h2>
         <Terms text={GEBRUIKSVOORWAARDEN} />
 
-        <hr style={{ border: "none", borderTop: "1px solid #E5E5E5", margin: "40px 0" }} />
+        <hr className="my-10 border-0 border-t border-line" />
 
-        <h2 id="en" style={{ fontSize: 22, fontWeight: 800, color: "#1A1A1A", marginBottom: 24 }}>Terms of Use</h2>
+        <h2 id="en" className="text-title text-ink mb-6">Terms of Use</h2>
         <Terms text={TERMS_OF_USE} />
       </div>
     </div>

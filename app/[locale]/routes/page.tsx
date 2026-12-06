@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Car, Bike, Footprints, Camera, Users, Clock, ArrowLeft, ChevronRight,
-  Mountain, Zap, Map, SlidersHorizontal, Star,
+  Mountain, Zap, Map, SlidersHorizontal, Star, WifiOff,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Route, RouteType } from "@/lib/types";
@@ -23,6 +23,7 @@ import WeatherBanner from "@/components/weather/WeatherBanner";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 // ─── Filter state ─────────────────────────────────────────────────────────────
 
@@ -136,7 +137,7 @@ const ROUTE_ICON: Record<string, React.ReactNode> = {
 
 function SkeletonRouteCard() {
   return (
-    <div className="rounded-2xl overflow-hidden shadow-card bg-surface-2" >
+    <div className="rounded-2xl overflow-hidden shadow-card bg-surface-2">
       <div className="h-52 skeleton-shimmer" />
       <div className="p-4 space-y-3">
         <div className="h-5 skeleton-shimmer rounded w-2/3" />
@@ -192,12 +193,12 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
 
         <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2">
           {route.distance_km != null && (
-            <span className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm text-white text-label px-2.5 py-1 rounded-full">
               {type ? ROUTE_ICON[type] : <Bike size={12} />} {route.distance_km} km
             </span>
           )}
           {route.duration_minutes != null && (
-            <span className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm text-white text-label px-2.5 py-1 rounded-full">
               <Clock size={12} /> {formatDuration(route.duration_minutes, t)}
             </span>
           )}
@@ -205,10 +206,10 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
       </div>
 
       <div className="p-4">
-        <h3 className="text-base font-extrabold leading-snug mb-1.5 text-ink"
+        <h3 className="text-headline leading-snug mb-1.5 text-ink"
             >{route.title}</h3>
         {route.description && (
-          <p className="text-sm leading-relaxed line-clamp-2 mb-3 text-ink-2"
+          <p className="text-body leading-relaxed line-clamp-2 mb-3 text-ink-2"
              >{route.description}</p>
         )}
         {route.cover_image_url && !imgError && route.image_credit_name && route.image_credit_url && (
@@ -222,13 +223,13 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
               </span>
             )}
             {route.duration_minutes != null && (
-              <span className="flex items-center gap-1 text-xs font-semibold bg-surface-3 px-2.5 py-1 rounded-full text-ink-2"
+              <span className="flex items-center gap-1 text-label bg-surface-3 px-2.5 py-1 rounded-full text-ink-2"
                     >
                 <Clock size={11} /> {formatDuration(route.duration_minutes, t)}
               </span>
             )}
           </div>
-          <span className="flex items-center gap-1 text-xs font-bold text-primary">
+          <span className="flex items-center gap-1 text-label text-primary">
             {t("routes.view_route")} <ChevronRight size={14} />
           </span>
         </div>
@@ -307,17 +308,26 @@ export default function RoutesPage() {
 
   const [routes,    setRoutes]    = useState<Route[]>([]);
   const [loading,   setLoading]   = useState(true);
+  const [failed,    setFailed]    = useState(false);
   const [premium,   setPremium]   = useState(true);
   const [filters,   setFilters]   = useState<FilterState>(DEFAULT_FILTERS);
   const [showSheet, setShowSheet] = useState(false);
 
   useEffect(() => { setPremium(isPremium()); refreshPremium().then(setPremium); }, []);
 
-  useEffect(() => {
+  const loadRoutes = useCallback(() => {
+    setLoading(true);
+    setFailed(false);
     supabase.from("routes").select("*").eq("is_active", true)
       .order("is_featured", { ascending: false })
-      .then(({ data }) => { setRoutes(data ?? []); setLoading(false); });
+      .then(({ data, error }) => {
+        if (error) setFailed(true);
+        else setRoutes(data ?? []);
+        setLoading(false);
+      });
   }, []);
+
+  useEffect(() => { loadRoutes(); }, [loadRoutes]);
 
   const filtered       = routes.filter((r) => matchesFilters(r, filters));
   const secondaryCount = countSecondary(filters);
@@ -336,10 +346,10 @@ export default function RoutesPage() {
             <ArrowLeft size={18} />
           </button>
           <div>
-            <h1 className="font-display text-xl font-bold text-ink leading-tight">
+            <h1 className="font-display text-title text-ink leading-tight">
               {t("routes.title")}
             </h1>
-            <p className="text-xs text-ink-3">
+            <p className="text-label font-normal text-ink-3">
               {loading
                 ? t("common.loading")
                 : t(filtered.length === 1 ? "routes.count_one" : "routes.count", { count: filtered.length })}
@@ -361,16 +371,16 @@ export default function RoutesPage() {
                 <button
                   key={a.id}
                   onClick={() => setFilters((f) => ({ ...f, activity: a.id }))}
-                  className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold
+                  className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-label
                               border transition-all duration-200 active:scale-95
-                              ${isActive ? "bg-primary border-primary text-white shadow-sm" : "border-line"}`}
+                              ${isActive ? "bg-primary border-primary text-on-primary shadow-sm" : "border-line"}`}
                   style={!isActive ? { backgroundColor: "var(--color-surface-2)", color: "var(--color-text-2)" } : {}}
                 >
                   {a.icon} {t(a.labelKey)}
                   {!loading && count > 0 && (
                     <span
-                      className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none
-                                   ${isActive ? "bg-white/25 text-white" : ""}`}
+                      className={`text-caption font-bold px-1.5 py-0.5 rounded-full leading-none
+                                   ${isActive ? "bg-white/25 text-on-primary" : ""}`}
                       style={!isActive ? { backgroundColor: "var(--color-surface-3)", color: "var(--color-text-3)" } : {}}
                     >
                       {count}
@@ -385,7 +395,7 @@ export default function RoutesPage() {
           <button
             onClick={() => setShowSheet(true)}
             aria-label={t("routes.open_filters")}
-            className={`relative flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold
+            className={`relative flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-label
                         border transition-all duration-200 active:scale-95
                         ${secondaryCount > 0
                           ? "bg-primary-subtle border-tulip-300 text-primary"
@@ -395,7 +405,7 @@ export default function RoutesPage() {
             <SlidersHorizontal size={13} />
             {secondaryCount > 0 && (
               <span
-                className="absolute flex items-center justify-center bg-primary text-white font-extrabold rounded-full"
+                className="absolute flex items-center justify-center bg-primary text-on-primary font-extrabold rounded-full"
                 style={{ top: "-6px", right: "-6px", width: "18px", height: "18px", fontSize: "9px", lineHeight: 1 }}
               >
                 {secondaryCount}
@@ -412,23 +422,13 @@ export default function RoutesPage() {
       <div className="px-4 pt-5 space-y-4">
         {loading ? (
           Array.from({ length: 3 }).map((_, i) => <SkeletonRouteCard key={i} />)
+        ) : failed ? (
+          <EmptyState tone="error" icon={<WifiOff size={28} />} title={t("common.error_title")}
+                      description={t("common.load_error")} actionLabel={t("common.retry")} onAction={loadRoutes} />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center px-8">
-            <div className="w-20 h-20 rounded-full bg-primary-subtle flex items-center justify-center mb-5">
-              <Bike size={36} className="text-primary" aria-hidden />
-            </div>
-            <h3 className="font-display font-bold text-ink text-lg mb-1.5">
-              {t("routes.no_routes_title")}
-            </h3>
-            <p className="text-sm text-ink-3 mb-5">{t("routes.no_routes_desc")}</p>
-            <button
-              onClick={() => setFilters(DEFAULT_FILTERS)}
-              className="px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-full
-                         tap-scale hover:bg-primary-dark transition-colors"
-            >
-              {t("routes.show_all")}
-            </button>
-          </div>
+          <EmptyState icon={<Bike size={28} />} title={t("routes.no_routes_title")}
+                      description={t("routes.no_routes_desc")} actionLabel={t("routes.show_all")}
+                      onAction={() => setFilters(DEFAULT_FILTERS)} />
         ) : (
           <>
             {filtered.slice(0, FREE_ROUTE_LIMIT).map((route) => (

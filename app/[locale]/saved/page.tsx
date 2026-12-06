@@ -97,7 +97,7 @@ function SavedRow({ savedId, image, title, children, shareUrl, onDelete, onNavig
           <Image src={image} alt="" fill sizes="64px" className="object-cover" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-[15px] font-extrabold leading-tight line-clamp-1 text-ink">{title}</h3>
+          <h3 className="text-body font-extrabold leading-tight line-clamp-1 text-ink">{title}</h3>
           {children}
         </div>
         <ChevronRight size={18} className="flex-shrink-0 text-ink-3" aria-hidden />
@@ -207,7 +207,7 @@ function CustomRouteRow({ route, onDelete }: { route: CustomRoute; onDelete: (id
             <MapIcon size={18} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-[15px] font-extrabold leading-tight truncate text-ink">{route.name}</h3>
+            <h3 className="text-body font-extrabold leading-tight truncate text-ink">{route.name}</h3>
             <p className="text-caption mt-0.5 text-ink-3">
               {date} · {t(points === 1 ? "saved_page.points_one" : "saved_page.points_other", { count: points })}
             </p>

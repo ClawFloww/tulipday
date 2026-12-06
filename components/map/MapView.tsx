@@ -9,12 +9,13 @@ import { supabase } from "@/lib/supabase";
 import type { Location, LocationTag } from "@/lib/types";
 import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
-  Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, Image as ImageIcon, type LucideIcon,
+  Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
 } from "lucide-react";
 import { distanceKm } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { difficultyLabel } from "@/lib/routeLabels";
 import { useT } from "@/lib/i18n-context";
+import { tap } from "@/lib/haptics";
 import { locationPath, routePath } from "@/lib/links";
 import { saveCustomRoute } from "@/lib/customRoutes";
 import { CATEGORY_COLOR, MAP_PRIMARY, addMapIcons } from "@/lib/mapIcons";
@@ -24,8 +25,10 @@ import { LocationSheet } from "@/components/map/LocationSheet";
 import { RouteSheet, type RouteSheetDetail, type SheetRoute } from "@/components/map/RouteSheet";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { toast } from "@/components/ui/Toast";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -376,7 +379,9 @@ function RoutesBrowserPanel({
           );
         })}
         {filtered.length === 0 && (
-          <p className="px-4 py-12 text-center text-caption text-ink-3">{t("map.no_routes")}</p>
+          <EmptyState icon={<Bike size={28} />} title={t("map.no_routes")}
+                      actionLabel={activeActivity !== "all" ? t("routes.show_all") : undefined}
+                      onAction={() => onActivityChange("all")} />
         )}
       </div>
     </div>
@@ -393,6 +398,7 @@ export default function MapView() {
   const mapReadyRef = useRef(false);
 
   const [locations,    setLocations]    = useState<MapLocation[]>([]);
+  const [loadFailed,   setLoadFailed]   = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterId | null>(null);
   const [selected,     setSelected]     = useState<MapLocation | null>(null);
   const [userCoords,   setUserCoords]   = useState<{ lat: number; lng: number } | null>(null);
@@ -446,24 +452,29 @@ export default function MapView() {
   focusedRouteIdRef.current = focusedRouteId;
   routePanelOpenRef.current = routePanelOpen;
 
-  // ── Fetch locations ──
-  useEffect(() => {
+  // ── Fetch locations + routes for map browser ──
+  const loadMapData = useCallback(() => {
+    setLoadFailed(false);
     supabase
       .from("locations")
       .select(MAP_SELECT)
       .eq("is_active", true)
-      .then(({ data }) => { if (data) setLocations(data as MapLocation[]); });
-  }, []);
-
-  // ── Fetch routes for map browser ──
-  useEffect(() => {
+      .then(({ data, error }) => {
+        if (error) setLoadFailed(true);
+        else if (data) setLocations(data as MapLocation[]);
+      });
     supabase
       .from("routes")
       .select("id,title,slug,activity,distance_km,difficulty,cover_image_url,geometry_points")
       .eq("is_active", true)
       .not("geometry_points", "is", null)
-      .then(({ data }) => { if (data) setMapRoutes(data as MapRoute[]); });
+      .then(({ data, error }) => {
+        if (error) setLoadFailed(true);
+        else if (data) setMapRoutes(data as MapRoute[]);
+      });
   }, []);
+
+  useEffect(() => { loadMapData(); }, [loadMapData]);
 
   // ── Onboarding hint ──
   useEffect(() => {
@@ -485,11 +496,12 @@ export default function MapView() {
       .eq("id", selectedMapRoute.id)
       .eq("is_active", true)
       .single()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (data) setRouteDetail(data as RouteSheetDetail);
+        if (error) toast.error(t("common.load_error"));
         setRouteDetailLoading(false);
       });
-  }, [selectedMapRoute]);
+  }, [selectedMapRoute, t]);
 
   // ── Update GeoJSON source ──
   const updateSource = useCallback(() => {
@@ -645,6 +657,7 @@ export default function MapView() {
   // Locatie openen: sheet open en de locatie midden in het zichtbare deel boven de sheet.
   // offset i.p.v. padding: padding in easeTo blijft daarna op de kaart hangen.
   const selectLocation = useCallback((loc: MapLocation) => {
+    tap();
     setSelectedMapRoute(null);
     setSelected(loc);
     const map = mapRef.current;
@@ -1051,6 +1064,16 @@ export default function MapView() {
         </div>
       </div>
 
+      {/* ── Laden mislukt ── */}
+      {loadFailed && !drawMode && (
+        <div role="alert"
+             className="absolute top-24 left-4 right-4 z-20 mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-surface-2 py-2 pl-4 pr-2 shadow-lg">
+          <WifiOff size={18} className="flex-shrink-0 text-warning" aria-hidden />
+          <p className="flex-1 text-label text-ink">{t("common.error_title")}</p>
+          <Button size="sm" variant="secondary" onClick={loadMapData}>{t("common.retry")}</Button>
+        </div>
+      )}
+
       {/* ── Draw mode banner ── */}
       {drawMode && (
         <div className="absolute top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
@@ -1080,7 +1103,7 @@ export default function MapView() {
         <List size={16} className={routePanelOpen ? "text-primary" : "text-ink-2"} aria-hidden />
         <span className="text-label text-ink">{t("map.routes_panel")}</span>
         {onMapRouteIds.length > 0 && (
-          <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary text-[10px] font-extrabold flex items-center justify-center">
+          <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary text-caption font-bold flex items-center justify-center">
             {onMapRouteIds.length}
           </span>
         )}

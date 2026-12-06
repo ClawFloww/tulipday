@@ -1,25 +1,34 @@
 "use client";
 
-// Opwaartse bottom-sheet voor het uploaden van corso-foto's
+// Bottom-sheet voor het uploaden van corso-foto's
 // Stap 1 — Bron kiezen  |  Stap 2 — Preview + bijschrift  |  Stap 3 — Voortgang / resultaat
 
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { X, Camera, ImageIcon, CheckCircle, AlertCircle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useCorsoUpload } from "@/hooks/useCorsoUpload";
 import { useT } from "@/lib/i18n-context";
+import { success, warning } from "@/lib/haptics";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { IconButton } from "@/components/ui/IconButton";
 
 const STOPS = ["Noordwijk", "Sassenheim", "Lisse", "Hillegom", "Haarlem"];
 
 interface Props {
+  open:       boolean;
   onClose:    () => void;
   onUploaded: () => void;
 }
 
 type Step = "source" | "preview" | "uploading" | "done" | "error";
 
-export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
+// Corso heeft een eigen event-kleur; knoppen krijgen die i.p.v. het merkrood
+const CORSO_BUTTON = "!bg-corso hover:!bg-corso";
+
+export function CorsoUploadSheet({ open, onClose, onUploaded }: Props) {
   const { t } = useT();
   const { upload, progress, isUploading, error } = useCorsoUpload();
 
@@ -48,14 +57,17 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
     const ok = await upload({ file, caption: caption || undefined, location: location ?? undefined });
     setStep(ok ? "done" : "error");
     if (ok) {
+      success();
       setTimeout(() => {
         onUploaded();
         onClose();
       }, 1800);
+    } else {
+      warning();
     }
   }
 
-  // ── Overlay sluiten ───────────────────────────────────────────────────────
+  // ── Sluiten ───────────────────────────────────────────────────────────────
   function handleClose() {
     if (isUploading) return;       // niet sluiten tijdens upload
     if (preview) URL.revokeObjectURL(preview);
@@ -63,75 +75,28 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
   }
 
   return (
-    <AnimatePresence>
-      {/* Backdrop */}
-      <motion.div
-        key="backdrop"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[60] bg-black/60"
-        onClick={handleClose}
-      />
-
-      {/* Sheet */}
-      <motion.div
-        key="sheet"
-        initial={{ y: "100%" }}
-        animate={{ y: 0 }}
-        exit={{ y: "100%" }}
-        transition={{ type: "spring", damping: 30, stiffness: 300 }}
-        className="fixed bottom-0 left-0 right-0 z-[70] rounded-t-3xl overflow-hidden"
-        style={{ backgroundColor: "var(--color-surface-2)" }}
-      >
-        {/* Drag-indicator */}
-        <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full" style={{ backgroundColor: "var(--color-border-strong)" }} />
-        </div>
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 pt-1 pb-4">
-          <h2 className="text-base font-bold" style={{ color: "var(--color-text)" }}>
-            {t("corso_upload.title")}
-          </h2>
-          {!isUploading && (
-            <button
-              onClick={handleClose}
-              aria-label={t("common.close")}
-              className="w-11 h-11 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: "var(--color-surface-3)", color: "var(--color-text-2)" }}
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
-
+    <BottomSheet open={open} onClose={handleClose} title={t("corso_upload.title")} showClose={!isUploading}>
+      <div>
         {/* ── Stap 1: Bron kiezen ── */}
         {step === "source" && (
-          <div className="px-5 pb-10">
-            <p className="text-sm mb-5" style={{ color: "var(--color-text-3)" }}>
-              {t("corso_upload.share_intro")}
-            </p>
+          <div className="pb-2">
+            <p className="text-body text-ink-2 mb-5">{t("corso_upload.share_intro")}</p>
             <div className="flex gap-3">
-              {/* Camera */}
-              <button
-                onClick={() => cameraRef.current?.click()}
-                className="flex-1 flex flex-col items-center justify-center gap-3 py-8 rounded-2xl border-2 border-dashed active:scale-95 transition-all"
-                style={{ borderColor: "var(--color-border-strong)" }}
-              >
-                <Camera size={32} style={{ color: "var(--color-corso)" }} />
-                <span className="text-sm font-bold" style={{ color: "var(--color-text)" }}>{t("photos.pick_camera")}</span>
-              </button>
-
-              {/* Galerij */}
-              <button
-                onClick={() => galleryRef.current?.click()}
-                className="flex-1 flex flex-col items-center justify-center gap-3 py-8 rounded-2xl border-2 border-dashed active:scale-95 transition-all"
-                style={{ borderColor: "var(--color-border-strong)" }}
-              >
-                <ImageIcon size={32} style={{ color: "var(--color-corso)" }} />
-                <span className="text-sm font-bold" style={{ color: "var(--color-text)" }}>{t("photos.pick_gallery")}</span>
-              </button>
+              {[
+                { ref: cameraRef,  Icon: Camera,    label: t("photos.pick_camera")  },
+                { ref: galleryRef, Icon: ImageIcon, label: t("photos.pick_gallery") },
+              ].map(({ ref, Icon, label }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => ref.current?.click()}
+                  className="flex-1 flex flex-col items-center justify-center gap-3 py-8 rounded-2xl border-2 border-dashed border-line-strong
+                             active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Icon size={32} className="text-corso" aria-hidden />
+                  <span className="text-label text-ink">{label}</span>
+                </button>
+              ))}
             </div>
 
             {/* Verborgen inputs */}
@@ -142,23 +107,24 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
 
         {/* ── Stap 2: Preview + bijschrift + locatie ── */}
         {step === "preview" && preview && (
-          <div className="px-5 pb-10">
+          <div className="pb-2">
             {/* Preview */}
-            <div className="relative rounded-2xl overflow-hidden mb-4 bg-black">
+            <div className="relative rounded-2xl overflow-hidden mb-4 bg-surface-3">
               <Image
                 src={preview}
-                alt="Preview"
+                alt={t("corso.photo_alt")}
                 width={400}
                 height={300}
                 className="w-full max-h-56 object-contain"
               />
-              <button
+              <IconButton
+                variant="overlay"
                 onClick={() => { setStep("source"); setPreview(null); setFile(null); }}
                 aria-label={t("common.close")}
-                className="absolute top-2 right-2 w-11 h-11 rounded-full bg-black/50 flex items-center justify-center text-white"
+                className="absolute top-2 right-2"
               >
-                <X size={14} />
-              </button>
+                <X size={16} />
+              </IconButton>
             </div>
 
             {/* Bijschrift */}
@@ -166,64 +132,46 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               placeholder={t("corso_upload.caption_placeholder")}
+              aria-label={t("corso_upload.caption_placeholder")}
               maxLength={120}
               rows={2}
-              className="w-full text-sm px-3 py-2.5 rounded-xl border resize-none focus:outline-none focus:ring-2 focus:ring-corso mb-3"
-              style={{
-                backgroundColor: "var(--color-surface-3)",
-                borderColor:     "var(--color-border)",
-                color:           "var(--color-text)",
-              }}
+              className="w-full text-body text-ink px-3 py-2.5 rounded-xl border border-line bg-surface-3 resize-none
+                         focus:outline-none focus:ring-2 focus:ring-corso mb-3"
             />
 
             {/* Locatie-chips */}
-            <p className="text-xs font-semibold mb-2" style={{ color: "var(--color-text-3)" }}>
-              {t("corso_upload.where_are_you")}
-            </p>
+            <p className="text-label text-ink-3 mb-2">{t("corso_upload.where_are_you")}</p>
             <div className="flex flex-wrap gap-2 mb-5">
               {STOPS.map((stop) => (
-                <button
+                <Chip
                   key={stop}
+                  selected={location === stop}
                   onClick={() => setLocation(location === stop ? null : stop)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 ${
-                    location === stop
-                      ? "text-white"
-                      : "border"
-                  }`}
-                  style={
-                    location === stop
-                      ? { backgroundColor: "var(--color-corso)" }
-                      : { borderColor: "var(--color-border)", color: "var(--color-text-2)" }
-                  }
+                  className={location === stop ? "!bg-corso" : ""}
                 >
                   {stop}
-                </button>
+                </Chip>
               ))}
             </div>
 
-            {/* Upload knop */}
-            <button
-              onClick={handleUpload}
-              className="w-full py-3.5 rounded-xl text-sm font-bold text-white active:scale-95 transition-all"
-              style={{ backgroundColor: "var(--color-corso)" }}
-            >
+            <Button fullWidth size="lg" onClick={handleUpload} className={CORSO_BUTTON}>
               {t("corso_upload.share_photo")}
-            </button>
+            </Button>
           </div>
         )}
 
         {/* ── Stap 3: Uploaden ── */}
         {step === "uploading" && (
-          <div className="px-5 pb-12 flex flex-col items-center gap-4">
-            <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: "var(--color-surface-3)" }}>
+          <div className="pb-4 flex flex-col items-center gap-4">
+            <div className="w-full h-2 rounded-full overflow-hidden bg-surface-3"
+                 role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
               <motion.div
-                className="h-full rounded-full"
-                style={{ backgroundColor: "var(--color-corso)" }}
+                className="h-full rounded-full bg-corso"
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.4 }}
               />
             </div>
-            <p className="text-sm font-semibold" style={{ color: "var(--color-text-2)" }}>
+            <p className="text-label text-ink-2" role="status">
               {progress < 40 ? t("corso_upload.compressing")
                : progress < 85 ? t("photos.uploading")
                : progress < 100 ? t("corso_upload.saving")
@@ -234,37 +182,25 @@ export function CorsoUploadSheet({ onClose, onUploaded }: Props) {
 
         {/* ── Succes ── */}
         {step === "done" && (
-          <div className="px-5 pb-12 flex flex-col items-center gap-3">
-            <CheckCircle size={44} className="text-success" />
-            <p className="text-base font-bold" style={{ color: "var(--color-text)" }}>
-              {t("corso_upload.shared")}
-            </p>
-            <p className="text-sm text-center" style={{ color: "var(--color-text-3)" }}>
-              {t("corso_upload.shared_sub")}
-            </p>
+          <div className="pb-4 flex flex-col items-center gap-3 text-center" role="status">
+            <CheckCircle size={44} className="text-success" aria-hidden />
+            <p className="text-headline text-ink">{t("corso_upload.shared")}</p>
+            <p className="text-body text-ink-2">{t("corso_upload.shared_sub")}</p>
           </div>
         )}
 
         {/* ── Fout ── */}
         {step === "error" && (
-          <div className="px-5 pb-10 flex flex-col items-center gap-3">
-            <AlertCircle size={44} className="text-danger" />
-            <p className="text-base font-bold" style={{ color: "var(--color-text)" }}>
-              {t("corso_upload.upload_failed")}
-            </p>
-            <p className="text-sm text-center mb-2" style={{ color: "var(--color-text-3)" }}>
-              {error ?? t("common.retry")}
-            </p>
-            <button
-              onClick={() => setStep("preview")}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold text-white"
-              style={{ backgroundColor: "var(--color-corso)" }}
-            >
+          <div className="pb-2 flex flex-col items-center gap-3 text-center" role="alert">
+            <AlertCircle size={44} className="text-warning" aria-hidden />
+            <p className="text-headline text-ink">{t("corso_upload.upload_failed")}</p>
+            {error && <p className="text-body text-ink-2 mb-2">{error}</p>}
+            <Button onClick={() => setStep("preview")} className={CORSO_BUTTON}>
               {t("common.retry")}
-            </button>
+            </Button>
           </div>
         )}
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </BottomSheet>
   );
 }

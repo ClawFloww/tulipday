@@ -174,7 +174,7 @@ export default function PremiumPage() {
               <button
                 onClick={handleCheckout}
                 disabled={busy || !waiver}
-                className="relative w-full min-h-[54px] rounded-2xl bg-white text-primary text-headline
+                className="relative w-full min-h-[54px] rounded-2xl bg-on-primary text-tulip-500 text-headline
                            flex items-center justify-center gap-2 shadow-md
                            active:scale-[0.97] transition-transform duration-fast disabled:opacity-60
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"

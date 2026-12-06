@@ -1,13 +1,13 @@
 "use client";
 
-// Eerste keuze-scherm bij het openen van /navigate. Vraagt de gebruiker of
-// hij vanaf zijn huidige locatie wil starten (GPS) of een ander punt op de
-// kaart wil aanwijzen. Volledige overlay zodat de keuze bewust gemaakt wordt
-// voordat de route wordt opgebouwd.
+// Eerste keuze bij het openen van /navigate: starten vanaf de huidige locatie
+// (GPS) of een ander punt op de kaart aanwijzen. Modale sheet, zodat de keuze
+// bewust gemaakt wordt voordat de route wordt opgebouwd.
 
-import { motion } from "framer-motion";
-import { Locate, MapPin, X } from "lucide-react";
+import { Locate, MapPin } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { tap } from "@/lib/haptics";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 
 interface Props {
   routeName: string;
@@ -16,85 +16,55 @@ interface Props {
   onCancel:             () => void;
 }
 
+const OPTION =
+  "flex items-center gap-3 w-full min-h-[72px] px-4 py-3 rounded-2xl text-left tap-scale " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2";
+
 export default function StartChoiceModal({
   routeName, onUseCurrentLocation, onPickOnMap, onCancel,
 }: Props) {
   const { t } = useT();
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center px-3 bg-black/60 backdrop-blur-sm"
-      style={{ paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
-    >
-      <motion.div
-        initial={{ y: "30%", opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", damping: 26, stiffness: 280 }}
-        className="w-full max-w-md rounded-3xl p-5 shadow-2xl bg-surface-2"
-        
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 mb-5">
-          <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-extrabold tracking-wider uppercase text-primary mb-1">
-              {t("navigation.start_choice_eyebrow")}
-            </p>
-            <p className="text-xl font-extrabold leading-tight truncate text-ink" >
-              {routeName}
-            </p>
-            <p className="text-sm mt-1.5 text-ink-2" >
-              {t("navigation.start_choice_prompt")}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform bg-surface-3 text-ink-3"
-            
-            aria-label={t("common.cancel")}
-          >
-            <X size={18} />
-          </button>
-        </div>
+    <BottomSheet open onClose={onCancel} title={<span className="block truncate">{routeName}</span>} showClose>
+      <div className="pb-1">
+        <p className="text-caption font-bold tracking-wider uppercase text-primary mb-1">
+          {t("navigation.start_choice_eyebrow")}
+        </p>
+        <p className="text-body text-ink-2 mb-5">{t("navigation.start_choice_prompt")}</p>
 
-        {/* Twee keuzes */}
         <div className="flex flex-col gap-3">
           <button
             type="button"
-            onClick={onUseCurrentLocation}
-            className="flex items-center gap-3 w-full bg-primary text-white px-4 py-4 rounded-2xl font-bold text-base active:scale-[0.98] transition-transform"
-            style={{ boxShadow: "0 6px 18px rgba(232,16,42,0.32)" }}
+            onClick={() => { tap(); onUseCurrentLocation(); }}
+            className={`${OPTION} bg-primary text-on-primary shadow-md`}
           >
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-              <Locate size={20} />
-            </div>
-            <div className="flex-1 text-left">
-              <p className="text-base font-extrabold">{t("navigation.start_use_current")}</p>
-              <p className="text-xs opacity-80 mt-0.5">{t("navigation.start_use_current_hint")}</p>
-            </div>
+            <span className="relative w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0">
+              {/* Lichte laag: CSS-var-kleuren ondersteunen geen /opacity */}
+              <span aria-hidden className="absolute inset-0 rounded-xl bg-on-primary opacity-[0.2]" />
+              <Locate size={20} className="relative" aria-hidden />
+            </span>
+            <span className="flex-1">
+              <span className="block text-headline">{t("navigation.start_use_current")}</span>
+              <span className="block text-label font-medium opacity-90 mt-0.5">{t("navigation.start_use_current_hint")}</span>
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={onPickOnMap}
-            className="flex items-center gap-3 w-full px-4 py-4 rounded-2xl font-bold text-base active:scale-[0.98] transition-transform bg-surface-3 text-ink"
-            
+            onClick={() => { tap(); onPickOnMap(); }}
+            className={`${OPTION} bg-surface-3 text-ink`}
           >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-primary bg-surface-2"
-                 >
-              <MapPin size={20} />
-            </div>
-            <div className="flex-1 text-left">
-              <p className="text-base font-extrabold">{t("navigation.start_pick_on_map")}</p>
-              <p className="text-xs mt-0.5 text-ink-3" >
-                {t("navigation.start_pick_on_map_hint")}
-              </p>
-            </div>
+            <span className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-primary bg-surface-2">
+              <MapPin size={20} aria-hidden />
+            </span>
+            <span className="flex-1">
+              <span className="block text-headline">{t("navigation.start_pick_on_map")}</span>
+              <span className="block text-label font-medium text-ink-2 mt-0.5">{t("navigation.start_pick_on_map_hint")}</span>
+            </span>
           </button>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </BottomSheet>
   );
 }

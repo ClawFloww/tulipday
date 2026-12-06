@@ -336,7 +336,10 @@
     "spots": "{count} spots",
     "route_map": "Mapa de la ruta",
     "route_stops": "Paradas de la ruta",
-    "start_route": "Iniciar ruta"
+    "start_route": "Iniciar ruta",
+    "sights_title": "Lugares de interés en el camino",
+    "sights_count": "{count} lugares a lo largo de esta ruta",
+    "source": "fuente"
   },
   "saved_page": {
     "tab_custom": "Propias",
@@ -504,7 +507,8 @@
     "report_reason_wrong_place": "No corresponde a este lugar",
     "report_submit": "Denunciar",
     "report_done": "Gracias, revisaremos la foto.",
-    "report_error": "Ahora no se puede denunciar. Inténtalo más tarde."
+    "report_error": "Ahora no se puede denunciar. Inténtalo más tarde.",
+    "photo_n": "Foto {n}"
   },
   "tour": {
     "step1_title": "Inicio",
@@ -652,7 +656,8 @@
     "bloom_thanks": "¡Gracias! Tu aviso se ha enviado.",
     "bloom_too_often": "Acabas de avisar sobre este campo.",
     "bloom_off_season": "Puedes reportar la floración de febrero a mayo.",
-    "bloom_failed": "No se pudo enviar. Inténtalo más tarde."
+    "bloom_failed": "No se pudo enviar. Inténtalo más tarde.",
+    "kmh": "km/h"
   },
   "planner": {
     "header_eyebrow": "Tu ruta del día",

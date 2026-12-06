@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { ArrowLeft, Bike, Car, Footprints, Camera, Users, Clock, MapPin, Heart, X, ChevronRight, MapPinOff } from "lucide-react";
+import { ArrowLeft, Bike, Car, Footprints, Camera, Users, Clock, MapPin, Heart, ChevronRight, MapPinOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Category, Route, RouteStop, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
@@ -12,6 +12,7 @@ import { locationPath, resolveParam } from "@/lib/links";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { CATEGORY_COLOR } from "@/lib/mapIcons";
 import { RouteInteractiveMap, type MapLocation } from "@/components/map/RouteInteractiveMap";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -77,6 +78,7 @@ export default function RouteDetailClient() {
   const [saving,           setSaving]          = useState(false);
   const [imgError,         setImgError]        = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
+  const closeLocation = useCallback(() => setSelectedLocation(null), []);
   const [nearbyLocations,  setNearbyLocations] = useState<MapLocation[]>([]);
 
   const fallback = "/images/route-fallback.jpg";
@@ -189,7 +191,7 @@ export default function RouteDetailClient() {
   const type = route.route_type as RouteType | undefined;
 
   return (
-    <div className="min-h-screen pb-44 bg-surface" >
+    <div className="min-h-screen pb-44 bg-surface">
 
       {/* Cover afbeelding */}
       <div className="relative h-64 sm:h-80 overflow-hidden bg-surface-3">
@@ -222,22 +224,22 @@ export default function RouteDetailClient() {
 
         {/* Titel + badges */}
         <div>
-          <h1 className="text-2xl font-extrabold leading-tight mb-3 text-ink" >{route.title}</h1>
+          <h1 className="text-title leading-tight mb-3 text-ink" >{route.title}</h1>
           <div className="flex flex-wrap gap-2">
             {route.distance_km != null && (
-              <span className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
+              <span className="flex items-center gap-1.5 text-label px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
                     >
                 {type ? ROUTE_ICON[type] : <Bike size={13} />} {route.distance_km} km
               </span>
             )}
             {route.duration_minutes != null && (
-              <span className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
+              <span className="flex items-center gap-1.5 text-label px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
                     >
                 <Clock size={13} /> {formatDuration(route.duration_minutes, t)}
               </span>
             )}
             {stops.length > 0 && (
-              <span className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
+              <span className="flex items-center gap-1.5 text-label px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
                     >
                 <MapPin size={13} /> {t("route_detail.spots", { count: stops.length })}
               </span>
@@ -246,14 +248,14 @@ export default function RouteDetailClient() {
         </div>
 
         {route.description && (
-          <p className="text-[15px] leading-relaxed text-ink-2" >{route.description}</p>
+          <p className="text-body leading-relaxed text-ink-2" >{route.description}</p>
         )}
 
         {route.attribution && (
-          <p className="text-xs" style={{ color: "var(--color-text-3)", opacity: 0.7 }}>
+          <p className="text-label font-normal text-ink-3">
             {route.attribution}
             {route.source_url && (
-              <> · <a href={route.source_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">bron</a></>
+              <> · <a href={route.source_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t("route_detail.source")}</a></>
             )}
             {route.license && ` · ${route.license}`}
           </p>
@@ -271,18 +273,18 @@ export default function RouteDetailClient() {
         {/* Routestops */}
         {stops.length > 0 && (
           <div>
-            <h2 className="text-base font-extrabold mb-3 text-ink" >{t("route_detail.route_stops")}</h2>
+            <h2 className="text-headline mb-3 text-ink" >{t("route_detail.route_stops")}</h2>
             <div className="space-y-3">
               {stops.map((stop, idx) => (
                 <div key={stop.id} className="flex items-start gap-3 rounded-2xl p-4 shadow-sm bg-surface-2 border border-line"
                      >
                   <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-white text-xs font-extrabold">{idx + 1}</span>
+                    <span className="text-on-primary text-label">{idx + 1}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold leading-snug text-ink" >{stop.locations.title}</p>
+                    <p className="text-body font-bold leading-snug text-ink" >{stop.locations.title}</p>
                     {stop.locations.address && (
-                      <p className="flex items-center gap-1 text-xs mt-0.5 text-ink-3" >
+                      <p className="flex items-center gap-1 text-label font-normal mt-0.5 text-ink-3">
                         <MapPin size={10} className="flex-shrink-0" />
                         <span className="truncate">{stop.locations.address}</span>
                       </p>
@@ -297,11 +299,11 @@ export default function RouteDetailClient() {
         {/* Bezienswaardigheden onderweg */}
         {nearbyLocations.length > 0 && (
           <div>
-            <h2 className="text-base font-extrabold mb-3 text-ink" >
-              Bezienswaardigheden onderweg
+            <h2 className="text-headline mb-3 text-ink">
+              {t("route_detail.sights_title")}
             </h2>
-            <p className="text-xs mb-4 -mt-2 text-ink-3" >
-              {nearbyLocations.length} plekken langs deze route
+            <p className="text-label font-normal mb-4 -mt-2 text-ink-3">
+              {t("route_detail.sights_count", { count: nearbyLocations.length })}
             </p>
             <div className="space-y-3">
               {nearbyLocations.map((loc) => (
@@ -337,23 +339,23 @@ export default function RouteDetailClient() {
                   {/* Info */}
                   <div className="flex-1 min-w-0 py-3 pr-3">
                     <span
-                      className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1.5 text-white"
+                      className="inline-block text-caption font-bold px-2 py-0.5 rounded-full mb-1.5 text-on-primary"
                       style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking }}
                     >
                       {t(`category.${loc.category}`)}
                     </span>
-                    <p className="text-sm font-bold leading-snug line-clamp-1 text-ink" >
+                    <p className="text-body font-bold leading-snug line-clamp-1 text-ink">
                       {loc.title}
                     </p>
                     {loc.short_description && (
-                      <p className="text-xs leading-relaxed mt-0.5 line-clamp-2 text-ink-3" >
+                      <p className="text-label font-normal leading-relaxed mt-0.5 line-clamp-2 text-ink-3">
                         {loc.short_description}
                       </p>
                     )}
                   </div>
 
                   {/* Pijl */}
-                  <div className="flex items-center pr-3 flex-shrink-0 text-ink-3" >
+                  <div className="flex items-center pr-3 flex-shrink-0 text-ink-3">
                     <ChevronRight size={16} />
                   </div>
                 </button>
@@ -364,25 +366,12 @@ export default function RouteDetailClient() {
       </div>
 
       {/* Locatie info-sheet */}
-      {selectedLocation && (
-        <div
-          className="fixed inset-0 z-50"
-          onClick={() => setSelectedLocation(null)}
-        >
-          <div
-            className="absolute left-0 right-0 rounded-t-3xl shadow-2xl p-5 pb-8"
-            style={{
-              bottom: "calc(60px + env(safe-area-inset-bottom))",
-              backgroundColor: "var(--color-surface-2)",
-              border: "1px solid var(--color-border)",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Drag handle */}
-            <div className="w-10 h-1 rounded-full mx-auto mb-4 bg-line"  />
-
+      <BottomSheet open={selectedLocation !== null} onClose={closeLocation} showClose
+                   title={selectedLocation?.title}>
+        {selectedLocation && (
+          <div className="pb-1">
             {selectedLocation.image_url && (
-              <div className="relative h-36 rounded-xl overflow-hidden mb-4 -mx-1">
+              <div className="relative h-36 rounded-xl overflow-hidden mb-4">
                 <Image
                   src={selectedLocation.image_url}
                   alt={selectedLocation.title}
@@ -396,49 +385,32 @@ export default function RouteDetailClient() {
               <PhotoCredit name={selectedLocation.image_credit_name} url={selectedLocation.image_credit_url} className="-mt-3 mb-4" />
             )}
 
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex-1 min-w-0">
-                {/* Categorie badge */}
-                <span
-                  className="inline-block text-xs font-bold px-2.5 py-1 rounded-full mb-2 text-white"
-                  style={{ backgroundColor: CATEGORY_COLOR[selectedLocation.category as Category] ?? CATEGORY_COLOR.parking }}
-                >
-                  {t(`category.${selectedLocation.category}`)}
-                </span>
-                <h3 className="text-base font-extrabold leading-snug text-ink" >
-                  {selectedLocation.title}
-                </h3>
-                {selectedLocation.address && (
-                  <p className="flex items-center gap-1 text-xs mt-1 text-ink-3" >
-                    <MapPin size={10} className="flex-shrink-0" />
-                    {selectedLocation.address}
-                  </p>
-                )}
-              </div>
-              <button
-                onClick={() => setSelectedLocation(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-surface text-ink-3"
-                
+            <div className="mb-3">
+              {/* Categorie badge — kleur volgt de kaartmarkering (MapLibre-hex) */}
+              <span
+                className="inline-block text-label px-2.5 py-1 rounded-full mb-2 text-on-primary"
+                style={{ backgroundColor: CATEGORY_COLOR[selectedLocation.category as Category] ?? CATEGORY_COLOR.parking }}
               >
-                <X size={16} />
-              </button>
+                {t(`category.${selectedLocation.category}`)}
+              </span>
+              {selectedLocation.address && (
+                <p className="flex items-center gap-1 text-label font-normal text-ink-3">
+                  <MapPin size={12} className="flex-shrink-0" aria-hidden />
+                  {selectedLocation.address}
+                </p>
+              )}
             </div>
 
             {selectedLocation.short_description && (
-              <p className="text-sm leading-relaxed mb-4 text-ink-2" >
-                {selectedLocation.short_description}
-              </p>
+              <p className="text-body mb-4 text-ink-2">{selectedLocation.short_description}</p>
             )}
 
-            <button
-              onClick={() => router.push(locationPath(locale, selectedLocation.slug))}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary-dark active:scale-[0.98] transition-all"
-            >
-              Bekijk locatie <ChevronRight size={16} />
-            </button>
+            <Button fullWidth onClick={() => router.push(locationPath(locale, selectedLocation.slug))}>
+              {t("map.view_details")} <ChevronRight size={16} aria-hidden />
+            </Button>
           </div>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
       {/* Actie-balk boven de navigatiebalk */}
       <div className="fixed inset-x-0 bottom-nav z-40 border-t border-line bg-surface-2 px-4 py-3">

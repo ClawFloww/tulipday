@@ -1,18 +1,12 @@
 import { Suspense } from "react";
+
 import NavigateClient from "./NavigateClient";
+
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function NavigatePage() {
   return (
-    <Suspense
-      fallback={
-        <div
-          className="min-h-screen flex items-center justify-center"
-          style={{ backgroundColor: "var(--color-surface)" }}
-        >
-          <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        </div>
-      }
-    >
+    <Suspense fallback={<Skeleton className="fixed inset-0 rounded-none" />}>
       <NavigateClient />
     </Suspense>
   );

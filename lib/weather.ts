@@ -9,14 +9,11 @@ export interface CurrentWeather {
   precipitation: number;  // mm
   weathercode: number;    // WMO code
   cyclingScore: number;   // 0–100
-  cyclingLabel: string;
   walkingScore: number;   // 0–100
-  walkingLabel: string;
 }
 
 export interface DailyForecast {
   date: string;             // "2024-04-15"
-  dayName: string;          // "Ma", "Di", etc.
   tempMax: number;
   tempMin: number;
   precipitationSum: number;
@@ -142,14 +139,6 @@ export function calcCyclingScore(
   return Math.min(raw, weathercodeCap(code));
 }
 
-export function cyclingScoreLabel(score: number): string {
-  if (score >= 80) return "Perfecte fietsdag 🚴";
-  if (score >= 60) return "Goed fietsweer";
-  if (score >= 40) return "Redelijk fietsweer";
-  if (score >= 20) return "Matig fietsweer";
-  return "Slechte fietsdag";
-}
-
 // Wandelen: wind weegt minder zwaar, regen weegt zwaarder
 export function calcWalkingScore(
   temp: number,
@@ -166,24 +155,7 @@ export function calcWalkingScore(
   return Math.min(raw, weathercodeCap(code));
 }
 
-export function walkingScoreLabel(score: number): string {
-  if (score >= 80) return "Perfecte wandeldag 🚶";
-  if (score >= 60) return "Goed wandelweer";
-  if (score >= 40) return "Redelijk wandelweer";
-  if (score >= 20) return "Matig wandelweer";
-  return "Slechte wandeldag";
-}
-
 // ── API-response verwerking ───────────────────────────────────────────────────
-
-function getDayName(dateStr: string, isToday: boolean): string {
-  if (isToday) return "Vandaag";
-  // "2024-04-15" → Date op middag om tijdzone-edge-cases te vermijden
-  const date = new Date(`${dateStr}T12:00:00`);
-  const raw  = date.toLocaleDateString("nl-NL", { weekday: "short" }); // "ma.", "di.", etc.
-  const clean = raw.replace(".", "");
-  return clean.charAt(0).toUpperCase() + clean.slice(1); // "Ma"
-}
 
 // Type voor de ruwe API-respons
 interface OpenMeteoResponse {
@@ -230,9 +202,7 @@ export function parseOpenMeteo(
     precipitation: c.precipitation,
     weathercode:   c.weathercode,
     cyclingScore:  currentScore,
-    cyclingLabel:  cyclingScoreLabel(currentScore),
     walkingScore:  currentWalkScore,
-    walkingLabel:  walkingScoreLabel(currentWalkScore),
   };
 
   const scores = d.daily.time.map((_, i) => {
@@ -249,11 +219,8 @@ export function parseOpenMeteo(
   // Markeer de eerste dag met de hoogste score als "beste dag"
   const bestIdx  = scores.indexOf(maxScore);
 
-  const today = d.daily.time[0];
-
   const daily: DailyForecast[] = d.daily.time.map((date, i) => ({
     date,
-    dayName:          getDayName(date, date === today),
     tempMax:          d.daily.temperature_2m_max[i],
     tempMin:          d.daily.temperature_2m_min[i],
     precipitationSum: d.daily.precipitation_sum[i],

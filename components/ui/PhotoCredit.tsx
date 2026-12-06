@@ -23,7 +23,7 @@ export function PhotoCredit({
 
   if (!linked) {
     return (
-      <p className={`truncate text-[10px] text-ink-3 ${className}`}>
+      <p className={`truncate text-caption text-ink-3 ${className}`}>
         {t("location.photo_by")} {name} {t("location.photo_on")} Unsplash
       </p>
     );

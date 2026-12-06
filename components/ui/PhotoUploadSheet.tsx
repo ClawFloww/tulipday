@@ -234,7 +234,7 @@ export default function PhotoUploadSheet({ open, locationId, onClose, onUploaded
                 onChange={(e) => setCaption(e.target.value.slice(0, 80))}
                 placeholder={t("photos.caption_placeholder")}
                 rows={2}
-                className="w-full px-3.5 py-3 text-[15px] rounded-xl resize-none text-ink bg-surface-3 border-2 border-line
+                className="w-full px-3.5 py-3 text-body rounded-xl resize-none text-ink bg-surface-3 border-2 border-line
                            placeholder:text-ink-3 focus:outline-none focus:border-primary transition-colors duration-fast"
               />
               <p className="text-caption text-ink-3 text-right mt-1 font-mono">
@@ -250,7 +250,7 @@ export default function PhotoUploadSheet({ open, locationId, onClose, onUploaded
                 className="mt-0.5 w-5 h-5 rounded accent-[var(--color-primary)] flex-shrink-0"
               />
               <span>
-                <span className="block text-[15px] font-semibold text-ink">{t("photos.bloom_confirm_label")}</span>
+                <span className="block text-body font-semibold text-ink">{t("photos.bloom_confirm_label")}</span>
                 <span className="block text-label font-normal text-ink-3 mt-0.5">{t("photos.bloom_confirm_hint")}</span>
               </span>
             </label>
@@ -325,7 +325,7 @@ function PickButton({
                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {icon}
-      <span className="text-[15px] font-semibold text-ink">{label}</span>
+      <span className="text-body font-semibold text-ink">{label}</span>
       <input
         ref={inputRef}
         type="file"

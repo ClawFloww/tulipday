@@ -124,9 +124,7 @@ describe("useWeather", () => {
       precipitation: 0,
       weathercode:   0,
       cyclingScore:  90,
-      cyclingLabel:  "Uitstekend",
       walkingScore:  88,
-      walkingLabel:  "Uitstekend",
     };
     const cachePayload = {
       current:   cachedCurrent,

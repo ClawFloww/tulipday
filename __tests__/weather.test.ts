@@ -11,8 +11,6 @@ import { describe, it, expect } from "vitest";
 import {
   calcCyclingScore,
   calcWalkingScore,
-  cyclingScoreLabel,
-  walkingScoreLabel,
   weatherCondition,
   scoreBand,
   scoreColor,
@@ -137,49 +135,6 @@ describe("calcWalkingScore", () => {
   });
 });
 
-// ── cyclingScoreLabel ─────────────────────────────────────────────────────────
-
-describe("cyclingScoreLabel", () => {
-  it("geeft 'Perfecte fietsdag' bij score >= 80", () => {
-    expect(cyclingScoreLabel(80)).toContain("Perfecte");
-    expect(cyclingScoreLabel(100)).toContain("Perfecte");
-  });
-
-  it("geeft 'Goed fietsweer' bij score 60–79", () => {
-    expect(cyclingScoreLabel(60)).toBe("Goed fietsweer");
-    expect(cyclingScoreLabel(79)).toBe("Goed fietsweer");
-  });
-
-  it("geeft 'Redelijk fietsweer' bij score 40–59", () => {
-    expect(cyclingScoreLabel(40)).toBe("Redelijk fietsweer");
-    expect(cyclingScoreLabel(59)).toBe("Redelijk fietsweer");
-  });
-
-  it("geeft 'Matig fietsweer' bij score 20–39", () => {
-    expect(cyclingScoreLabel(20)).toBe("Matig fietsweer");
-    expect(cyclingScoreLabel(39)).toBe("Matig fietsweer");
-  });
-
-  it("geeft 'Slechte fietsdag' bij score < 20", () => {
-    expect(cyclingScoreLabel(0)).toBe("Slechte fietsdag");
-    expect(cyclingScoreLabel(19)).toBe("Slechte fietsdag");
-  });
-});
-
-// ── walkingScoreLabel ─────────────────────────────────────────────────────────
-
-describe("walkingScoreLabel", () => {
-  it("geeft 'Perfecte wandeldag' bij score >= 80", () => {
-    expect(walkingScoreLabel(80)).toContain("Perfecte");
-    expect(walkingScoreLabel(100)).toContain("Perfecte");
-  });
-
-  it("geeft 'Slechte wandeldag' bij score < 20", () => {
-    expect(walkingScoreLabel(0)).toBe("Slechte wandeldag");
-    expect(walkingScoreLabel(19)).toBe("Slechte wandeldag");
-  });
-});
-
 // ── weatherCondition, scoreBand, scoreColor ──────────────────────────────────
 
 describe("weatherCondition", () => {
@@ -277,8 +232,6 @@ describe("parseOpenMeteo", () => {
     const { current } = parseOpenMeteo(mockApiResponse);
     expect(current.cyclingScore).toBeGreaterThan(0);
     expect(current.walkingScore).toBeGreaterThan(0);
-    expect(current.cyclingLabel).toBeTruthy();
-    expect(current.walkingLabel).toBeTruthy();
   });
 
   it("parseert 3 dagprognoses", () => {
@@ -290,11 +243,6 @@ describe("parseOpenMeteo", () => {
     const { daily } = parseOpenMeteo(mockApiResponse);
     const bestDays = daily.filter((d) => d.isBestDay);
     expect(bestDays).toHaveLength(1);
-  });
-
-  it("eerste dag heet 'Vandaag'", () => {
-    const { daily } = parseOpenMeteo(mockApiResponse);
-    expect(daily[0].dayName).toBe("Vandaag");
   });
 
   it("slechte-weer-dag heeft lagere score dan mooi-weer-dag", () => {

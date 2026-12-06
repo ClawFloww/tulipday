@@ -6,76 +6,65 @@ export const metadata = {
 };
 
 // Losse, statische pagina buiten de locale-layout (ook de link vanuit de app
-// en in App Store Connect); daarom eigen stijlen en tweetalig (EN + NL).
+// en in App Store Connect); daarom tweetalig (EN + NL), wel met de design-tokens.
 // Bij elke wijziging in welke gegevens de app verstuurt: hier én de
 // samenvatting settings.privacy_* in messages/*.json bijwerken.
 
 const UPDATED_EN = "6 December 2026";
 const UPDATED_NL = "6 december 2026";
 const CONTACT = "hello@tulipday.online";
-const BRAND = "#E8102A";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section style={{ marginBottom: 36 }}>
-      <h2 style={{ fontSize: 18, fontWeight: 700, color: "#1A1A1A", marginBottom: 10 }}>
+    <section className="mb-9">
+      <h2 className="text-headline text-ink mb-2.5">
         {title}
       </h2>
-      <div style={{ fontSize: 15, color: "#444", lineHeight: 1.7 }}>{children}</div>
+      <div className="text-body text-ink-2 leading-relaxed">{children}</div>
     </section>
   );
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p style={{ marginBottom: 10 }}>{children}</p>;
+  return <p className="mb-2.5">{children}</p>;
 }
 
 function Ul({ children }: { children: React.ReactNode }) {
-  return <ul style={{ paddingLeft: 20, marginBottom: 10 }}>{children}</ul>;
+  return <ul className="list-disc pl-5 mb-2.5">{children}</ul>;
 }
 
 function Li({ children }: { children: React.ReactNode }) {
   return (
-    <li style={{ marginBottom: 6, paddingLeft: 4 }}>
+    <li className="mb-1.5 pl-1">
       {children}
     </li>
   );
 }
 
 function Mail() {
-  return <a href={`mailto:${CONTACT}`} style={{ color: BRAND, fontWeight: 600 }}>{CONTACT}</a>;
+  return <a href={`mailto:${CONTACT}`} className="text-primary font-semibold underline-offset-2 hover:underline">{CONTACT}</a>;
 }
 
 export default function PrivacyPage() {
   const year = new Date().getFullYear();
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      backgroundColor: "#FAFAF9",
-      padding: "0 0 60px",
-      fontFamily: "Inter, system-ui, sans-serif",
-    }}>
+    <div className="min-h-screen bg-surface pb-16">
       {/* Header */}
-      <div style={{
-        position: "relative",
-        backgroundColor: BRAND,
-        padding: "calc(env(safe-area-inset-top) + 48px) 24px 32px",
-        textAlign: "center",
-      }}>
+      <div className="relative bg-primary px-6 pb-8 pt-[calc(env(safe-area-inset-top)+48px)] text-center text-on-primary">
         <BackButton />
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#fff", margin: 0 }}>
+        <h1 className="text-display font-display">
           TulipDay
         </h1>
-        <p style={{ fontSize: 14, color: "rgba(255,255,255,0.85)", marginTop: 4 }}>
+        <p className="text-label font-medium opacity-90 mt-1">
           Privacy Policy · Privacybeleid
         </p>
       </div>
 
       {/* Content */}
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 24px" }}>
+      <div className="mx-auto max-w-[680px] px-6 py-10">
 
-        <p style={{ fontSize: 13, color: "#767676", marginBottom: 32 }}>
+        <p className="text-label font-normal text-ink-3 mb-8">
           Last updated: {UPDATED_EN}
         </p>
 
@@ -195,12 +184,12 @@ export default function PrivacyPage() {
           </P>
         </Section>
 
-        <hr style={{ border: "none", borderTop: "1px solid #E5E7EB", margin: "32px 0" }} />
+        <hr className="my-8 border-0 border-t border-line" />
 
-        <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A1A", marginBottom: 8 }}>
+        <h2 className="text-title text-ink mb-2">
           Nederlands
         </h2>
-        <p style={{ fontSize: 13, color: "#767676", marginBottom: 32 }}>
+        <p className="text-label font-normal text-ink-3 mb-8">
           Laatst bijgewerkt: {UPDATED_NL}
         </p>
 
@@ -322,7 +311,7 @@ export default function PrivacyPage() {
           </P>
         </Section>
 
-        <div style={{ textAlign: "center", paddingTop: 16, color: "#767676", fontSize: 12 }}>
+        <div className="pt-4 text-center text-caption text-ink-3">
           © {year} TulipDay
         </div>
       </div>

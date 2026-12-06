@@ -113,7 +113,7 @@ export default function WeatherCard({
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <motion.span
-              className="font-mono text-2xl font-bold leading-none"
+              className="font-mono text-title leading-none"
               style={{ color }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -121,7 +121,7 @@ export default function WeatherCard({
             >
               {score}
             </motion.span>
-            <span className="mt-0.5 font-mono text-[10px] font-semibold text-ink-3">/ 100</span>
+            <span className="mt-0.5 font-mono text-caption font-bold text-ink-3">/ 100</span>
           </div>
         </div>
 

@@ -336,7 +336,10 @@
     "spots": "{count}个景点",
     "route_map": "路线地图",
     "route_stops": "路线途经点",
-    "start_route": "开始路线"
+    "start_route": "开始路线",
+    "sights_title": "沿途景点",
+    "sights_count": "沿线 {count} 个地点",
+    "source": "来源"
   },
   "saved_page": {
     "tab_custom": "自定义",
@@ -504,7 +507,8 @@
     "report_reason_wrong_place": "与此地点不符",
     "report_submit": "举报",
     "report_done": "谢谢，我们会审核这张照片。",
-    "report_error": "暂时无法举报，请稍后再试。"
+    "report_error": "暂时无法举报，请稍后再试。",
+    "photo_n": "照片 {n}"
   },
   "tour": {
     "step1_title": "首页",
@@ -652,7 +656,8 @@
     "bloom_thanks": "谢谢！已提交你的报告。",
     "bloom_too_often": "你刚刚已报告过这片花田。",
     "bloom_off_season": "每年二月至五月可以上报花期。",
-    "bloom_failed": "提交失败，请稍后再试。"
+    "bloom_failed": "提交失败，请稍后再试。",
+    "kmh": "公里/时"
   },
   "planner": {
     "header_eyebrow": "您的当日路线",

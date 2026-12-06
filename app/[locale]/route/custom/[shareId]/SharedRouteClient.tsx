@@ -12,6 +12,7 @@ import { addRouteLayers, setRouteLines } from "@/lib/mapLayers";
 import { MAP_STYLE, tintMap } from "@/lib/mapStyle";
 import { publicUrl, resolveParam } from "@/lib/links";
 import { useT } from "@/lib/i18n-context";
+import { MAP_PRIMARY } from "@/lib/mapIcons";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -88,7 +89,7 @@ export default function SharedRoutePage() {
         const el = document.createElement("div");
         el.style.cssText = [
           "width:28px", "height:28px", "border-radius:50%",
-          "background:#E8102A", "color:white", "font-size:12px", "font-weight:800",
+          `background:${MAP_PRIMARY}`, "color:white", "font-size:12px", "font-weight:800",
           "display:flex", "align-items:center", "justify-content:center",
           "border:2.5px solid white", "box-shadow:0 2px 8px rgba(0,0,0,.3)",
           "font-family:system-ui,sans-serif",

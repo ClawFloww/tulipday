@@ -336,7 +336,10 @@
     "spots": "{count} plekken",
     "route_map": "Routekaart",
     "route_stops": "Routestops",
-    "start_route": "Start route"
+    "start_route": "Start route",
+    "sights_title": "Bezienswaardigheden onderweg",
+    "sights_count": "{count} plekken langs deze route",
+    "source": "bron"
   },
   "saved_page": {
     "tab_custom": "Eigen",
@@ -504,7 +507,8 @@
     "report_reason_wrong_place": "Hoort niet bij deze plek",
     "report_submit": "Melden",
     "report_done": "Bedankt, we bekijken de foto.",
-    "report_error": "Melden lukt nu niet. Probeer het later opnieuw."
+    "report_error": "Melden lukt nu niet. Probeer het later opnieuw.",
+    "photo_n": "Foto {n}"
   },
   "tour": {
     "step1_title": "Startpagina",
@@ -652,7 +656,8 @@
     "bloom_thanks": "Bedankt! Je melding is doorgegeven.",
     "bloom_too_often": "Je hebt dit veld net al gemeld.",
     "bloom_off_season": "Bloei melden kan van februari tot en met mei.",
-    "bloom_failed": "Melden lukte niet. Probeer het later opnieuw."
+    "bloom_failed": "Melden lukte niet. Probeer het later opnieuw.",
+    "kmh": "km/u"
   },
   "planner": {
     "header_eyebrow": "Jouw dagroute",

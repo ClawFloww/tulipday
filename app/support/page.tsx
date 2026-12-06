@@ -10,12 +10,11 @@ export const metadata = {
 // Antwoorden gelijk houden met wat de app echt doet.
 
 const CONTACT = "hello@tulipday.online";
-const BRAND = "#E8102A";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section style={{ marginBottom: 36 }}>
-      <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A1A", marginBottom: 16 }}>
+    <section className="mb-9">
+      <h2 className="text-title text-ink mb-4">
         {title}
       </h2>
       {children}
@@ -25,36 +24,19 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Q({ q, children }: { q: string; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 22 }}>
-      <h3 style={{ fontSize: 16, fontWeight: 700, color: "#1A1A1A", marginBottom: 6 }}>{q}</h3>
-      <div style={{ fontSize: 15, color: "#444", lineHeight: 1.7 }}>{children}</div>
+    <div className="mb-5">
+      <h3 className="text-headline text-ink mb-1.5">{q}</h3>
+      <div className="text-body text-ink-2 leading-relaxed">{children}</div>
     </div>
   );
 }
 
 function ContactCard({ title, body }: { title: string; body: string }) {
   return (
-    <div style={{
-      background: "#fff",
-      border: "1px solid #E5E7EB",
-      borderRadius: 16,
-      padding: "20px 20px",
-      marginBottom: 36,
-    }}>
-      <p style={{ fontSize: 17, fontWeight: 700, color: "#1A1A1A", marginBottom: 6 }}>{title}</p>
-      <p style={{ fontSize: 15, color: "#444", lineHeight: 1.6, marginBottom: 14 }}>{body}</p>
-      <a href={`mailto:${CONTACT}`} style={{
-        display: "inline-flex",
-        alignItems: "center",
-        minHeight: 44,
-        padding: "0 20px",
-        borderRadius: 12,
-        background: BRAND,
-        color: "#fff",
-        fontWeight: 700,
-        fontSize: 15,
-        textDecoration: "none",
-      }}>
+    <div className="rounded-2xl border border-line bg-surface-2 p-5 mb-9">
+      <p className="text-headline text-ink mb-1.5">{title}</p>
+      <p className="text-body text-ink-2 mb-3.5">{body}</p>
+      <a href={`mailto:${CONTACT}`} className="inline-flex min-h-touch items-center rounded-xl bg-primary px-5 text-body font-bold text-on-primary hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
         {CONTACT}
       </a>
     </div>
@@ -65,29 +47,19 @@ export default function SupportPage() {
   const year = new Date().getFullYear();
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      backgroundColor: "#FAFAF9",
-      padding: "0 0 60px",
-      fontFamily: "Inter, system-ui, sans-serif",
-    }}>
+    <div className="min-h-screen bg-surface pb-16">
       {/* Header */}
-      <div style={{
-        position: "relative",
-        backgroundColor: BRAND,
-        padding: "calc(env(safe-area-inset-top) + 48px) 24px 32px",
-        textAlign: "center",
-      }}>
+      <div className="relative bg-primary px-6 pb-8 pt-[calc(env(safe-area-inset-top)+48px)] text-center text-on-primary">
         <BackButton />
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#fff", margin: 0 }}>
+        <h1 className="text-display font-display">
           TulipDay
         </h1>
-        <p style={{ fontSize: 14, color: "rgba(255,255,255,0.85)", marginTop: 4 }}>
+        <p className="text-label font-medium opacity-90 mt-1">
           Support · Hulp
         </p>
       </div>
 
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 24px" }}>
+      <div className="mx-auto max-w-[680px] px-6 py-10">
 
         <ContactCard
           title="Need help?"
@@ -134,13 +106,13 @@ export default function SupportPage() {
           </Q>
           <Q q="Privacy and terms">
             Read what we store and why in our{" "}
-            <a href="/privacy" style={{ color: BRAND, fontWeight: 600 }}>privacy policy</a>, and
+            <a href="/privacy" className="text-primary font-semibold underline-offset-2 hover:underline">privacy policy</a>, and
             the rules for using TulipDay in our{" "}
-            <a href="/terms" style={{ color: BRAND, fontWeight: 600 }}>terms of use</a>.
+            <a href="/terms" className="text-primary font-semibold underline-offset-2 hover:underline">terms of use</a>.
           </Q>
         </Section>
 
-        <hr style={{ border: "none", borderTop: "1px solid #E5E7EB", margin: "32px 0" }} />
+        <hr className="my-8 border-0 border-t border-line" />
 
         <ContactCard
           title="Hulp nodig?"
@@ -187,13 +159,13 @@ export default function SupportPage() {
           </Q>
           <Q q="Privacy en voorwaarden">
             Lees wat we opslaan en waarom in ons{" "}
-            <a href="/privacy" style={{ color: BRAND, fontWeight: 600 }}>privacybeleid</a>, en de
+            <a href="/privacy" className="text-primary font-semibold underline-offset-2 hover:underline">privacybeleid</a>, en de
             afspraken voor het gebruik van TulipDay in de{" "}
-            <a href="/terms" style={{ color: BRAND, fontWeight: 600 }}>gebruiksvoorwaarden</a>.
+            <a href="/terms" className="text-primary font-semibold underline-offset-2 hover:underline">gebruiksvoorwaarden</a>.
           </Q>
         </Section>
 
-        <div style={{ textAlign: "center", paddingTop: 16, color: "#767676", fontSize: 12 }}>
+        <div className="pt-4 text-center text-caption text-ink-3">
           © {year} TulipDay
         </div>
       </div>

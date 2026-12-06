@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { refreshPremium } from "@/lib/premium";
+import { Button } from "@/components/ui/Button";
 
 // De Stripe-webhook zet premium op de server; dat kan een paar seconden duren
 const POLL_INTERVAL_MS = 2000;
@@ -39,26 +40,22 @@ export default function PremiumSuccessPage() {
   }, [router, locale]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center"
-         style={{ backgroundColor: "var(--color-surface)" }}>
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center bg-surface" role="status">
       {status === "active"
-        ? <CheckCircle size={64} className="text-success mb-4" />
-        : <Loader2 size={48} className="text-primary mb-4 animate-spin" />}
+        ? <CheckCircle size={64} className="text-success mb-4" aria-hidden />
+        : <Loader2 size={48} className="text-primary mb-4 animate-spin" aria-hidden />}
 
-      <h1 className="text-2xl font-extrabold mb-2" style={{ color: "var(--color-text)" }}>
+      <h1 className="text-display font-display text-ink mb-2">
         {status === "active" ? t("premium.success_title") : t("premium.success_checking")}
       </h1>
-      <p className="text-sm mb-6 max-w-xs" style={{ color: "var(--color-text-3)" }}>
+      <p className="text-body text-ink-2 mb-6 max-w-xs">
         {status === "active" && t("premium.success_body")}
         {status === "pending" && t("premium.success_pending")}
       </p>
 
-      <button
-        onClick={() => router.replace(`/${locale}/home`)}
-        className="px-8 py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary-dark active:scale-95 transition-all"
-      >
+      <Button size="lg" onClick={() => router.replace(`/${locale}/home`)}>
         {t("premium.success_cta")}
-      </button>
+      </Button>
     </div>
   );
 }

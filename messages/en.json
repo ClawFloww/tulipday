@@ -336,7 +336,10 @@
     "spots": "{count} spots",
     "route_map": "Route map",
     "route_stops": "Route stops",
-    "start_route": "Start route"
+    "start_route": "Start route",
+    "sights_title": "Sights along the way",
+    "sights_count": "{count} places along this route",
+    "source": "source"
   },
   "saved_page": {
     "tab_custom": "Custom",
@@ -504,7 +507,8 @@
     "report_reason_wrong_place": "Doesn't belong to this place",
     "report_submit": "Report",
     "report_done": "Thanks, we'll review the photo.",
-    "report_error": "Reporting isn't possible right now. Please try again later."
+    "report_error": "Reporting isn't possible right now. Please try again later.",
+    "photo_n": "Photo {n}"
   },
   "tour": {
     "step1_title": "Home",
@@ -652,7 +656,8 @@
     "bloom_thanks": "Thanks! Your report has been sent.",
     "bloom_too_often": "You just reported this field.",
     "bloom_off_season": "You can report bloom from February to May.",
-    "bloom_failed": "Couldn't send your report. Please try again later."
+    "bloom_failed": "Couldn't send your report. Please try again later.",
+    "kmh": "km/h"
   },
   "planner": {
     "header_eyebrow": "Your day route",

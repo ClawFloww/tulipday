@@ -87,7 +87,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
   return (
     <div className="fixed inset-0 z-[9998] pointer-events-none">
       {/* Donker overlay */}
-      <div className="absolute inset-0 bg-black/60 pointer-events-auto" onClick={finish} />
+      <div className="absolute inset-0 bg-overlay pointer-events-auto" onClick={finish} />
 
       {/* Spotlight cutout */}
       {spotlight && (

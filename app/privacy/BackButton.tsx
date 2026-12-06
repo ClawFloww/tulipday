@@ -13,21 +13,8 @@ export function BackButton() {
         if (window.history.length > 1) window.history.back();
         else window.location.href = "/";
       }}
-      style={{
-        position: "absolute",
-        top: "calc(env(safe-area-inset-top) + 8px)",
-        left: 12,
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        border: "none",
-        background: "rgba(255,255,255,0.2)",
-        color: "#fff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        cursor: "pointer",
-      }}
+      className="absolute left-3 top-[calc(env(safe-area-inset-top)+8px)] flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-on-primary
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
     >
       <ArrowLeft size={22} aria-hidden />
     </button>

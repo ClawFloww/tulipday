@@ -67,7 +67,7 @@ export default function UnsplashPhotoFeed({ locationName, maxPhotos = 8 }: Props
               sizes="160px"
             />
             <div className="absolute bottom-0 left-0 right-0 px-2 py-1 bg-black/40">
-              <p className="text-[11px] text-white truncate leading-tight">
+              <p className="text-caption text-white truncate leading-tight">
                 {photo.photographerName}
               </p>
             </div>
@@ -80,7 +80,7 @@ export default function UnsplashPhotoFeed({ locationName, maxPhotos = 8 }: Props
             href="https://unsplash.com?utm_source=tulipday&utm_medium=referral"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] text-ink-3 hover:underline whitespace-nowrap"
+            className="text-caption text-ink-3 hover:underline whitespace-nowrap"
           >
             {t("photos.from_unsplash")}
           </a>

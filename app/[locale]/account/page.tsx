@@ -111,7 +111,7 @@ function SignedIn({ account, premium, onChange }: { account: AccountInfo; premiu
           <UserRound size={18} />
         </div>
         <div className="min-w-0">
-          <p className="text-[15px] font-bold truncate text-ink">{account.email ?? t("account.apple_hidden_email")}</p>
+          <p className="text-body font-bold truncate text-ink">{account.email ?? t("account.apple_hidden_email")}</p>
           <p className="text-caption text-ink-3">
             {account.provider === "apple" ? t("account.signed_in_apple") : t("account.signed_in_email")}
           </p>
@@ -120,7 +120,7 @@ function SignedIn({ account, premium, onChange }: { account: AccountInfo; premiu
 
       <Card className="flex items-center gap-3">
         <Crown size={18} className={premium ? "text-primary" : "text-ink-3"} />
-        <p className="flex-1 text-[15px] font-bold text-ink">
+        <p className="flex-1 text-body font-bold text-ink">
           {premium ? t("account.premium_active") : t("account.premium_inactive")}
         </p>
         {premium
@@ -205,7 +205,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     onSignedIn();
   }
 
-  const inputClass = "w-full min-h-[52px] px-4 rounded-xl text-[15px] font-semibold text-ink bg-surface-3 border-2 border-line placeholder:text-ink-3 focus:border-primary focus:outline-none transition-colors duration-fast";
+  const inputClass = "w-full min-h-[52px] px-4 rounded-xl text-body font-semibold text-ink bg-surface-3 border-2 border-line placeholder:text-ink-3 focus:border-primary focus:outline-none transition-colors duration-fast";
 
   return (
     <>
@@ -248,7 +248,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
             pattern="[0-9]{6}" maxLength={6} autoFocus
             value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             placeholder="123456"
-            className={`${inputClass} text-center text-2xl tracking-[0.5em] font-mono`} />
+            className={`${inputClass} text-center text-title tracking-[0.5em] font-mono`} />
           <Button type="submit" size="lg" fullWidth loading={busy === "email"} disabled={busy !== null || code.length !== 6}>
             {t("account.verify")}
           </Button>

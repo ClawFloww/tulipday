@@ -216,3 +216,11 @@ body {
     background: rgba(15, 15, 14, 0.90);
   }
 }
+
+/* Minder beweging: herhalende animaties en tik-schaal uit (framer-motion via MotionConfig) */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .animate-ping,
+  .animate-pulse { animation: none !important; }
+  .tap-scale:active { transform: none; }
+}

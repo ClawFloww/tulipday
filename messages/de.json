@@ -336,7 +336,10 @@
     "spots": "{count} Spots",
     "route_map": "Routenkarte",
     "route_stops": "Routenstopps",
-    "start_route": "Route starten"
+    "start_route": "Route starten",
+    "sights_title": "Sehenswürdigkeiten unterwegs",
+    "sights_count": "{count} Orte entlang dieser Route",
+    "source": "Quelle"
   },
   "saved_page": {
     "tab_custom": "Eigene",
@@ -504,7 +507,8 @@
     "report_reason_wrong_place": "Gehört nicht zu diesem Ort",
     "report_submit": "Melden",
     "report_done": "Danke, wir prüfen das Foto.",
-    "report_error": "Melden ist gerade nicht möglich. Bitte später erneut versuchen."
+    "report_error": "Melden ist gerade nicht möglich. Bitte später erneut versuchen.",
+    "photo_n": "Foto {n}"
   },
   "tour": {
     "step1_title": "Startseite",
@@ -652,7 +656,8 @@
     "bloom_thanks": "Danke! Ihre Meldung wurde gesendet.",
     "bloom_too_often": "Sie haben dieses Feld gerade erst gemeldet.",
     "bloom_off_season": "Blüte melden ist von Februar bis Mai möglich.",
-    "bloom_failed": "Meldung fehlgeschlagen. Bitte später erneut versuchen."
+    "bloom_failed": "Meldung fehlgeschlagen. Bitte später erneut versuchen.",
+    "kmh": "km/h"
   },
   "planner": {
     "header_eyebrow": "Ihre Tagesroute",
