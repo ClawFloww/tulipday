@@ -204,6 +204,67 @@ Flower fields are the work of growers. TulipDay gives tips for enjoying them wit
 Available in six languages: Dutch, English, German, French, Spanish and Chinese. No account needed.
 ```
 
+### Google Play: store listing
+| Veld | Waarde |
+|---|---|
+| App-naam (30) | `TulipDay` |
+| Package | `nl.tulipday.app` |
+| Standaardtaal | Nederlands (nl-NL), vertaling Engels (en-GB) |
+| App of game | App |
+| Categorie | Reizen en lokaal |
+| Gratis of betaald | Gratis (dit is later niet meer te veranderen) |
+| Contact-e-mail | `hello@tulipday.online` |
+| Website | `https://tulipday.online` |
+| Privacybeleid | `https://tulipday.online/privacy` |
+
+**Korte beschrijving (80)**: nl (71) en en (75)
+```
+Zie wat er bloeit, plan je dag en fiets of wandel langs de bollenvelden
+```
+```
+See what is blooming, plan your day and cycle or walk past the tulip fields
+```
+
+**Volledige beschrijving (4000)**: dezelfde tekst als bij App Store Connect hieronder (Nederlands en English).
+
+**Afbeeldingen**
+- App-pictogram 512 × 512 PNG: `store-assets/android/icon-512.png`
+- Feature graphic 1024 × 500 (verplicht): `store-assets/android/feature-graphic-nl.png` en `-en.png`
+- Telefoonscreenshots: `store-assets/android/nl/` en `store-assets/android/en/`, 1080 × 2160. Google Play weigert screenshots die langer zijn dan 2 : 1, dus níet de volle 1080 × 2400 van een Pixel 8
+
+### Google Play: App content (Beleid → App-content)
+| Vraag | Antwoord |
+|---|---|
+| Advertenties | Nee |
+| App-toegang | Alle functies zonder inloggen beschikbaar |
+| Doelgroep | 13 jaar en ouder (bij jonger gelden de strengere Families-regels) |
+| Overheids-, financiële of gezondheidsapp | Nee |
+| Nieuwsapp | Nee |
+| Content rating (IARC) | Geen geweld, seks, drugs of gokken. "Gebruikers kunnen content delen": **Ja**, foto's, vooraf gekeurd en te melden. "Locatie delen met andere gebruikers": Nee. "Digitale aankopen": Nee → verwacht PEGI 3 / IARC 3+ |
+
+### Google Play: Data safety
+Gelijk houden met het privacylabel van Apple hieronder en `app/privacy/page.tsx`.
+- Gegevens versleuteld tijdens verzending: **Ja** (alles via HTTPS)
+- Gebruikers kunnen verwijdering aanvragen: **Ja** (Profiel → Account → Account verwijderen, of via `hello@tulipday.online`)
+- Gegevens gedeeld met derden: **Nee**. Supabase, de route- en weerdiensten werken in onze opdracht; Google telt dat niet als delen
+
+| Gegevenstype | Verzameld | Verplicht? | Doel |
+|---|---|---|---|
+| Locatie → Precieze locatie | Ja, **alleen tijdelijk verwerkt** (niet opgeslagen) | Optioneel | App-functionaliteit (route, weer, velden in de buurt) |
+| Persoonlijke info → E-mailadres | Ja | Optioneel (alleen bij inloggen) | Accountbeheer |
+| Persoonlijke info → Gebruikers-ID's | Ja | Optioneel | Accountbeheer, app-functionaliteit |
+| Foto's en video's → Foto's | Ja | Optioneel | App-functionaliteit |
+| Financiële info → Aankoopgeschiedenis | Ja (seizoenspas van de website) | Optioneel | App-functionaliteit |
+| App-activiteit → Interacties in de app | Ja, anoniem (sessie-ID) | Verplicht | Analyse |
+| App-activiteit → Overige door gebruikers gemaakte content (bloeimeldingen) | Ja | Optioneel | App-functionaliteit |
+
+Anders dan bij Apple telt Google locatie die alleen even naar een dienst gaat wél als verzamelen. Vink daarom
+"tijdelijk verwerkt" aan.
+
+**Toestemmingen in `AndroidManifest.xml`**: internet, locatie (grof en precies) en camera. Er is bewust geen
+`READ_MEDIA_IMAGES`: een foto kiezen gaat via de fotokiezer van Android. Die toestemming staat Google alleen
+toe als foto's de kern van de app zijn.
+
 ### Notities voor de reviewer (App Review Information, Engels)
 Geen demo-account nodig: zet "Sign-in required" uit.
 ```
@@ -267,7 +328,10 @@ De app is alleen voor iPhone, dus geen iPad-screenshots nodig.
 **Klaar (5 december 2026):** `store-assets/ios/nl/` en `store-assets/ios/en/`, 6 per taal, 1320 × 2868, JPEG zonder alfakanaal (Apple weigert screenshots met transparantie). Gemaakt buiten het bloeiseizoen, dus zonder bloeistatus. Maak ze in april opnieuw voor een kleurrijkere set. Bij Engels is de locatiekaart op de kaart gebruikt i.p.v. de detailpagina, omdat beschrijvingen uit de database alleen in het Nederlands zijn.
 
 ### Android (minimaal 2)
-- Dezelfde schermen, minimaal 1080 × 1920 px
+**Klaar (6 december 2026):** `store-assets/android/nl/` en `store-assets/android/en/`, dezelfde 6 schermen als bij
+iOS, 1080 × 2160 JPEG. Gemaakt in de emulator (Pixel 8, `adb shell wm size 1080x2160`, statusbalk in demomodus op
+9:41). De snelheid in de navigatie staat op 0–1 km/u, omdat de emulator geen snelheid meestuurt. Bij Engels staan op
+de locatiepagina Nederlandse teksten uit de database.
 
 ---
 
