@@ -222,15 +222,23 @@ export default function LocationDetailPage() {
     <div className="min-h-screen bg-surface"
          style={{ paddingBottom: `calc(var(--nav-height) + env(safe-area-inset-bottom) + ${location.website_url ? ACTION_BAR_HEIGHT_SITE : ACTION_BAR_HEIGHT}px)` }}>
 
-      <div className="relative h-72 sm:h-96 overflow-hidden bg-surface-3">
+      {/* Street View begint onder de bovenbalk, zodat onze knoppen niet over die van Google vallen */}
+      <div className={`relative overflow-hidden bg-surface-3 ${
+        showStreetView && streetViewEmbedUrl
+          ? "h-[calc(18rem+env(safe-area-inset-top)+64px)] sm:h-[calc(24rem+env(safe-area-inset-top)+64px)]"
+          : "h-72 sm:h-96"
+      }`}>
         {showStreetView && streetViewEmbedUrl ? (
-          <iframe
-            src={streetViewEmbedUrl}
-            className="absolute inset-0 w-full h-full border-0"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <div className="absolute inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top)+64px)]">
+            <iframe
+              src={streetViewEmbedUrl}
+              title="Street View"
+              className="w-full h-full border-0"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         ) : (
           <>
             <Image
@@ -263,12 +271,17 @@ export default function LocationDetailPage() {
         </div>
 
         {location.bloom_status && (
-          // Vaste achtergrond zodat de badge leesbaar blijft op elke foto
-          <div className="absolute bottom-4 left-4 rounded-full bg-surface-2 shadow-md">
+          // Vaste achtergrond zodat de badge leesbaar blijft op elke foto.
+          // In Street View bovenin tussen de knoppen, niet over de bediening van Google.
+          <div className={`absolute rounded-full bg-surface-2 shadow-md ${
+            showStreetView && streetViewEmbedUrl
+              ? "left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top)+20px)]"
+              : "bottom-4 left-4"
+          }`}>
             <BloomBadge status={location.bloom_status} />
           </div>
         )}
-        {location.photo_score != null && (
+        {location.photo_score != null && !(showStreetView && streetViewEmbedUrl) && (
           <div className="absolute bottom-4 right-4 flex items-center gap-0.5 bg-black/40 backdrop-blur-md px-2.5 py-1.5 rounded-full"
                aria-label={`${t("location.photo_score")}: ${location.photo_score}/5`}>
             {Array.from({ length: location.photo_score }).map((_, i) => (
