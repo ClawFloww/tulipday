@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
-import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
+import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Loader2, MapPin, ScanSearch, Search, SearchX, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { isBloomSeason } from "@/lib/bloomStatus";
@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { LocationCard } from "@/components/ui/LocationCard";
+import { FlowerScanSheet } from "@/components/scan/FlowerScanSheet";
 import { PremiumPromoBanner } from "@/components/ui/PremiumPromoBanner";
 import { RouteCard } from "@/components/ui/RouteCard";
 import type { Location } from "@/lib/types";
@@ -239,6 +240,7 @@ export default function HomePage() {
   const [seeAll,           setSeeAllData]       = useState<SeeAllData | null>(null);
   const [seeAllOpen,       setSeeAllOpen]       = useState(false);
   const [showTour,         setShowTour]         = useState(false);
+  const [scanOpen,         setScanOpen]         = useState(false);
 
   // Locatiebepaling met GPS-fallback naar Lisse
   const location = useUserLocation();
@@ -337,12 +339,18 @@ export default function HomePage() {
               </button>
             )}
           </div>
+          <IconButton aria-label={t("scan.open")} onClick={() => setScanOpen(true)}
+                      className="!h-12 !w-12 !rounded-xl text-primary">
+            <ScanSearch size={18} />
+          </IconButton>
           <IconButton variant="primary" aria-label={t("home.near_me")} onClick={handleNearMe}
                       className="!h-12 !w-12 !rounded-xl">
             {nearMeLoading ? <Loader2 size={18} className="animate-spin" /> : <MapPin size={18} />}
           </IconButton>
         </div>
       </header>
+
+      <FlowerScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
 
       {/* Foutmelding */}
       {error && (
