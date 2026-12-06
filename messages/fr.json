@@ -444,7 +444,7 @@
     "privacy_what_store_body": "tes lieux et itinéraires enregistrés, les photos et signalements de floraison que tu partages, ton pass saison et des statistiques d'utilisation anonymes. Si tu te connectes, aussi ton adresse e-mail.",
     "privacy_not_store": "Ce que nous ne stockons pas :",
     "privacy_not_store_body": "ton historique de localisation, tes identifiants publicitaires ou des données pour te suivre dans d'autres apps. Nous ne vendons aucune donnée.",
-    "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap.",
+    "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap. Les photos du scanner de fleurs sont envoyées à Anthropic pour reconnaître la fleur et ne sont pas conservées.",
     "privacy_p5": "Si tu es connecté, tu peux supprimer ton compte et tout ce qui y est lié via Compte → Supprimer le compte. Sinon, écris-nous.",
     "etiquette_title": "Étiquette des champs",
     "etiquette_intro": "Les champs de tulipes sont le gagne-pain d'un agriculteur – veuillez les traiter avec respect.",

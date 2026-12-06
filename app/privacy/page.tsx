@@ -135,6 +135,9 @@ export default function PrivacyPage() {
             <Li><strong>OpenFreeMap</strong> and <strong>MapTiler</strong> — map tiles</Li>
             <Li><strong>OpenStreetMap routing (FOSSGIS)</strong> — route calculation</Li>
             <Li><strong>Open-Meteo</strong> — weather forecasts</Li>
+            <Li><strong>Anthropic</strong> (United States) — recognising flowers with the flower
+                scanner. The photo is only sent for recognition and is not stored by us. To limit
+                use to 10 scans a day we keep the time of each scan, without the photo, for 2 days</Li>
             <Li><strong>Stripe</strong> — payments for the season pass on the website. We never
                 receive your card details</Li>
             <Li><strong>Apple</strong> — Sign in with Apple, if you choose to use it</Li>
@@ -261,6 +264,10 @@ export default function PrivacyPage() {
             <Li><strong>OpenFreeMap</strong> en <strong>MapTiler</strong> — kaarttegels</Li>
             <Li><strong>OpenStreetMap-routering (FOSSGIS)</strong> — routes berekenen</Li>
             <Li><strong>Open-Meteo</strong> — weersverwachting</Li>
+            <Li><strong>Anthropic</strong> (Verenigde Staten) — bloemen herkennen met de
+                bloemenscanner. De foto wordt alleen voor de herkenning verstuurd en niet door ons
+                bewaard. Voor de limiet van 10 scans per dag bewaren we 2 dagen het tijdstip van
+                elke scan, zonder foto</Li>
             <Li><strong>Stripe</strong> — betaling van de seizoenspas op de website. Je
                 kaartgegevens krijgen wij nooit</Li>
             <Li><strong>Apple</strong> — Sign in with Apple, als je daarvoor kiest</Li>

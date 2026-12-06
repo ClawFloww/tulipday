@@ -444,7 +444,7 @@
     "privacy_what_store_body": "je opgeslagen plekken en routes, foto's en bloeimeldingen die je deelt, je seizoenspas en anonieme gebruiksstatistieken. Log je in, dan ook je e-mailadres.",
     "privacy_not_store": "Wat we niet opslaan:",
     "privacy_not_store_body": "je locatiegeschiedenis, advertentie-ID's of gegevens om je in andere apps te volgen. We verkopen geen gegevens.",
-    "privacy_p4": "Je locatie wordt op je toestel gebruikt. Voor routes en het weer gaat je positie, zonder account, naar de routeservice van OpenStreetMap en naar Open-Meteo. Kaarten komen van OpenFreeMap.",
+    "privacy_p4": "Je locatie wordt op je toestel gebruikt. Voor routes en het weer gaat je positie, zonder account, naar de routeservice van OpenStreetMap en naar Open-Meteo. Kaarten komen van OpenFreeMap. Foto's voor de bloemenscanner gaan naar Anthropic om de bloem te herkennen en worden niet bewaard.",
     "privacy_p5": "Ben je ingelogd, dan verwijder je je account en alles wat eraan hangt via Account → Account verwijderen. Anders: mail ons.",
     "etiquette_title": "Veldetiquette",
     "etiquette_intro": "Tulpenvelden zijn het inkomen van een boer — behandel ze met respect.",

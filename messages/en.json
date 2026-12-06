@@ -444,7 +444,7 @@
     "privacy_what_store_body": "your saved places and routes, photos and bloom reports you share, your season pass and anonymous usage statistics. If you sign in, also your email address.",
     "privacy_not_store": "What we don't store:",
     "privacy_not_store_body": "your location history, advertising IDs or data to track you across other apps. We do not sell any data.",
-    "privacy_p4": "Your location is used on your device. For routes and weather, your position is sent, without your account, to the OpenStreetMap routing service and to Open-Meteo. Maps are provided by OpenFreeMap.",
+    "privacy_p4": "Your location is used on your device. For routes and weather, your position is sent, without your account, to the OpenStreetMap routing service and to Open-Meteo. Maps are provided by OpenFreeMap. Photos for the flower scanner are sent to Anthropic to recognise the flower and are not stored.",
     "privacy_p5": "If you are signed in, you can delete your account and everything linked to it via Account → Delete account. Otherwise, email us.",
     "etiquette_title": "Field etiquette",
     "etiquette_intro": "Tulip fields are a farmer's livelihood — please treat them with respect.",

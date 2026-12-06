@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Maak een foto van een bloemenveld om te delen met andere TulipDay-gebruikers.</string>
+	<string>Maak een foto van een bloemenveld om te delen met andere TulipDay-gebruikers, of van een bloem om te laten herkennen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>TulipDay gebruikt je locatie om je naar bloemenvelden te navigeren en de afstand tot bloeiende velden te tonen.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

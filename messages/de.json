@@ -444,7 +444,7 @@
     "privacy_what_store_body": "deine gespeicherten Orte und Routen, Fotos und Blühmeldungen, die du teilst, deinen Saisonpass und anonyme Nutzungsstatistiken. Wenn du dich anmeldest, auch deine E-Mail-Adresse.",
     "privacy_not_store": "Was wir nicht speichern:",
     "privacy_not_store_body": "deinen Standortverlauf, Werbe-IDs oder Daten, um dich in anderen Apps zu verfolgen. Wir verkaufen keine Daten.",
-    "privacy_p4": "Dein Standort wird auf deinem Gerät verwendet. Für Routen und Wetter wird deine Position ohne dein Konto an den Routing-Dienst von OpenStreetMap und an Open-Meteo gesendet. Die Karten stammen von OpenFreeMap.",
+    "privacy_p4": "Dein Standort wird auf deinem Gerät verwendet. Für Routen und Wetter wird deine Position ohne dein Konto an den Routing-Dienst von OpenStreetMap und an Open-Meteo gesendet. Die Karten stammen von OpenFreeMap. Fotos für den Blumenscanner gehen zur Erkennung an Anthropic und werden nicht gespeichert.",
     "privacy_p5": "Wenn du angemeldet bist, löschst du dein Konto und alles, was damit verknüpft ist, über Konto → Konto löschen. Sonst schreib uns eine E-Mail.",
     "etiquette_title": "Feldetikette",
     "etiquette_intro": "Tulpenfelder sind die Lebensgrundlage eines Bauern – bitte behandeln Sie sie mit Respekt.",
