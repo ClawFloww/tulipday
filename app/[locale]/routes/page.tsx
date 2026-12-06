@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Car, Bike, Footprints, Camera, Users, Clock, ArrowLeft, ChevronRight,
-  Mountain, Zap, Map, SlidersHorizontal, X, Star,
+  Mountain, Zap, Map, SlidersHorizontal, Star,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Route, RouteType } from "@/lib/types";
@@ -20,6 +20,9 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import WeatherCompact from "@/components/weather/WeatherCompact";
 import WeatherForecast from "@/components/weather/WeatherForecast";
 import WeatherBanner from "@/components/weather/WeatherBanner";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 
 // ─── Filter state ─────────────────────────────────────────────────────────────
 
@@ -45,11 +48,50 @@ const ACTIVITY_DEFS = [
   { id: "E-Step Route",      labelKey: "routes.filter_estep",   icon: <Zap        size={12} /> },
 ];
 
-const DISTANCES    = ["Kort", "Middellang", "Lang", "Meerdaagse route"];
-const DIFFICULTIES = ["Makkelijk", "Gemiddeld", "Moeilijk", "Zeer uitdagend"];
-const ENVIRONMENTS = ["Bos", "Duinen", "Strand", "Stad", "Polder", "Bloemenvelden"];
-const FILTER_THEMES = ["Natuur", "Cultuur", "Historisch", "Culinair", "Fotogeniek", "Bloemen"];
-const AUDIENCES    = ["Gezinnen", "Beginners", "Sportief", "Senioren", "Rolstoel/Buggy"];
+// value = zoals in de routes-tabel, key = vertaalsleutel onder routes.opt
+type FilterOption = { value: string; key: string };
+type GroupKey = "distances" | "difficulty" | "environments" | "themes" | "audiences";
+
+const FILTER_GROUPS: { group: GroupKey; titleKey: string; options: FilterOption[] }[] = [
+  { group: "distances", titleKey: "routes.section_distance", options: [
+    { value: "Kort", key: "short" }, { value: "Middellang", key: "medium" },
+    { value: "Lang", key: "long" }, { value: "Meerdaagse route", key: "multiday" },
+  ] },
+  { group: "difficulty", titleKey: "routes.section_difficulty", options: [
+    { value: "Makkelijk", key: "easy" }, { value: "Gemiddeld", key: "moderate" },
+    { value: "Moeilijk", key: "hard" }, { value: "Zeer uitdagend", key: "very_hard" },
+  ] },
+  { group: "environments", titleKey: "routes.section_environment", options: [
+    { value: "Bloemenvelden", key: "flower_fields" }, { value: "Duinen", key: "dunes" },
+    { value: "Strand", key: "beach" }, { value: "Bos", key: "forest" },
+    { value: "Polder", key: "polder" }, { value: "Stad", key: "town" },
+  ] },
+  { group: "themes", titleKey: "routes.section_theme", options: [
+    { value: "Bloemen", key: "flowers" }, { value: "Natuur", key: "nature" },
+    { value: "Cultuur", key: "culture" }, { value: "Historisch", key: "history" },
+    { value: "Culinair", key: "food" }, { value: "Fotogeniek", key: "photogenic" },
+  ] },
+  { group: "audiences", titleKey: "routes.section_audience", options: [
+    { value: "Gezinnen", key: "families" }, { value: "Beginners", key: "beginners" },
+    { value: "Sportief", key: "sporty" }, { value: "Senioren", key: "seniors" },
+    { value: "Rolstoel/Buggy", key: "wheelchair" },
+  ] },
+];
+
+function selectedIn(f: FilterState, group: GroupKey): string[] {
+  return group === "difficulty" ? (f.difficulty ? [f.difficulty] : []) : f[group];
+}
+
+/** Filters met in deze groep alleen `value` gekozen (voor het aantal per optie). */
+function withOnly(f: FilterState, group: GroupKey, value: string): FilterState {
+  return group === "difficulty" ? { ...f, difficulty: value } : { ...f, [group]: [value] };
+}
+
+function toggled(f: FilterState, group: GroupKey, value: string): FilterState {
+  if (group === "difficulty") return { ...f, difficulty: f.difficulty === value ? null : value };
+  const current = f[group];
+  return { ...f, [group]: current.includes(value) ? current.filter((v) => v !== value) : [...current, value] };
+}
 
 function countSecondary(f: FilterState): number {
   return f.distances.length + (f.difficulty ? 1 : 0) +
@@ -197,125 +239,61 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
 
 // ─── Filter sheet ─────────────────────────────────────────────────────────────
 
-function FilterPills({ options, selected, onToggle }: {
-  options: string[];
-  selected: string[];
-  onToggle: (v: string) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((opt) => {
-        const isActive = selected.includes(opt);
-        return (
-          <button
-            key={opt}
-            onClick={() => onToggle(opt)}
-            className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all duration-150 active:scale-95
-              ${isActive ? "bg-primary border-primary text-white" : "border-line"}`}
-            style={!isActive ? { backgroundColor: "var(--color-surface-2)", color: "var(--color-text-2)" } : {}}
-          >
-            {opt}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function FilterSheet({ show, filters, filteredCount, onClose, onChange }: {
-  show: boolean;
+function FilterSheet({ open, routes, filters, filteredCount, onClose, onChange }: {
+  open: boolean;
+  routes: Route[];
   filters: FilterState;
   filteredCount: number;
   onClose: () => void;
   onChange: (f: FilterState) => void;
 }) {
-  function toggle(arr: string[], val: string): string[] {
-    return arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val];
-  }
-
+  const { t } = useT();
   const hasActive = countSecondary(filters) > 0;
 
   return (
-    <div
-      className={`fixed inset-0 z-[200] transition-all duration-300
-        ${show ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-    >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+    <BottomSheet open={open} onClose={onClose} title={t("routes.filters")} showClose>
+      {FILTER_GROUPS.map(({ group, titleKey, options }) => {
+        const selected = selectedIn(filters, group);
+        return (
+          <section key={group} className="mb-5">
+            <h3 className="text-label font-bold text-ink mb-2.5">{t(titleKey)}</h3>
+            <div className="flex flex-wrap gap-2">
+              {options.map((opt) => {
+                const isSelected = selected.includes(opt.value);
+                // Hoeveel routes deze keuze oplevert, gegeven de andere filters
+                const count = routes.filter((r) => matchesFilters(r, withOnly(filters, group, opt.value))).length;
+                return (
+                  <Chip
+                    key={opt.value}
+                    selected={isSelected}
+                    disabled={count === 0 && !isSelected}
+                    onClick={() => onChange(toggled(filters, group, opt.value))}
+                  >
+                    {t(`routes.opt.${opt.key}`)}
+                    <span className="font-mono text-caption opacity-70">{count}</span>
+                  </Chip>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
 
-      {/* Sheet */}
-      <div
-        className={`absolute bottom-0 left-0 right-0 rounded-t-3xl flex flex-col max-h-[88vh]
-          transition-transform duration-300
-          ${show ? "translate-y-0" : "translate-y-full"}`}
-        style={{ backgroundColor: "var(--color-surface)" }}
-      >
-        {/* Handle */}
-        <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
-          <div className="w-10 h-1 rounded-full bg-line"  />
-        </div>
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 flex-shrink-0 border-b border-line">
-          <button
-            onClick={() => onChange({ ...DEFAULT_FILTERS, activity: filters.activity })}
-            className={`text-sm font-semibold transition-opacity ${hasActive ? "opacity-100" : "opacity-30 cursor-default"}`}
-            style={{ color: "var(--color-text-2)" }}
-          >
-            Wis filters
-          </button>
-          <h2 className="text-base font-bold text-ink" >Filters</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center bg-surface-3 text-ink-2"
-            
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Scrollable content */}
-        <div className="overflow-y-auto flex-1 px-5 pt-5 pb-2">
-          <div className="mb-5">
-            <h3 className="text-sm font-bold mb-2.5 text-ink" >Afstand</h3>
-            <FilterPills options={DISTANCES} selected={filters.distances}
-              onToggle={(v) => onChange({ ...filters, distances: toggle(filters.distances, v) })} />
-          </div>
-          <div className="mb-5">
-            <h3 className="text-sm font-bold mb-2.5 text-ink" >Moeilijkheid</h3>
-            <FilterPills options={DIFFICULTIES} selected={filters.difficulty ? [filters.difficulty] : []}
-              onToggle={(v) => onChange({ ...filters, difficulty: filters.difficulty === v ? null : v })} />
-          </div>
-          <div className="mb-5">
-            <h3 className="text-sm font-bold mb-2.5 text-ink" >Omgeving</h3>
-            <FilterPills options={ENVIRONMENTS} selected={filters.environments}
-              onToggle={(v) => onChange({ ...filters, environments: toggle(filters.environments, v) })} />
-          </div>
-          <div className="mb-5">
-            <h3 className="text-sm font-bold mb-2.5 text-ink" >Thema</h3>
-            <FilterPills options={FILTER_THEMES} selected={filters.themes}
-              onToggle={(v) => onChange({ ...filters, themes: toggle(filters.themes, v) })} />
-          </div>
-          <div className="mb-5">
-            <h3 className="text-sm font-bold mb-2.5 text-ink" >Doelgroep</h3>
-            <FilterPills options={AUDIENCES} selected={filters.audiences}
-              onToggle={(v) => onChange({ ...filters, audiences: toggle(filters.audiences, v) })} />
-          </div>
-        </div>
-
-        {/* Sticky apply button — extra padding voor tabbar */}
-        <div className="px-5 pt-4 pb-8 flex-shrink-0 border-t border-line"
-             style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 2rem)" }}>
-          <button
-            onClick={onClose}
-            className="w-full py-3.5 bg-primary text-white font-bold rounded-2xl text-sm
-                       active:scale-[0.98] transition-transform"
-          >
-            Toon {filteredCount} route{filteredCount !== 1 ? "s" : ""}
-          </button>
-        </div>
+      {/* -bottom-4/-mb-4: ook de onderpadding van het scrollvlak afdekken */}
+      <div className="sticky -bottom-4 -mx-5 -mb-4 px-5 pt-3 pb-4 flex gap-3 bg-surface-2 border-t border-line">
+        <Button
+          variant="secondary"
+          className="whitespace-nowrap flex-shrink-0"
+          disabled={!hasActive}
+          onClick={() => onChange({ ...DEFAULT_FILTERS, activity: filters.activity })}
+        >
+          {t("routes.clear_filters")}
+        </Button>
+        <Button fullWidth onClick={onClose}>
+          {t(filteredCount === 1 ? "routes.show_results_one" : "routes.show_results", { count: filteredCount })}
+        </Button>
       </div>
-    </div>
+    </BottomSheet>
   );
 }
 
@@ -406,6 +384,7 @@ export default function RoutesPage() {
           {/* Filters knop */}
           <button
             onClick={() => setShowSheet(true)}
+            aria-label={t("routes.open_filters")}
             className={`relative flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold
                         border transition-all duration-200 active:scale-95
                         ${secondaryCount > 0
@@ -476,7 +455,8 @@ export default function RoutesPage() {
       )}
 
       <FilterSheet
-        show={showSheet}
+        open={showSheet}
+        routes={routes}
         filters={filters}
         filteredCount={filtered.length}
         onClose={() => setShowSheet(false)}
