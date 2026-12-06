@@ -1,6 +1,6 @@
 "use client";
 
-// Formulier voor bollenveld-partners: dezelfde vier bloeistatussen als de
+// Formulier voor bloemenveld-partners: dezelfde vier bloeistatussen als de
 // app (early → blooming → peak → ending) + optionele opmerking. Gaat via
 // partner_report_bloom, die ook locations.bloom_status bijwerkt.
 

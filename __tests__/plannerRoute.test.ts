@@ -5,7 +5,7 @@
  * - Elke aangevinkte vibe moet in de gegenereerde dagroute terugkomen.
  * - Totale reis- + bezoektijd blijft binnen het gekozen tijdsbudget.
  * - Te voet geen sprongen tussen ver uiteen gelegen dorpen.
- * - Bij vibe "bloemen" krijgt een bollenveld in volle bloei voorrang.
+ * - Bij vibe "bloemen" krijgt een bloemenveld in volle bloei voorrang.
  */
 
 import { describe, it, expect } from "vitest";
@@ -24,7 +24,7 @@ function loc(category: string, lat: number, lng: number, extra: Partial<Location
   };
 }
 
-// Veel bollenvelden in bloei rond Lisse en Hillegom; weinig horeca en cultuur.
+// Veel bloemenvelden in bloei rond Lisse en Hillegom; weinig horeca en cultuur.
 // Zonder vibe-ankers verdringen de velden alle andere categorieën.
 const LOCATIONS: LocationCandidate[] = [
   ...Array.from({ length: 12 }, (_, i) =>

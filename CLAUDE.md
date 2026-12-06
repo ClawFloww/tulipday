@@ -6,7 +6,7 @@ Instructies voor Claude Code. Lees dit bestand volledig voordat je iets wijzigt.
 
 ## Projectcontext
 
-**TulipDay** is een Nederlandse, mobiel-first Progressive Web App voor het ontdekken van bollenvelden en routes in de Bollenstreek. Doelgroep: toeristen en locals die de zeven kerndorpen rond Lisse/Keukenhof verkennen in het voorjaar. Kernervaring: swipe-based veldontdekking met real-time bloeistatus en een AI-dagplanner.
+**TulipDay** is een Nederlandse, mobiel-first Progressive Web App voor het ontdekken van bloemenvelden en routes in de Bollenstreek. Doelgroep: toeristen en locals die de zeven kerndorpen rond Lisse/Keukenhof verkennen in het voorjaar. Kernervaring: swipe-based veldontdekking met real-time bloeistatus en een AI-dagplanner.
 
 **Zeven kerndorpen:** Noordwijk · Noordwijkerhout · Hillegom · Lisse · Sassenheim · Voorhout · De Zilk
 
@@ -83,7 +83,7 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 - `BottomNavigation` — tabs: Kaart / Plan / Velden / Saved / Profiel
 
 ### Data (Supabase)
-- **185+ locaties** in de `locations` tabel (bollenvelden, attracties, horeca, parkeren)
+- **185+ locaties** in de `locations` tabel (bloemenvelden, attracties, horeca, parkeren)
 - **Routes** in de `routes` tabel met BRouter-gesnapped `geometry_points` (`[lat, lng][]`)
 - **UGC foto-upload** systeem — gebruikers kunnen veldfotos uploaden
 - Bloeistatus wordt real-time bijgehouden via de community
@@ -106,7 +106,7 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 - **Off-route** (`trackFix`): na 2 fixes op rij (`OFF_ROUTE_FIXES`) die óf > 30 m (`OFF_ROUTE_M`) én verder dan 2× de GPS-nauwkeurigheid van de lijn liggen, óf > 15 m eraf met een GPS-koers > 50° anders dan de route (alleen bij nauwkeurigheid ≤ 25 m en snelheid ≥ `MODE.courseSpeed`; zonder koers van het toestel uit twee fixes, maar niet als het toestel zegt dat je langzamer gaat). Dan OSRM-"leg" terug naar de route (iets vóór je), met je rijrichting als `bearings`, zodat hij niet met keren begint (lukt dat niet, dan zonder). Max. 1× per 4 s, na een mislukte poging 12 s. Het terugkeerpunt wordt gezocht tot 1500 m voorbij de laatste voortgang (`REJOIN_SEARCH_M`). Een leg (aanrijden/terugleiden) begint bij je echte positie; terug op de hoofdroute of aan het eind → leg los. GPS met `maximumAge: 0`.
 - **Kaart** (`NavigationMap`): de stip wordt per frame (`requestAnimationFrame`) vooruit voorspeld langs de route (laatste fix + snelheid × tijd sinds de fix, max. 2 s) en zacht bijgestuurd; bij een kleine fout naar achteren wacht hij in plaats van terug te schuiven. Gladmaken van positie, richting, zoom en kanteling gaat op tijd (`smooth(dt, tau)`), niet per frame. Camera via `jumpTo` (heading-up, pitch 55, zoom per vervoer, dichterbij bij een afslag); niet op `isStyleLoaded()` wachten (die is false zolang er tegels laden). Handmatig schuiven → knop "Hercentreer". Routelijnen via `addRouteLayers`/`setRouteLines`, stops als symboollaag met `pin-<category>`.
 - **GPS in de iOS-app**: `navigator.geolocation` wordt daar bij het laden omgezet naar de eigen plugin `ios/App/App/NativeLocationPlugin.swift` (CoreLocation) via `lib/nativeGeolocation.ts` (`<NativeGeolocation />` in `app/layout.tsx`). Anders vraagt WebKit na iOS nog een tweede keer om toestemming, als "localhost". Gewoon `navigator.geolocation` blijven gebruiken; web en Android ongewijzigd. De plugin laat ongeldige en oude (> 10 s) fixes weg, geeft een koers met `courseAccuracy` > 30° als null door en zet `activityType` per vervoer via `setNavigationActivity`.
-- **Spraak** (Web Speech, `lib/speech.ts`): vooraankondiging ("Over 200 meter: …") en bij de afslag; afstanden per vervoer in `MODE`, bij hoge snelheid minstens 25 s resp. 7 s vooruit. Volgt de afslag erna binnen 2× `near`, dan wordt die meteen meegezegd (`navigation.voice_then`). Aankomst bij een stop telt alleen bij GPS ≤ 50 m nauwkeurigheid. Aankomsttijd: geplande snelheid, steeds meer bijgestuurd door het gemeten tempo (`lib/navigation/pace.ts`, korte stilstand telt mee, pauzes > 1 min niet). Melding + spraak bij een naderend bollenveld. Scherm aan via de Screen Wake Lock API.
+- **Spraak** (Web Speech, `lib/speech.ts`): vooraankondiging ("Over 200 meter: …") en bij de afslag; afstanden per vervoer in `MODE`, bij hoge snelheid minstens 25 s resp. 7 s vooruit. Volgt de afslag erna binnen 2× `near`, dan wordt die meteen meegezegd (`navigation.voice_then`). Aankomst bij een stop telt alleen bij GPS ≤ 50 m nauwkeurigheid. Aankomsttijd: geplande snelheid, steeds meer bijgestuurd door het gemeten tempo (`lib/navigation/pace.ts`, korte stilstand telt mee, pauzes > 1 min niet). Melding + spraak bij een naderend bloemenveld. Scherm aan via de Screen Wake Lock API.
 - **Events** via `lib/analytics.ts`: `nav_start`, `nav_stop`, `nav_reroute`, `nav_finish` (geen PostHog/Sentry in de code).
 - Bloeistatus melden onderweg
 

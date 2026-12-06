@@ -6,7 +6,7 @@ export const TERMS_VERSION = "1.2";
 export const TERMS_DATE    = "5 december 2026";
 
 export const GEBRUIKSVOORWAARDEN = `1. Wie zijn wij?
-TulipDay is een app en website (tulipday.online) voor het ontdekken van bollenvelden en routes in de Bollenstreek, Nederland.
+TulipDay is een app en website (tulipday.online) voor het ontdekken van bloemenvelden en routes in de Bollenstreek, Nederland.
 
 2. Gebruik van de app
 TulipDay is beschikbaar als gratis app met optionele betaalde functies. Je mag de app gebruiken voor persoonlijke, niet-commerciële doeleinden.
@@ -29,7 +29,7 @@ TulipDay gebruikt OpenStreetMap-data (ODbL licentie).
 Zie: openstreetmap.org/copyright
 
 7. Aansprakelijkheid
-Bloeistatus, routes en andere informatie stellen we met zorg samen, maar ze kunnen onjuist of verouderd zijn: de bloei wordt grotendeels door bezoekers gemeld. Let onderweg altijd zelf op het verkeer en volg verkeersregels en borden; die gaan voor de aanwijzingen in de app. Bollenvelden zijn privéterrein.
+Bloeistatus, routes en andere informatie stellen we met zorg samen, maar ze kunnen onjuist of verouderd zijn: de bloei wordt grotendeels door bezoekers gemeld. Let onderweg altijd zelf op het verkeer en volg verkeersregels en borden; die gaan voor de aanwijzingen in de app. Bloemenvelden zijn privéterrein.
 TulipDay is niet aansprakelijk voor schade door onjuiste informatie, technische storingen of inhoud van andere gebruikers, tenzij die schade het gevolg is van onze opzet of grove nalatigheid. Je wettelijke rechten als consument blijven altijd gelden.
 
 8. Toepasselijk recht
@@ -47,7 +47,7 @@ export const PRIVACYBELEID = `Dit is een samenvatting. Het volledige privacybele
 - Appvoorkeuren (taal, thema) staan alleen op je apparaat.
 
 2. Waarom verwerken wij jouw gegevens?
-Om de app te laten werken (routes, bollenvelden, weer, opgeslagen plekken en gedeelde foto's) en om de app te verbeteren met anonieme statistieken.
+Om de app te laten werken (routes, bloemenvelden, weer, opgeslagen plekken en gedeelde foto's) en om de app te verbeteren met anonieme statistieken.
 
 3. Delen met derden
 Wij verkopen geen gegevens en delen ze niet voor commerciële doeleinden. Wij gebruiken Supabase (database en accounts), Vercel (hosting), OpenFreeMap en MapTiler (kaarten), de routeservice van OpenStreetMap, Open-Meteo (weer), Stripe (betaling op de website) en Apple (Sign in with Apple).
@@ -131,27 +131,27 @@ Questions or complaints? Email hello@tulipday.online or file a complaint with th
 
 // ── Veldetiquette ─────────────────────────────────────────────────────────────
 
-export const VELDETIQUETTE = `🌷 Veldetiquette — Respecteer de bollenvelden
+export const VELDETIQUETTE = `🌷 Veldetiquette — Respecteer de bloemenvelden
 
-De bollenvelden in de Bollenstreek zijn werkende landbouwpercelen. Help ze te beschermen door deze regels te volgen.
+De bloemenvelden in de Bollenstreek zijn werkende landbouwpercelen. Help ze te beschermen door deze regels te volgen.
 
 1. Blijf op paden en wegen
 Betreed de velden nooit. Tulpenbollen zijn kwetsbaar en worden beschadigd door voetafdrukken. Houd altijd de verharde weg of het fietspad aan.
 
 2. Pluk geen bloemen
-Het is verboden bloemen te plukken of mee te nemen uit de bollenvelden. De bloemen zijn eigendom van de kwekers en worden geveld voordat ze uitbloeien om de bol te versterken.
+Het is verboden bloemen te plukken of mee te nemen uit de bloemenvelden. De bloemen zijn eigendom van de kwekers en worden geveld voordat ze uitbloeien om de bol te versterken.
 
 3. Raak de gewassen niet aan
 Buig of breek geen bloemen voor een foto. Raak de tulpen of andere bolgewassen niet aan.
 
 4. Respecteer privéterrein
-Veel bollenvelden liggen op privégrond. Betreed alleen openbare paden en kijk goed of er borden staan. Volg altijd aanwijzingen van boeren en eigenaren op.
+Veel bloemenvelden liggen op privégrond. Betreed alleen openbare paden en kijk goed of er borden staan. Volg altijd aanwijzingen van boeren en eigenaren op.
 
 5. Neem je afval mee
 Laat niets achter in of rond de velden. Afval kan schade veroorzaken aan gewassen en landbouwmachines.
 
 6. Geen drones zonder toestemming
-Het oplaten van drones boven bollenvelden is niet toegestaan zonder uitdrukkelijke toestemming van de grondeigenaar.
+Het oplaten van drones boven bloemenvelden is niet toegestaan zonder uitdrukkelijke toestemming van de grondeigenaar.
 
 7. Parkeer niet op de velden
 Parkeer uitsluitend op aangewezen parkeerplaatsen. Voertuigen op het veld of aan de rand veroorzaken schade aan de gewassen en de bodem.

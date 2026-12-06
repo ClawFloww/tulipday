@@ -6,7 +6,7 @@
 // Losstaand component zodat app/admin/page.tsx (al ~1600 regels) niet groeit.
 //
 // "Gedeeld" is een aparte status: die items hébben een afbeelding, maar delen
-// hem met andere items (de overig-*.jpg foto's die over meerdere bollenvelden
+// hem met andere items (de overig-*.jpg foto's die over meerdere bloemenvelden
 // verdeeld zijn). Voor de gebruiker ziet dat eruit als een generiek plaatje.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -36,7 +36,7 @@ const COMPRESS_OPTS = {
 };
 
 const GROUP_LABELS: Record<string, string> = {
-  flower_field: "Bollenveld",
+  flower_field: "Bloemenveld",
   photo_spot:   "Fotospot",
   attraction:   "Attractie",
   food:         "Horeca",

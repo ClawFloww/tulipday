@@ -161,7 +161,7 @@ The compliant sweet spot: **real screen content + headline + colored background*
 
 If you list the app in Dutch (for TulipDay, mandatory for the Bollenstreek market), provide Dutch screenshot text. The app's actual UI is Dutch, so this is just about the overlay text:
 
-- "Ontdek bloembollenvelden in jouw buurt"
+- "Ontdek bloemenvelden in jouw buurt"
 - "Plan je route door de Bollenstreek"
 - "Real-time bloei-informatie"
 

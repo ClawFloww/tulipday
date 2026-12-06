@@ -33,7 +33,7 @@
   },
   "onboarding": {
     "welcome_title": "Welkom bij TulipDay",
-    "welcome_body": "Ontdek de mooiste bollenvelden van de Bollenstreek",
+    "welcome_body": "Ontdek de mooiste bloemenvelden van de Bollenstreek",
     "start": "Start",
     "have_account": "Al een account? Inloggen",
     "step_of": "{n} / {total}",
@@ -106,7 +106,7 @@
     "ending": "Uitbloeiend"
   },
   "category": {
-    "flower_field": "Bollenveld",
+    "flower_field": "Bloemenveld",
     "photo_spot": "Fotolocatie",
     "attraction": "Attractie",
     "food": "Eten & drinken",
@@ -164,7 +164,7 @@
     "no_locations_found": "Geen locaties gevonden.",
     "locations_count": "{count} locaties",
     "discover_title": "Ontdek velden",
-    "discover_body": "Veeg door de mooiste bollenvelden van nu",
+    "discover_body": "Veeg door de mooiste bloemenvelden van nu",
     "bike_rental": "Fiets huren",
     "bike_rental_title": "Fietsverhuur",
     "horeca_section": "Eten & drinken",
@@ -172,7 +172,7 @@
     "season_countdown": "Nog {count} dagen tot het bollenseizoen",
     "season_countdown_one": "Morgen begint het bollenseizoen",
     "season_body": "Krokussen vanaf februari, hyacinten en tulpen in april en mei. Tot die tijd: routes, horeca en fotoplekken.",
-    "discover_body_off": "Veeg door de mooiste bollenvelden"
+    "discover_body_off": "Veeg door de mooiste bloemenvelden"
   },
   "map": {
     "filter_peak": "Volle bloei",
@@ -197,7 +197,7 @@
     "navigate_here": "Navigeer hierheen",
     "open_now": "Nu open",
     "closed_now": "Gesloten",
-    "along_fields": "Bollenvelden langs de route",
+    "along_fields": "Bloemenvelden langs de route",
     "along_food": "Eten & drinken onderweg",
     "by_bike": "Fietsen",
     "on_foot": "Wandelen",
@@ -471,7 +471,7 @@
   },
   "tour": {
     "step1_title": "Startpagina",
-    "step1_body": "Hier vind je aanbevolen bollenvelden, routes en het actuele weer op één plek.",
+    "step1_body": "Hier vind je aanbevolen bloemenvelden, routes en het actuele weer op één plek.",
     "step2_title": "Kaart",
     "step2_body": "Bekijk alle locaties op de kaart. Gekleurde stippen tonen de bloei-status. Bij horeca zie je groen (open) of rood (gesloten).",
     "step3_title": "Routes",
@@ -489,7 +489,7 @@
     "checkin_no_photo": "Aftekenen zonder foto",
     "later": "Straks",
     "completed": "Route voltooid!",
-    "fields_visited": "Je hebt alle {count} bollenvelden bezocht.",
+    "fields_visited": "Je hebt alle {count} bloemenvelden bezocht.",
     "well_done": "Goed gedaan!",
     "next_stop": "Volgende stop",
     "visited": "Bezocht",
@@ -656,7 +656,7 @@
     },
     "vibe": {
       "flowers": "Bloemen",
-      "flowers_sub": "Kleurrijke bollenvelden",
+      "flowers_sub": "Kleurrijke bloemenvelden",
       "photography": "Fotografie",
       "photography_sub": "Perfecte plaatjes schieten",
       "culture": "Cultuur",
@@ -793,14 +793,14 @@
     "saved_toast": "Dagroute bewaard. Je vindt hem terug onder Plan.",
     "start": "Start deze route",
     "reason_photo": "Prachtige fotoplek",
-    "reason_flowers": "Kleurrijke bollenvelden",
+    "reason_flowers": "Kleurrijke bloemenvelden",
     "reason_nature": "In het groen",
     "reason_culture": "Culturele bezienswaardigheid",
     "reason_food": "Lekker eten en drinken",
     "reason_kids": "Kindvriendelijk",
     "reason_romantic": "Romantische sfeer",
     "reason_unique": "Unieke plek, weinig bezoekers",
-    "notice_off_season": "Er staan nu geen bollenvelden in bloei; het bloeiseizoen loopt ongeveer van maart tot half mei. Je route laat zien waar de velden liggen en welke plekken nu de moeite waard zijn.",
+    "notice_off_season": "Er staan nu geen bloemenvelden in bloei; het bloeiseizoen loopt ongeveer van maart tot half mei. Je route laat zien waar de velden liggen en welke plekken nu de moeite waard zijn.",
     "notice_few_bloom": "Langs deze route staat nu geen veld in volle bloei. Met meer tijd of een sneller vervoer kom je bij velden die wel volop bloeien.",
     "notice_vibe_no_time": "Paste niet in je tijd: {vibes}. Kies meer tijd of een sneller vervoer om dit mee te nemen.",
     "notice_vibe_unavailable": "Vandaag nergens open of beschikbaar: {vibes}."
@@ -859,7 +859,7 @@
       "attractie": "Attractie",
       "recreatiepark": "Recreatiepark",
       "accommodatie": "Accommodatie",
-      "bollenveld": "Bollenveld",
+      "bollenveld": "Bloemenveld",
       "evenement": "Evenement"
     }
   },

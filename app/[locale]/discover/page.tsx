@@ -1,6 +1,6 @@
 "use client";
 
-// Veldontdekking: bollenvelden als veegkaarten, mooiste bloei eerst.
+// Veldontdekking: bloemenvelden als veegkaarten, mooiste bloei eerst.
 // Rechts = naar de locatiepagina, links = overslaan, hartje = opslaan.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

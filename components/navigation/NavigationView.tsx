@@ -346,7 +346,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false, time: geo.timestamp });
     setProgress({ onLeg: false, along: res.along, mainAlong: res.along, offset: res.offset, rerouting: rerouting.current });
 
-    // Stops: aangekomen, voorbij gereden, of bijna bij een bollenveld
+    // Stops: aangekomen, voorbij gereden, of bijna bij een bloemenveld
     const nextVisited = new Set(visitedRef.current);
     navRoute.stops.forEach((stop, i) => {
       if (nextVisited.has(i)) return;

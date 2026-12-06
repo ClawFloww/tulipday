@@ -1,6 +1,6 @@
 # TulipDay — Architectuur
 
-Mobiel-first Next.js applicatie voor bollenvelden en routes in de Bollenstreek. Ondersteunt 6 talen, live bloemstatus via crowdsourcing, weer-integratie, en iOS/Android via Capacitor.
+Mobiel-first Next.js applicatie voor bloemenvelden en routes in de Bollenstreek. Ondersteunt 6 talen, live bloemstatus via crowdsourcing, weer-integratie, en iOS/Android via Capacitor.
 
 ---
 
@@ -343,7 +343,7 @@ lib/customRoutes.ts (localStorage)
 Inloggen op `/admin` gaat met een e-maillink (Supabase Auth). `/admin/auth/callback` geeft het access token aan de server action `adminLoginWithToken`; `lib/adminAuth.ts` controleert het bij Supabase en kijkt of het adres in de tabel `admins` staat (migratie `20261205000010`, geen policies). Daarna een getekende httpOnly-cookie (`SameSite=Strict`, 12 uur, sleutel afgeleid van de service role key) die elke server action en `/api/push/send` met `requireAdmin`/`hasAdminSession` controleren. `ADMIN_PASSWORD` wordt niet meer gebruikt.
 
 ### tulipFields.ts als in-memory database — opgelost
-De hardcoded bollenvelden en `lib/routeGenerator.ts` zijn verwijderd; Discover, kaart en planner lezen alleen nog de `locations`-tabel. De enige overgebleven functie (afstand) staat nu in `lib/geo.ts` (`distanceKm`, `distanceM`), samen met de losse kopieën uit `useHomeData`, `MapView` en `routeOptimizer`.
+De hardcoded bloemenvelden en `lib/routeGenerator.ts` zijn verwijderd; Discover, kaart en planner lezen alleen nog de `locations`-tabel. De enige overgebleven functie (afstand) staat nu in `lib/geo.ts` (`distanceKm`, `distanceM`), samen met de losse kopieën uit `useHomeData`, `MapView` en `routeOptimizer`.
 
 ### Gemengde client/server-grens in admin
 `app/admin/page.tsx` is een client component (`"use client"`) van 1419 regels die rechtstreeks server actions aanroept. Elke wijziging aan admin-functionaliteit vereist navigeren door dit monoliet.

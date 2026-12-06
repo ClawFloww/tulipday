@@ -832,7 +832,7 @@ export default function MapView() {
         },
       });
 
-      // ── Status dot (bloom voor bollenvelden, open/gesloten voor horeca) ──
+      // ── Status dot (bloom voor bloemenvelden, open/gesloten voor horeca) ──
       map.addLayer({
         id: "unclustered-bloom-dot",
         type: "circle",

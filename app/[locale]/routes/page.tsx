@@ -47,7 +47,7 @@ const ACTIVITY_DEFS = [
 
 const DISTANCES    = ["Kort", "Middellang", "Lang", "Meerdaagse route"];
 const DIFFICULTIES = ["Makkelijk", "Gemiddeld", "Moeilijk", "Zeer uitdagend"];
-const ENVIRONMENTS = ["Bos", "Duinen", "Strand", "Stad", "Polder", "Bollenvelden"];
+const ENVIRONMENTS = ["Bos", "Duinen", "Strand", "Stad", "Polder", "Bloemenvelden"];
 const FILTER_THEMES = ["Natuur", "Cultuur", "Historisch", "Culinair", "Fotogeniek", "Bloemen"];
 const AUDIENCES    = ["Gezinnen", "Beginners", "Sportief", "Senioren", "Rolstoel/Buggy"];
 

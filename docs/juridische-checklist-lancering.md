@@ -70,7 +70,7 @@ Gebruikers uploaden foto's die anderen kunnen zien. Daarmee ben je een hostingdi
 ### Disclaimers in de app
 
 - [ ] **(Aansprakelijkheid) Disclaimer in de app** (niet alleen in de voorwaarden):
-  - bollenvelden zijn **privéterrein**: niet de velden in lopen, bloemen niet plukken, parkeerregels volgen;
+  - bloemenvelden zijn **privéterrein**: niet de velden in lopen, bloemen niet plukken, parkeerregels volgen;
   - bloeistatus is een **indicatie** van gebruikers en kan afwijken;
   - navigatie: **let op het verkeer**, verkeersborden gaan voor, en bedien de app niet tijdens het rijden of fietsen.
 

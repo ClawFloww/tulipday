@@ -124,7 +124,7 @@ Limieten tussen haakjes; de huidige lengte staat erachter.
 
 **Ondertitel (30)** — 28
 ```
-Bollenvelden, bloei & routes
+Bloemenvelden, bloei & routes
 ```
 
 **Promotietekst (170)** — los aan te passen zonder nieuwe review
@@ -139,19 +139,19 @@ tulpen,tulpenvelden,bollenstreek,lisse,hillegom,noordwijk,sassenheim,fietsroute,
 
 **Beschrijving (4000)**
 ```
-TulipDay is je gids voor de Bollenstreek. Zie welke bollenvelden nu bloeien, plan in een paar tikken je dag en laat je met gesproken aanwijzingen langs de mooiste velden leiden.
+TulipDay is je gids voor de Bollenstreek. Zie welke bloemenvelden nu bloeien, plan in een paar tikken je dag en laat je met gesproken aanwijzingen langs de mooiste velden leiden.
 
 ZIEN WAT ER NU BLOEIT
 Bezoekers en kwekers geven de bloei door: net begonnen, in bloei, op z'n mooist of uitgebloeid. Zo weet je voor vertrek waar het de moeite waard is.
 
 VELDEN ONTDEKKEN
-Veeg door foto's van bollenvelden en bewaar de plekken die je wilt zien. Op de kaart vind je velden, fotoplekken, horeca en parkeerplaatsen rond Lisse, Hillegom, Sassenheim, Noordwijk, Noordwijkerhout, Voorhout en De Zilk.
+Veeg door foto's van bloemenvelden en bewaar de plekken die je wilt zien. Op de kaart vind je velden, fotoplekken, horeca en parkeerplaatsen rond Lisse, Hillegom, Sassenheim, Noordwijk, Noordwijkerhout, Voorhout en De Zilk.
 
 JE DAG IN VIJF VRAGEN
 Met wie ga je, hoeveel tijd heb je, loop, fiets of rijd je, waar heb je zin in en in welk tempo? De planner maakt er een route van die in je tijd past.
 
 ROUTES EN NAVIGATIE
-Wandel- en fietsroutes langs de velden, met navigatie in de app: gesproken afslagen, een nieuwe route als je een afslag mist en een seintje als je een bollenveld nadert.
+Wandel- en fietsroutes langs de velden, met navigatie in de app: gesproken afslagen, een nieuwe route als je een afslag mist en een seintje als je een bloemenveld nadert.
 
 FIETSWEER EN MEER
 Zie hoe het fietsweer vandaag en de komende dagen is, vind een fietsverhuur en volg de Bloemencorso.
@@ -160,7 +160,7 @@ DEEL WAT JE ZIET
 Upload je eigen foto's van een veld en meld de bloei, zodat anderen weten wat ze kunnen verwachten.
 
 MET RESPECT VOOR DE VELDEN
-Bollenvelden zijn het werk van kwekers. TulipDay geeft tips om ze te bekijken zonder schade: blijf op de paden en pluk geen bloemen.
+Bloemenvelden zijn het werk van kwekers. TulipDay geeft tips om ze te bekijken zonder schade: blijf op de paden en pluk geen bloemen.
 
 In zes talen: Nederlands, Engels, Duits, Frans, Spaans en Chinees. Je hebt geen account nodig.
 ```
@@ -225,7 +225,7 @@ Available in six languages: Dutch, English, German, French, Spanish and Chinese.
 
 **Korte beschrijving (80)**: nl (71) en en (75)
 ```
-Zie wat er bloeit, plan je dag en fiets of wandel langs de bollenvelden
+Zie wat er bloeit, plan je dag en fiets of wandel langs de bloemenvelden
 ```
 ```
 See what is blooming, plan your day and cycle or walk past the tulip fields

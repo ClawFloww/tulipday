@@ -17,7 +17,7 @@
 
 ## 1. Wie zijn wij?
 
-TulipDay is een app en website (tulipday.online) waarmee je bollenvelden, bloeistatussen en routes in de Bollenstreek ontdekt.
+TulipDay is een app en website (tulipday.online) waarmee je bloemenvelden, bloeistatussen en routes in de Bollenstreek ontdekt.
 
 Verwerkingsverantwoordelijke: ⚠️ [handelsnaam], [adres], [postcode en plaats], KvK-nummer [nummer].
 Contact over privacy: hello@tulipday.online.

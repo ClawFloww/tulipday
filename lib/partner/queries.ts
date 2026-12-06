@@ -71,7 +71,7 @@ export async function insertOperationalUpdate(input: {
 
 export type PartnerBloomResult = "ok" | "off_season" | "too_often" | "error";
 
-/** Meldt de bloeistatus van een eigen bollenveld (Supabase-functie partner_report_bloom). */
+/** Meldt de bloeistatus van een eigen bloemenveld (Supabase-functie partner_report_bloom). */
 export async function reportPartnerBloom(input: {
   partnerLocationId: string;
   status:            BloomStatus;

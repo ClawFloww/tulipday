@@ -1,7 +1,7 @@
 "use client";
 
 // Volledig dashboard: begroeting, huidige status en een knop die een
-// BottomSheet opent (BloomUpdateForm voor bollenvelden, OperationalUpdateForm
+// BottomSheet opent (BloomUpdateForm voor bloemenvelden, OperationalUpdateForm
 // voor de rest). Na een geslaagde update herladen we de status en tonen we
 // een toast.
 

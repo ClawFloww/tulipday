@@ -202,7 +202,7 @@ export default function PrivacyPage() {
 
         <Section title="1. Wie zijn wij">
           <P>
-            TulipDay is een app en website om bollenvelden, de bloeistatus en routes in de
+            TulipDay is een app en website om bloemenvelden, de bloeistatus en routes in de
             Bollenstreek te ontdekken. Vragen over privacy: <Mail />.
           </P>
         </Section>

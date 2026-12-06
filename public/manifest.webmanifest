@@ -1,7 +1,7 @@
 {
-  "name": "TulipDay — Bollenvelden Bollenstreek",
+  "name": "TulipDay — Bloemenvelden Bollenstreek",
   "short_name": "TulipDay",
-  "description": "Ontdek de mooiste bollenvelden van de Bollenstreek. Fietsroutes, wandelingen en live bloei-updates.",
+  "description": "Ontdek de mooiste bloemenvelden van de Bollenstreek. Fietsroutes, wandelingen en live bloei-updates.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

@@ -47,7 +47,7 @@ export function isBloomSeason(date: Date = new Date()): boolean {
 
 export type BloomReportResult = "ok" | "too_often" | "off_season" | "error";
 
-/** Meldt de bloeistatus van een bollenveld (Supabase-functie report_bloom). */
+/** Meldt de bloeistatus van een bloemenveld (Supabase-functie report_bloom). */
 export async function reportBloom(locationId: string, status: BloomStatus): Promise<BloomReportResult> {
   const userId = await ensureUser();
   if (!userId) return "error";

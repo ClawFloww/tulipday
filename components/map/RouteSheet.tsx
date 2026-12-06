@@ -1,6 +1,6 @@
 "use client";
 
-// Routedetail op de kaart: afstand, geschatte fiets- en wandeltijd, bollenvelden
+// Routedetail op de kaart: afstand, geschatte fiets- en wandeltijd, bloemenvelden
 // en horeca langs de route, en de startknop. Niet-modaal en half hoog, zodat de
 // route boven de sheet zichtbaar blijft.
 

@@ -42,7 +42,7 @@ const ROUTE_ACTIVITIES   = ["Fietsroute", "Wandelroute", "Mountainbikeroute", "E
 const ROUTE_DIFFICULTIES = ["Makkelijk", "Gemiddeld", "Moeilijk", "Zeer uitdagend"];
 const ROUTE_DISTANCES    = ["Kort", "Middellang", "Lang", "Meerdaagse route"];
 const ROUTE_AUDIENCES    = ["Gezinnen", "Beginners", "Senioren", "Rolstoel/Buggy", "Sportieve fietsers", "Sportieve wandelaars"];
-const ROUTE_ENVIRONMENTS = ["Bos", "Duinen", "Strand", "Stad", "Polder", "Bollenvelden"];
+const ROUTE_ENVIRONMENTS = ["Bos", "Duinen", "Strand", "Stad", "Polder", "Bloemenvelden"];
 const ROUTE_THEMES       = ["Natuur", "Cultuur", "Historisch", "Culinair", "Fotogeniek", "Bloemen"];
 
 function slugify(s: string) {
@@ -299,7 +299,7 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
   }
 
   const CAT_META: Record<string, { icon: LucideIcon; label: string; color: string }> = {
-    flower_field: { icon: Flower2, label: "Bollenvelden",    color: "bg-tulip-50 text-tulip-600 border-tulip-200"     },
+    flower_field: { icon: Flower2, label: "Bloemenvelden",    color: "bg-tulip-50 text-tulip-600 border-tulip-200"     },
     food:         { icon: Utensils, label: "Horeca",          color: "bg-orange-50 text-orange-700 border-orange-200" },
     attraction:   { icon: Landmark, label: "Attracties",     color: "bg-amber-50 text-amber-700 border-amber-200"   },
     photo_spot:   { icon: Camera, label: "Fotoplekken",     color: "bg-blue-50 text-blue-700 border-blue-200"     },
@@ -1472,7 +1472,7 @@ function BloomSection({ toast }: { toast: (msg: string, type?: "ok" | "err") => 
 // ─── Photos section ───────────────────────────────────────────────────────────
 
 const REJECTION_REASONS = [
-  "Geen bollenveld zichtbaar",
+  "Geen bloemenveld zichtbaar",
   "Slechte kwaliteit",
   "Verkeerde locatie",
   "Ongepaste inhoud",

@@ -166,7 +166,7 @@ function rankNear(loc: ScoredLocation, chosen: ScoredLocation[], transport: Tran
 
 /**
  * Eén ankerstop per gekozen vibe, zodat elk aangevinkt onderwerp in de route
- * zit. Een stop kan meerdere vibes dekken (bollenveld: bloemen, natuur,
+ * zit. Een stop kan meerdere vibes dekken (bloemenveld: bloemen, natuur,
  * fotografie). Zeldzame vibes eerst, zodat de route rond die plekken ligt.
  */
 function pickVibeAnchors(scored: ScoredLocation[], profile: PlannerProfile): ScoredLocation[] {

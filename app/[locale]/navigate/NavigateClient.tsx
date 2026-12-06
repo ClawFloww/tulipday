@@ -97,7 +97,7 @@ export default function NavigateClient() {
         const { route, activity } = JSON.parse(stored) as {
           route: {
             name: string;
-            // category ontbreekt bij de planner (bollenvelden); "destination" bij een getekende route
+            // category ontbreekt bij de planner (bloemenvelden); "destination" bij een getekende route
             fields: Array<{ id: string; name: string; lat: number; lng: number; category?: string }>;
             geometry: { coordinates: LngLat[] };
             estimatedMinutes: number;

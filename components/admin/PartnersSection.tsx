@@ -48,7 +48,7 @@ const CATEGORIES: { id: PartnerCategory; label: string }[] = [
   { id: "attractie",     label: "Attractie"     },
   { id: "recreatiepark", label: "Recreatiepark" },
   { id: "accommodatie",  label: "Accommodatie"  },
-  { id: "bollenveld",    label: "Bollenveld"    },
+  { id: "bollenveld",    label: "Bloemenveld"    },
   { id: "evenement",     label: "Evenement"     },
 ];
 
@@ -446,7 +446,7 @@ function PartnerCard({
               </button>
             </div>
             <p className="text-[11px] text-gray-400 mt-1.5">
-              Categorie <strong>Bollenveld</strong> geeft de partner het bloeistatus-formulier;
+              Categorie <strong>Bloemenveld</strong> geeft de partner het bloeistatus-formulier;
               alle andere categorieën het open/druk-formulier.
             </p>
           </div>
