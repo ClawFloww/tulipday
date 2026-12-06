@@ -174,7 +174,8 @@ export default function OnboardingPage() {
       }));
     } catch {}
 
-    router.push(`/${locale}/home`);
+    // Na "Maak mijn route" direct de gemaakte route tonen
+    router.push(`/${locale}/plan/results`);
   }
 
   // PlannerFlow toont zichzelf na het welkomstscherm
