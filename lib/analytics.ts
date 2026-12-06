@@ -23,7 +23,8 @@ export type EventName =
   | "nav_finish"           // end of the route reached
   | "bike_rental_open"     // fietsverhuurlijst geopend (Home)
   | "bike_rental_click"    // verhuurder in de lijst aangetikt
-  | "website_click";       // website van een locatie geopend (properties.category, source)
+  | "website_click"        // website van een locatie geopend (properties.category, source)
+  | "flower_scan";         // bloemenscan klaar (properties.result, key, confidence)
 
 export type EventProperties = Record<string, string | number | boolean | null>;
 
