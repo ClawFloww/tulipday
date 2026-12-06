@@ -6,7 +6,7 @@ import Image from "next/image";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { supabase } from "@/lib/supabase";
-import type { Location } from "@/lib/types";
+import type { Location, LocationTag } from "@/lib/types";
 import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
   Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, Image as ImageIcon, type LucideIcon,
@@ -65,12 +65,12 @@ const OSRM_BACKENDS: Record<string, string> = {
   driving: "https://routing.openstreetmap.de/routed-car",
 };
 
-const MAP_SELECT = "id,title,slug,latitude,longitude,category,bloom_status,address,image_url,image_credit_name,image_credit_url,access_type,crowd_score,opening_hours";
+const MAP_SELECT = "id,title,slug,latitude,longitude,category,bloom_status,address,image_url,image_credit_name,image_credit_url,access_type,crowd_score,opening_hours,tags";
 
 type MapLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" |
   "category" | "bloom_status" | "address" | "image_url" |
-  "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours"
+  "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours" | "tags"
 >;
 
 type FilterId = "peak" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca";
@@ -134,13 +134,18 @@ async function fetchOSRM(
   }
 }
 
+function hasTag(loc: MapLocation, tag: LocationTag): boolean {
+  return loc.tags?.includes(tag) ?? false;
+}
+
 function matchesFilter(loc: MapLocation, filter: FilterId, userCoords: { lat: number; lng: number } | null): boolean {
   switch (filter) {
     case "peak":   return loc.bloom_status === "peak";
     case "quiet":  return (loc.crowd_score ?? 99) <= 2;
-    case "photo":  return loc.category === "photo_spot";
-    case "family": return loc.category === "attraction";
-    case "free":   return loc.access_type === "roadside_only";
+    // Fotogenieke velden niet meetellen, anders toont "Foto" bijna elk veld
+    case "photo":  return loc.category === "photo_spot" || (loc.category !== "flower_field" && hasTag(loc, "photogenic"));
+    case "family": return hasTag(loc, "kids");
+    case "free":   return hasTag(loc, "free");
     case "horeca": return loc.category === "food";
     case "nearby":
       if (!userCoords || loc.latitude == null || loc.longitude == null) return false;

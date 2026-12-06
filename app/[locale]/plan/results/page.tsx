@@ -109,7 +109,7 @@ export default function PlanResultsPage() {
 
       const { data: locations, error: dbError } = await supabase
         .from("locations")
-        .select("id, title, slug, latitude, longitude, category, bloom_status, access_type, photo_score, crowd_score, image_url, opening_hours")
+        .select("id, title, slug, latitude, longitude, category, bloom_status, access_type, photo_score, crowd_score, image_url, opening_hours, tags")
         .eq("is_active", true)
         .not("latitude", "is", null)
         .not("longitude", "is", null);

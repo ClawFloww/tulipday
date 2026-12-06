@@ -311,3 +311,37 @@ describe("buildRouteVariants", () => {
     if (compact) expect(compact.plan.distanceKm).toBeLessThanOrEqual(variants[0].plan.distanceKm);
   });
 });
+
+describe("locatielabels", () => {
+  const profile = (p: Partial<PlannerProfile>): PlannerProfile => ({
+    group: "couple", time: "full", transport: "cycling", vibes: ["cultuur"], pace: "normal", ...p,
+  });
+
+  it("geeft vibes uit labels, maar niet aan horeca", () => {
+    const molen = scoreLocation(loc("photo_spot", 52.2, 4.5, { tags: ["history", "photogenic"] }), profile({}));
+    expect(molen.vibeTags).toEqual(expect.arrayContaining(["fotografie", "natuur", "cultuur"]));
+    const strandtent = scoreLocation(loc("food", 52.2, 4.5, { tags: ["beach"] }), profile({}));
+    expect(strandtent.vibeTags).toEqual(["eten"]);
+  });
+
+  it("zet bij een gezin kindvriendelijke plekken boven een museum", () => {
+    const fam = profile({ group: "family" });
+    const kinderplek = scoreLocation(loc("attraction", 52.2, 4.5, { tags: ["kids", "culture"] }), fam);
+    const museum     = scoreLocation(loc("attraction", 52.2, 4.5, { tags: ["culture", "indoor"] }), fam);
+    expect(kinderplek.score).toBeGreaterThan(museum.score);
+    expect(kinderplek.reasons).toContain("reason_kids");
+    expect(museum.reasons).not.toContain("reason_kids");
+  });
+
+  it("laat een must-see zwaarder wegen", () => {
+    const gewoon = scoreLocation(loc("attraction", 52.2, 4.5, { photo_score: 3 }), profile({}));
+    const iconic = scoreLocation(loc("attraction", 52.2, 4.5, { photo_score: 3, tags: ["iconic"] }), profile({}));
+    expect(iconic.score).toBeGreaterThan(gewoon.score);
+  });
+
+  it("telt voorjaarsplekken buiten het seizoen minder", () => {
+    const voorjaar = loc("attraction", 52.2, 4.5, { tags: ["spring_only"] });
+    expect(scoreLocation(voorjaar, profile({}), true).score)
+      .toBeLessThan(scoreLocation(voorjaar, profile({}), false).score);
+  });
+});

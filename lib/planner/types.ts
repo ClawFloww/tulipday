@@ -1,6 +1,7 @@
 // Planner types — TulipDay route planner
 
 import type { OpeningHours } from "@/lib/openingHours";
+import type { LocationTag } from "@/lib/types";
 
 export type GroupType   = "solo" | "couple" | "family" | "friends";
 export type TimeBudget  = "2h" | "half" | "full";
@@ -30,6 +31,7 @@ export interface LocationCandidate {
   crowd_score:  number | null;   // 1 (heel rustig) - 5 (zeer druk)
   image_url:    string | null;
   opening_hours: OpeningHours | null;
+  tags?:        LocationTag[] | null;
 }
 
 export interface ScoredLocation extends LocationCandidate {

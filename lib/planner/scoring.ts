@@ -2,6 +2,7 @@
 // Gewichten: bloom 0.30 | interest 0.25 | group 0.20 | accessibility 0.10 | uniqueness 0.15
 
 import { isClosedAllDay } from "@/lib/openingHours";
+import type { LocationTag } from "@/lib/types";
 import type { LocationCandidate, PlannerProfile, ScoredLocation, Vibe } from "./types";
 
 // Geen bestemming op zich
@@ -62,6 +63,25 @@ const CATEGORY_VIBE_TAGS: Record<string, Vibe[]> = {
   bike_rental:  [],
 };
 
+// Labels die er een vibe bij geven. Horeca blijft "eten": een strandtent is geen natuurstop.
+const TAG_VIBES: Partial<Record<LocationTag, Vibe>> = {
+  nature:     "natuur",
+  beach:      "natuur",
+  culture:    "cultuur",
+  history:    "cultuur",
+  photogenic: "fotografie",
+};
+
+function vibeTagsFor(loc: LocationCandidate): Vibe[] {
+  const vibes = [...(CATEGORY_VIBE_TAGS[loc.category ?? ""] ?? [])];
+  if (loc.category === "food") return vibes;
+  for (const tag of loc.tags ?? []) {
+    const vibe = TAG_VIBES[tag];
+    if (vibe && !vibes.includes(vibe)) vibes.push(vibe);
+  }
+  return vibes;
+}
+
 // ── Bloom-score op basis van status ──────────────────────────────────────
 // DB-waarden: 'early' | 'blooming' | 'peak' | 'ending' | null
 function bloomScore(status: string | null): number {
@@ -82,13 +102,14 @@ function interestScore(vibeTags: Vibe[], profile: PlannerProfile): number {
 }
 
 // ── Groep-geschiktheid ────────────────────────────────────────────────────
-function groupScore(category: string | null, group: PlannerProfile["group"]): number {
+function groupScore(category: string | null, tags: LocationTag[], group: PlannerProfile["group"]): number {
   const cat = category ?? "";
   switch (group) {
     case "family":
-      // Families houden van toegankelijke velddagen en attracties
+      // Kindvriendelijk gelabeld gaat voor; een museum zonder dat label minder
+      if (tags.includes("kids"))  return 1.0;
       if (cat === "flower_field") return 0.9;
-      if (cat === "attraction")   return 0.8;
+      if (cat === "attraction")   return 0.6;
       if (cat === "food")         return 0.7;
       return 0.5;
     case "couple":
@@ -118,8 +139,9 @@ function accessibilityScore(accessType: string | null, group: PlannerProfile["gr
   return isPublic ? 0.8 : 0.5;
 }
 
-// ── Uniekheids-score uit photo_score (schaal 1-5 → 0-1) ───────────────────
-function uniquenessScore(photoScore: number | null): number {
+// ── Uniekheids-score uit photo_score (schaal 1-5 → 0-1); must-see telt vol ─
+function uniquenessScore(photoScore: number | null, tags: LocationTag[]): number {
+  if (tags.includes("iconic")) return 1.0;
   if (photoScore === null) return 0.5;
   return Math.min(photoScore / 5, 1.0);
 }
@@ -145,7 +167,8 @@ function buildReasons(
   if (hits.includes("eten"))        reasons.push("reason_food");
 
   // Groep
-  if (profile.group === "family" && cat === "flower_field" && !bareField) reasons.push("reason_kids");
+  const kids = (loc.tags ?? []).includes("kids") || cat === "flower_field";
+  if (profile.group === "family" && kids && !bareField) reasons.push("reason_kids");
   if (profile.group === "couple"  && cat === "photo_spot")  reasons.push("reason_romantic");
 
   // Uniciteit: mooi én rustig (bloei en toegang staan als eigen badge bij de stop)
@@ -160,7 +183,8 @@ export function scoreLocation(
   profile: PlannerProfile,
   offSeason = false,
 ): ScoredLocation {
-  const vibeTags = CATEGORY_VIBE_TAGS[loc.category ?? ""] ?? [];
+  const tags = loc.tags ?? [];
+  const vibeTags = vibeTagsFor(loc);
   const accessible = loc.access_type === "public_access";
   const baseVisitMin = profile.time === "2h"
     ? SHORT_VISIT_MINUTES[loc.category ?? ""] ?? 20
@@ -170,9 +194,9 @@ export function scoreLocation(
 
   const bScore = bloomScore(loc.bloom_status);
   const iScore = interestScore(vibeTags, profile);
-  const gScore = groupScore(loc.category, profile.group);
+  const gScore = groupScore(loc.category, tags, profile.group);
   const aScore = accessibilityScore(loc.access_type, profile.group);
-  const uScore = uniquenessScore(loc.photo_score);
+  const uScore = uniquenessScore(loc.photo_score, tags);
 
   const base =
     0.30 * bScore +
@@ -180,7 +204,9 @@ export function scoreLocation(
     0.20 * gScore +
     0.10 * aScore +
     0.15 * uScore;
-  const score = offSeason && loc.category === "flower_field" ? base * OFF_SEASON_FIELD_FACTOR : base;
+  // Buiten het seizoen tellen velden en voorjaarsplekken (Keukenhof, corso) minder
+  const springOnly = loc.category === "flower_field" || tags.includes("spring_only");
+  const score = offSeason && springOnly ? base * OFF_SEASON_FIELD_FACTOR : base;
 
   const reasons = buildReasons(loc, profile, vibeTags, offSeason);
 
