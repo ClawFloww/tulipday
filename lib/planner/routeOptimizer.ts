@@ -4,7 +4,7 @@
 
 import { distanceKm } from "@/lib/geo";
 import { isOffSeason } from "./scoring";
-import type { ScoredLocation, PlannedStop, DayPlan, PlanNotice, PlannerProfile, TimeBudget, Transport, Vibe } from "./types";
+import type { ScoredLocation, PlannedStop, DayPlan, PlanNotice, PlannerProfile, RouteVariant, TimeBudget, Transport, Vibe } from "./types";
 
 // ── Tijdsbudgetten (in minuten) ───────────────────────────────────────────
 const BUDGET_MINUTES: Record<TimeBudget, number> = {
@@ -155,13 +155,13 @@ function routeMinutes(route: ScoredLocation[], transport: Transport): number {
 }
 
 // ── Score min afstandsstraf tot de dichtstbijzijnde al gekozen stop ──────
-function rankNear(loc: ScoredLocation, chosen: ScoredLocation[], transport: Transport): number {
+function rankNear(loc: ScoredLocation, chosen: ScoredLocation[], transport: Transport, penaltyFactor = 1): number {
   if (chosen.length === 0) return loc.score;
   let nearest = Infinity;
   for (const c of chosen) {
     nearest = Math.min(nearest, distanceKm(loc.latitude, loc.longitude, c.latitude, c.longitude));
   }
-  return loc.score - nearest * DISTANCE_PENALTY_PER_KM[transport];
+  return loc.score - nearest * DISTANCE_PENALTY_PER_KM[transport] * penaltyFactor;
 }
 
 /**
@@ -169,7 +169,7 @@ function rankNear(loc: ScoredLocation, chosen: ScoredLocation[], transport: Tran
  * zit. Een stop kan meerdere vibes dekken (bloemenveld: bloemen, natuur,
  * fotografie). Zeldzame vibes eerst, zodat de route rond die plekken ligt.
  */
-function pickVibeAnchors(scored: ScoredLocation[], profile: PlannerProfile): ScoredLocation[] {
+function pickVibeAnchors(scored: ScoredLocation[], profile: PlannerProfile, penaltyFactor: number): ScoredLocation[] {
   const optionsFor = (vibe: Vibe) => scored.filter((l) => l.vibeTags.includes(vibe));
   const vibes = [...profile.vibes].sort((a, b) => optionsFor(a).length - optionsFor(b).length);
 
@@ -180,7 +180,7 @@ function pickVibeAnchors(scored: ScoredLocation[], profile: PlannerProfile): Sco
     let bestRank = -Infinity;
     for (const loc of optionsFor(vibe)) {
       if (anchors.includes(loc)) continue;
-      const rank = rankNear(loc, anchors, profile.transport);
+      const rank = rankNear(loc, anchors, profile.transport, penaltyFactor);
       if (rank > bestRank) { bestRank = rank; best = loc; }
     }
     if (best) anchors.push(best);
@@ -216,15 +216,27 @@ function buildNotices(
   return notices;
 }
 
+// Instellingen voor een routevariant
+type RouteOptions = {
+  /** Vermenigvuldigt de afstandsstraf; hoger = compactere route. */
+  penaltyFactor?: number;
+  /** Extra scorepunten per locatie (bv. voor rust). */
+  bonus?: (loc: ScoredLocation) => number;
+};
+
 // ── Hoofd-functie: bouw optimale dagroute ─────────────────────────────────
 export function buildOptimalRoute(
-  scored: ScoredLocation[],
+  scoredIn: ScoredLocation[],
   profile: PlannerProfile,
+  options: RouteOptions = {},
 ): DayPlan {
   const budget = BUDGET_MINUTES[profile.time];
+  const penaltyFactor = options.penaltyFactor ?? 1;
+  const bonus = options.bonus;
+  const scored = bonus ? scoredIn.map((l) => ({ ...l, score: l.score + bonus(l) })) : scoredIn;
 
   // 1. Ankers: elke gekozen vibe minstens één keer
-  let selected = orderStops(pickVibeAnchors(scored, profile));
+  let selected = orderStops(pickVibeAnchors(scored, profile, penaltyFactor));
 
   // Past het niet in het budget, laat dan het anker vallen dat de meeste tijd kost
   while (selected.length > 1 && routeMinutes(selected, profile.transport) > budget) {
@@ -253,7 +265,7 @@ export function buildOptimalRoute(
       for (const loc of scored) {
         if (rejected.has(loc.id) || selected.includes(loc)) continue;
         if ((perVillage[nearestVillage(loc.latitude, loc.longitude)] ?? 0) >= maxPerVillage) continue;
-        const rank = rankNear(loc, selected, profile.transport);
+        const rank = rankNear(loc, selected, profile.transport, penaltyFactor);
         if (rank > nextRank) { nextRank = rank; next = loc; }
       }
       if (!next) break;
@@ -321,4 +333,30 @@ export function buildOptimalRoute(
     notices,
     generatedAt: new Date().toISOString(),
   };
+}
+
+// ── Varianten: dezelfde keuzes, andere afweging ───────────────────────────
+// Rust: drukte 1 (heel rustig) → +0,15, 3 → 0, 5 (zeer druk) → -0,15
+const quietBonus = (loc: ScoredLocation) =>
+  loc.crowd_score == null ? 0 : ((3 - loc.crowd_score) / 2) * 0.15;
+
+/**
+ * Aanbevolen route plus varianten om uit te kiezen: compacter (minder
+ * onderweg) en rustiger. Een variant met precies dezelfde stops als een
+ * eerdere valt weg.
+ */
+export function buildRouteVariants(scored: ScoredLocation[], profile: PlannerProfile): RouteVariant[] {
+  const candidates: RouteVariant[] = [
+    { id: "recommended", plan: buildOptimalRoute(scored, profile) },
+    { id: "compact",     plan: buildOptimalRoute(scored, profile, { penaltyFactor: 5 }) },
+    { id: "quiet",       plan: buildOptimalRoute(scored, profile, { bonus: quietBonus }) },
+  ];
+  const seen = new Set<string>();
+  return candidates.filter((v) => {
+    if (!v.plan.stops.length) return v.id === "recommended";
+    const key = v.plan.stops.map((s) => s.id).sort().join("|");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

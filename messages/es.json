@@ -840,7 +840,11 @@
     "notice_off_season": "Ahora no hay campos de flores en floración; la temporada va aproximadamente de marzo a mediados de mayo. Tu ruta muestra dónde están los campos y qué lugares merecen la pena ahora.",
     "notice_few_bloom": "En esta ruta no hay ahora ningún campo en plena floración. Con más tiempo o un transporte más rápido llegarás a campos que sí lo están.",
     "notice_vibe_no_time": "No cupo en tu tiempo: {vibes}. Elige más tiempo o un transporte más rápido para incluirlo.",
-    "notice_vibe_unavailable": "Hoy no está abierto ni disponible en ningún sitio: {vibes}."
+    "notice_vibe_unavailable": "Hoy no está abierto ni disponible en ningún sitio: {vibes}.",
+    "variants_label": "Elige una variante",
+    "variant_recommended": "Recomendada",
+    "variant_compact": "Menos trayecto",
+    "variant_quiet": "La más tranquila"
   },
   "shared_route": {
     "not_found_title": "Ruta no encontrada",

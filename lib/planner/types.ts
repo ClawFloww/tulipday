@@ -74,6 +74,14 @@ export interface DayPlan {
   generatedAt: string; // ISO timestamp
 }
 
+// Variant van de dagroute; label plan_results.variant_<id>
+export type RouteVariantId = "recommended" | "compact" | "quiet";
+
+export interface RouteVariant {
+  id:   RouteVariantId;
+  plan: DayPlan;
+}
+
 // localStorage keys
 export const PLANNER_PROFILE_KEY = "tulipday_planner_profile";
 export const PLANNER_RESULT_KEY  = "tulipday_planner_result";

@@ -3,8 +3,9 @@
 // Toont de gegenereerde dagroute op basis van het plannerprofield.
 // Laadt locaties uit Supabase, scoort en ordent ze, bouwt tijdblokken.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { ArrowLeft, Bike, Bookmark, BookmarkCheck, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
 import { isBloomStatus } from "@/lib/bloomStatus";
@@ -13,16 +14,24 @@ import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
 import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
-import { buildOptimalRoute } from "@/lib/planner/routeOptimizer";
+import { buildRouteVariants } from "@/lib/planner/routeOptimizer";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
-import type { PlannerProfile, DayPlan, LocationCandidate, Vibe } from "@/lib/planner/types";
+import type { RouteLine } from "@/lib/mapLayers";
+import type { PlannerProfile, DayPlan, LocationCandidate, RouteVariant, RouteVariantId, Vibe } from "@/lib/planner/types";
+
+// MapLibre alleen in de browser
+const PlanMap = dynamic(() => import("@/components/planner/PlanMap"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-56 rounded-2xl" />,
+});
 
 const ROUTE_KEY = "tulipday_active_route";
 
@@ -74,7 +83,8 @@ export default function PlanResultsPage() {
   const { locale }      = useParams<{ locale: string }>();
   const { t }           = useT();
 
-  const [plan,    setPlan]    = useState<DayPlan | null>(null);
+  const [variants,  setVariants]  = useState<RouteVariant[]>([]);
+  const [variantId, setVariantId] = useState<RouteVariantId>("recommended");
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(false);
   const [saved,   setSaved]   = useState(false);
@@ -86,7 +96,7 @@ export default function PlanResultsPage() {
         const stored = localStorage.getItem(PLANNER_RESULT_KEY);
         const savedPlan = stored ? (JSON.parse(stored) as DayPlan) : null;
         if (savedPlan?.stops?.length) {
-          setPlan(savedPlan);
+          setVariants([{ id: "recommended", plan: savedPlan }]);
           setSaved(true);
           setLoading(false);
           return;
@@ -113,9 +123,7 @@ export default function PlanResultsPage() {
       const candidates = (locations as LocationCandidate[]).filter((l) => isCandidate(l));
       const offSeason = isOffSeason(candidates);
       const scored  = candidates.map((loc) => scoreLocation(loc, profile, offSeason));
-      const dayPlan = buildOptimalRoute(scored, profile);
-
-      setPlan(dayPlan);
+      setVariants(buildRouteVariants(scored, profile));
       setLoading(false);
     }
 
@@ -124,6 +132,27 @@ export default function PlanResultsPage() {
       setLoading(false);
     });
   }, [locale, router]);
+
+  const plan: DayPlan | null =
+    (variants.find((v) => v.id === variantId) ?? variants[0])?.plan ?? null;
+
+  // Alle varianten op de kaart, de gekozen in merkrood ([lng, lat])
+  const mapLines: RouteLine[] = useMemo(
+    () => variants.map((v) => ({
+      id:       v.id,
+      coords:   v.plan.stops.map((s) => [s.lng, s.lat] as [number, number]),
+      selected: v.plan === plan,
+    })),
+    [variants, plan],
+  );
+  const mapStops = useMemo(() => plan?.stops ?? [], [plan]);
+
+  function chooseVariant(id: string) {
+    const next = variants.find((v) => v.id === id);
+    if (!next || next.plan === plan) return;
+    setVariantId(next.id);
+    setSaved(false);
+  }
 
   // Terug naar de vragen, met de keuzes van deze route ingevuld
   function adjust() {
@@ -251,6 +280,23 @@ export default function PlanResultsPage() {
             {t(`planner.group.${plan.profile.group}`)}
           </span>
         </div>
+      </div>
+
+      {/* Varianten om uit te kiezen + kaart */}
+      <div className="px-5 pt-4">
+        {variants.length > 1 && (
+          <div className="-mx-5 mb-3 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label={t("plan_results.variants_label")}>
+            {variants.map((v) => (
+              <Chip key={v.id} selected={v.plan === plan} onClick={() => chooseVariant(v.id)}>
+                {t(`plan_results.variant_${v.id}`)}
+                <span className="font-mono opacity-80">
+                  {t("plan_results.summary_km", { km: v.plan.distanceKm.toLocaleString(locale) })}
+                </span>
+              </Chip>
+            ))}
+          </div>
+        )}
+        <PlanMap lines={mapLines} stops={mapStops} onSelectLine={chooseVariant} />
       </div>
 
       {/* Start-tijd en verdeling reizen / bezoeken */}

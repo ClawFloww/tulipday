@@ -840,7 +840,11 @@
     "notice_off_season": "Er staan nu geen bloemenvelden in bloei; het bloeiseizoen loopt ongeveer van maart tot half mei. Je route laat zien waar de velden liggen en welke plekken nu de moeite waard zijn.",
     "notice_few_bloom": "Langs deze route staat nu geen veld in volle bloei. Met meer tijd of een sneller vervoer kom je bij velden die wel volop bloeien.",
     "notice_vibe_no_time": "Paste niet in je tijd: {vibes}. Kies meer tijd of een sneller vervoer om dit mee te nemen.",
-    "notice_vibe_unavailable": "Vandaag nergens open of beschikbaar: {vibes}."
+    "notice_vibe_unavailable": "Vandaag nergens open of beschikbaar: {vibes}.",
+    "variants_label": "Kies een variant",
+    "variant_recommended": "Aanbevolen",
+    "variant_compact": "Minder onderweg",
+    "variant_quiet": "Rustigst"
   },
   "shared_route": {
     "not_found_title": "Route niet gevonden",

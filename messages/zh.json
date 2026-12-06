@@ -840,7 +840,11 @@
     "notice_off_season": "目前没有花田开花；花季大约从三月持续到五月中旬。你的路线会显示花田的位置以及现在值得一去的地方。",
     "notice_few_bloom": "这条路线上目前没有盛开的花田。多留些时间或选择更快的交通方式，就能到达正在盛开的花田。",
     "notice_vibe_no_time": "时间不够安排：{vibes}。选择更多时间或更快的交通方式即可加入。",
-    "notice_vibe_unavailable": "今天没有开放或可去的地方：{vibes}。"
+    "notice_vibe_unavailable": "今天没有开放或可去的地方：{vibes}。",
+    "variants_label": "选择路线方案",
+    "variant_recommended": "推荐",
+    "variant_compact": "路程更短",
+    "variant_quiet": "最安静"
   },
   "shared_route": {
     "not_found_title": "未找到路线",

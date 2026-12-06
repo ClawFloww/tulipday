@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from "vitest";
 import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
-import { buildOptimalRoute, travelMinutes, DETOUR_FACTOR, PARKING_MIN, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
+import { buildOptimalRoute, buildRouteVariants, travelMinutes, DETOUR_FACTOR, PARKING_MIN, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import type { LocationCandidate, PlannerProfile, Vibe } from "@/lib/planner/types";
 
 let n = 0;
@@ -275,5 +275,39 @@ describe("buiten het bollenseizoen", () => {
       return buildOptimalRoute(scored, profile).stops.filter((s) => s.category === "food").length;
     };
     expect(countFood(true)).toBeGreaterThan(countFood(false));
+  });
+});
+
+describe("buildRouteVariants", () => {
+  const BUDGET = { "2h": 120, half: 240, full: 420 } as const;
+
+  it("begint met de aanbevolen route, gelijk aan buildOptimalRoute", () => {
+    const { profile, scored, result } = plan({ time: "half", transport: "cycling" });
+    const variants = buildRouteVariants(scored, profile);
+    expect(variants[0].id).toBe("recommended");
+    expect(variants[0].plan.stops.map((s) => s.id)).toEqual(result.stops.map((s) => s.id));
+  });
+
+  it("geeft geen twee varianten met dezelfde stops", () => {
+    const { profile, scored } = plan({ time: "full", transport: "car" });
+    const keys = buildRouteVariants(scored, profile).map((v) => v.plan.stops.map((s) => s.id).sort().join("|"));
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("houdt elke variant binnen het tijdsbudget en dekt de vibes", () => {
+    for (const time of ["2h", "half", "full"] as const) {
+      const { profile, scored } = plan({ time, transport: "cycling", vibes: ["bloemen", "eten"] });
+      for (const v of buildRouteVariants(scored, profile)) {
+        expect(v.plan.totalMin).toBeLessThanOrEqual(BUDGET[time]);
+        expect(v.plan.stops.some((s) => s.category === "flower_field")).toBe(true);
+      }
+    }
+  });
+
+  it("de compacte variant is niet langer dan de aanbevolen route", () => {
+    const { profile, scored } = plan({ time: "full", transport: "cycling" });
+    const variants = buildRouteVariants(scored, profile);
+    const compact = variants.find((v) => v.id === "compact");
+    if (compact) expect(compact.plan.distanceKm).toBeLessThanOrEqual(variants[0].plan.distanceKm);
   });
 });

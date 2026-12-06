@@ -840,7 +840,11 @@
     "notice_off_season": "Derzeit blühen keine Blumenfelder; die Saison dauert etwa von März bis Mitte Mai. Deine Route zeigt, wo die Felder liegen und welche Orte sich jetzt lohnen.",
     "notice_few_bloom": "Entlang dieser Route steht gerade kein Feld in voller Blüte. Mit mehr Zeit oder einem schnelleren Verkehrsmittel erreichst du Felder, die voll blühen.",
     "notice_vibe_no_time": "Hat zeitlich nicht gepasst: {vibes}. Wähle mehr Zeit oder ein schnelleres Verkehrsmittel, um es einzuplanen.",
-    "notice_vibe_unavailable": "Heute nirgends geöffnet oder verfügbar: {vibes}."
+    "notice_vibe_unavailable": "Heute nirgends geöffnet oder verfügbar: {vibes}.",
+    "variants_label": "Variante wählen",
+    "variant_recommended": "Empfohlen",
+    "variant_compact": "Weniger unterwegs",
+    "variant_quiet": "Am ruhigsten"
   },
   "shared_route": {
     "not_found_title": "Route nicht gefunden",
