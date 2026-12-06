@@ -29,7 +29,7 @@ import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigati
 import { initialTrackState, trackFix, OFF_ROUTE_M, POOR_ACCURACY_M, type TrackState } from "@/lib/navigation/tracker";
 import { blendedSpeed, initialPace, updatePace, type Pace } from "@/lib/navigation/pace";
 import { keepScreenOn } from "@/lib/navigation/wakeLock";
-import { lineBounds, pickHistoryFact, type HistoryFact } from "@/lib/navigation/history";
+import { lineBounds, pickHistoryFact, type HistoryFact, type PickedFact, type RoutePosition } from "@/lib/navigation/history";
 import { MAP_STYLE_SATELLITE } from "@/lib/mapStyle";
 
 import ManeuverBanner from "./ManeuverBanner";
@@ -89,10 +89,11 @@ type Progress = {
 
 // courseSpeed: vanaf deze snelheid (m/s) is de GPS-koers betrouwbaar genoeg
 // om een verkeerde afslag aan de richting te herkennen
+// historyAhead: zo ver vooruit langs de route verschijnt een weetje over een plek
 const MODE = {
-  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8 },
-  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2 },
-  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3 },
+  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150 },
+  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300 },
+  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500 },
 } as const;
 
 const ARRIVE_STOP_M    = 60;   // zo dichtbij een stop telt als aangekomen
@@ -174,7 +175,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const [mapStyle,        setMapStyle]        = useState<MapStyle>("streets");
   const [voiceEnabled,    setVoiceEnabled]    = useState(false);
   const [bloomLocal,      setBloomLocal]      = useState<Record<string, BloomStatus>>({});
-  const [historyFact,     setHistoryFact]     = useState<HistoryFact | null>(null);
+  const [historyFact,     setHistoryFact]     = useState<PickedFact | null>(null);
 
   // Refs voor de GPS-callback (die wordt één keer geregistreerd)
   const legRef       = useRef(leg);
@@ -197,7 +198,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const historyFacts   = useRef<HistoryFact[]>([]);
   const historyShown   = useRef(new Set<string>());
   const historyLastAt  = useRef<number | null>(null);
-  const historyPending = useRef<HistoryFact | null>(null);
+  const historyPending = useRef<PickedFact | null>(null);
   const historyOpen    = useRef(false);
   useEffect(() => { legRef.current = leg; }, [leg]);
   useEffect(() => { visitedRef.current = visited; }, [visited]);
@@ -205,6 +206,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const currentStop = navRoute.stops.findIndex((_, i) => !visited.has(i));
   const activeStop  = currentStop === -1 ? null : navRoute.stops[currentStop];
   const isFlower    = activeStop?.category === "flower_field";
+  // Afstand tot de plek van het getoonde weetje, zolang die nog vóór je ligt
+  const historyAheadM = historyFact?.along != null && progress && !progress.onLeg ? historyFact.along - progress.mainAlong : null;
+  const historyAhead  = historyAheadM !== null && historyAheadM > 15 ? historyAheadM : null;
 
   // ── Tekst ────────────────────────────────────────────────────────────────
   const formatDistance = (m: number) => {
@@ -241,7 +245,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     let cancelled = false;
     supabase
       .from("history_facts")
-      .select("id, slug, latitude, longitude, radius_m, year_label, title, body")
+      .select("id, slug, kind, latitude, longitude, radius_m, year_label, title, body")
       .eq("is_active", true)
       .gte("latitude", b.minLat).lte("latitude", b.maxLat)
       .gte("longitude", b.minLng).lte("longitude", b.maxLng)
@@ -254,12 +258,12 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const closeHistory = useCallback(() => setHistoryFact(null), []);
 
   // Weetje kiezen bij deze fix; in de auto wachten tot je stilstaat
-  function checkHistory(pos: LngLat, acc: number | null, spd: number | null, now: number) {
+  function checkHistory(pos: LngLat, acc: number | null, spd: number | null, route: RoutePosition, now: number) {
     if (historyOpen.current) return;
     if (!historyPending.current) {
-      const next = pickHistoryFact(historyFacts.current, pos, acc, historyShown.current, historyLastAt.current, now);
+      const next = pickHistoryFact(historyFacts.current, pos, route, cfg.historyAhead, acc, historyShown.current, historyLastAt.current, now);
       if (!next) return;
-      historyShown.current.add(next.id);
+      historyShown.current.add(next.fact.id);
       historyPending.current = next;
     }
     if (navRoute.mode === "car" && (spd === null || spd > CAR_STILL_MPS)) return;
@@ -363,7 +367,6 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     setSpeed(spd);
     setAccuracy(acc);
     setPace((p) => updatePace(p, spd, geo.timestamp, cfg.courseSpeed));
-    checkHistory(pos, acc, spd, Date.now());
 
     let currentLeg = legRef.current;
 
@@ -383,6 +386,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
         lastBearing.current = bearing;
         setFix({ point: legRes.onRoute ? legRes.point : pos, bearing, accuracy: acc, speed: spd, along: legRes.onRoute ? legRes.along : null, onLeg: true, time: geo.timestamp });
         setProgress({ onLeg: true, along: legRes.along, mainAlong: currentLeg.joinAlong, offset: legRes.offset, rerouting: rerouting.current });
+        checkHistory(pos, acc, spd, null, Date.now());
         return;
       }
     }
@@ -397,6 +401,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     lastBearing.current = bearing;
     setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false, time: geo.timestamp });
     setProgress({ onLeg: false, along: res.along, mainAlong: res.along, offset: res.offset, rerouting: rerouting.current });
+    checkHistory(pos, acc, spd, res.onRoute ? { line: main, along: res.along } : null, Date.now());
 
     // Stops: aangekomen, voorbij gereden, of bijna bij een bloemenveld
     const nextVisited = new Set(visitedRef.current);
@@ -669,8 +674,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
           <AnimatePresence>
             {historyFact && (
               <HistoryFactCard
-                key={historyFact.id}
-                fact={historyFact}
+                key={historyFact.fact.id}
+                fact={historyFact.fact}
+                distanceLabel={historyAhead !== null ? t("navigation.history_ahead", { distance: formatDistance(historyAhead) }) : null}
                 locale={locale}
                 label={t("navigation.history_label")}
                 closeLabel={t("navigation.history_close")}

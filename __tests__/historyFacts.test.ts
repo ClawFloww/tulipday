@@ -16,36 +16,60 @@ const DLAT = 1 / 111_320;
 const DLNG = 1 / (111_320 * Math.cos((LAT * Math.PI) / 180));
 const at = (eastM: number, northM: number): LngLat => [LNG + eastM * DLNG, LAT + northM * DLAT];
 
-function fact(id: string, [lng, lat]: LngLat, radius_m: number): HistoryFact {
-  return { id, slug: id, latitude: lat, longitude: lng, radius_m, year_label: null, title: { nl: id }, body: { nl: id } };
+function fact(id: string, kind: "place" | "area", [lng, lat]: LngLat, radius_m: number): HistoryFact {
+  return { id, slug: id, kind, latitude: lat, longitude: lng, radius_m, year_label: null, title: { nl: id }, body: { nl: id } };
 }
 
-const near  = fact("near", at(0, 100), 300);
-const wide  = fact("wide", at(0, 500), 1500);
-const far   = fact("far", at(0, 5000), 400);
-const facts = [wide, near, far];
+// Route 2 km recht naar het noorden
+const line = buildLine([at(0, 0), at(0, 2000)]);
+const onRoute = (along: number) => ({ line, along });
+
+const ruin    = fact("ruin", "place", at(100, 600), 300);   // 100 m naast de route, 600 m vooruit
+const castle  = fact("castle", "place", at(-50, 300), 300); // dichterbij langs de route
+const distant = fact("distant", "place", at(500, 500), 300); // te ver van de route
+const village = fact("village", "area", at(0, 0), 1500);
 
 describe("pickHistoryFact", () => {
-  it("kiest het dichtstbijzijnde weetje binnen zijn straal", () => {
-    expect(pickHistoryFact(facts, at(0, 0), 10, new Set(), null, 0)?.id).toBe("near");
+  it("kiest de eerstvolgende plek vóór je langs de route", () => {
+    const r = pickHistoryFact([ruin, castle, village], at(0, 0), onRoute(0), 800, 10, new Set(), null, 0);
+    expect(r?.fact.id).toBe("castle");
+    expect(r?.along).toBeCloseTo(300, 0);
+  });
+
+  it("niet te vroeg: plek verder dan de vooruitkijkafstand", () => {
+    expect(pickHistoryFact([ruin], at(0, 0), onRoute(0), 300, 10, new Set(), null, 0)).toBeNull();
+    expect(pickHistoryFact([ruin], at(0, 350), onRoute(350), 300, 10, new Set(), null, 0)?.fact.id).toBe("ruin");
+  });
+
+  it("niet voor een plek die al achter je ligt", () => {
+    expect(pickHistoryFact([castle], at(0, 400), onRoute(400), 800, 10, new Set(), null, 0)).toBeNull();
+  });
+
+  it("niet voor een plek die te ver van de route ligt", () => {
+    expect(pickHistoryFact([distant], at(0, 300), onRoute(300), 800, 10, new Set(), null, 0)).toBeNull();
+  });
+
+  it("plekken alleen op de hoofdroute; gebieden altijd", () => {
+    expect(pickHistoryFact([castle], at(0, 0), null, 800, 10, new Set(), null, 0)).toBeNull();
+    expect(pickHistoryFact([castle, village], at(0, 0), null, 800, 10, new Set(), null, 0)?.fact.id).toBe("village");
+  });
+
+  it("een plek gaat vóór een gebied", () => {
+    expect(pickHistoryFact([village, castle], at(0, 0), onRoute(0), 800, 10, new Set(), null, 0)?.fact.id).toBe("castle");
   });
 
   it("slaat al getoonde weetjes over", () => {
-    expect(pickHistoryFact(facts, at(0, 0), 10, new Set(["near"]), null, 0)?.id).toBe("wide");
-  });
-
-  it("niets buiten de straal", () => {
-    expect(pickHistoryFact([far], at(0, 0), 10, new Set(), null, 0)).toBeNull();
+    expect(pickHistoryFact([castle, village], at(0, 0), onRoute(0), 800, 10, new Set(["castle"]), null, 0)?.fact.id).toBe("village");
   });
 
   it("wacht de afkoeltijd na het vorige weetje af", () => {
-    expect(pickHistoryFact(facts, at(0, 0), 10, new Set(), 0, HISTORY_COOLDOWN_MS - 1)).toBeNull();
-    expect(pickHistoryFact(facts, at(0, 0), 10, new Set(), 0, HISTORY_COOLDOWN_MS)?.id).toBe("near");
+    expect(pickHistoryFact([village], at(0, 0), null, 800, 10, new Set(), 0, HISTORY_COOLDOWN_MS - 1)).toBeNull();
+    expect(pickHistoryFact([village], at(0, 0), null, 800, 10, new Set(), 0, HISTORY_COOLDOWN_MS)?.fact.id).toBe("village");
   });
 
   it("geen weetje bij slechte GPS", () => {
-    expect(pickHistoryFact(facts, at(0, 0), 200, new Set(), null, 0)).toBeNull();
-    expect(pickHistoryFact(facts, at(0, 0), null, new Set(), null, 0)?.id).toBe("near");
+    expect(pickHistoryFact([village], at(0, 0), null, 800, 200, new Set(), null, 0)).toBeNull();
+    expect(pickHistoryFact([village], at(0, 0), null, 800, null, new Set(), null, 0)?.fact.id).toBe("village");
   });
 });
 

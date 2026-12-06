@@ -575,6 +575,7 @@
   },
   "navigation": {
     "history_label": "Schon gewusst…",
+    "history_ahead": "in {distance}",
     "history_close": "Wissenswertes schließen",
     "locating": "Standort wird bestimmt…",
     "enable_gps": "Bitte stellen Sie sicher, dass GPS aktiviert ist",

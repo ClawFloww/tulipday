@@ -575,6 +575,7 @@
   },
   "navigation": {
     "history_label": "Did you know…",
+    "history_ahead": "in {distance}",
     "history_close": "Close fact",
     "locating": "Finding your location…",
     "enable_gps": "Make sure GPS is enabled",

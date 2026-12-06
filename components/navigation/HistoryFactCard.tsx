@@ -17,11 +17,13 @@ interface Props {
   fact:       HistoryFact;
   locale:     string;
   label:      string;
+  /** "Over 300 m" zolang de plek nog vóór je ligt. */
+  distanceLabel?: string | null;
   closeLabel: string;
   onClose:    () => void;
 }
 
-export default function HistoryFactCard({ fact, locale, label, closeLabel, onClose }: Props) {
+export default function HistoryFactCard({ fact, locale, label, distanceLabel, closeLabel, onClose }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function HistoryFactCard({ fact, locale, label, closeLabel, onClo
         >
           <Landmark size={18} className="flex-shrink-0 text-primary" aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="block text-caption text-ink-3">{label}</span>
+            <span className="block text-caption text-ink-3">{distanceLabel ? `${label} · ${distanceLabel}` : label}</span>
             <span className="block truncate text-label text-ink">{title}</span>
           </span>
           <ChevronDown size={18} aria-hidden

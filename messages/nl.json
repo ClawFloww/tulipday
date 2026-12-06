@@ -575,6 +575,7 @@
   },
   "navigation": {
     "history_label": "Wist je dat…",
+    "history_ahead": "over {distance}",
     "history_close": "Weetje sluiten",
     "locating": "Locatie bepalen…",
     "enable_gps": "Zorg dat GPS is ingeschakeld",
