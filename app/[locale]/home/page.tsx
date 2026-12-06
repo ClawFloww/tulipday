@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
-import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Layers, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
+import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { isBloomSeason } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
@@ -400,7 +400,7 @@ export default function HomePage() {
                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/20">
-                <Layers size={18} aria-hidden />
+                <Flower2 size={18} aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-extrabold leading-tight">{t("home.discover_title")}</span>
