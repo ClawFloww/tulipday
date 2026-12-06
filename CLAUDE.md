@@ -84,6 +84,7 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 
 ### Data (Supabase)
 - **185+ locaties** in de `locations` tabel (bloemenvelden, attracties, horeca, parkeren)
+- **Locatielabels** (`locations.tags`, type `LocationTag`, migratie `20261206000002`): vaste lijst naast `category` (onderwerp, `kids`, `dogs`, `free`, `indoor`, `spring_only`, `iconic`). Nieuwe label = CHECK-regel én type bijwerken
 - **Routes** in de `routes` tabel met BRouter-gesnapped `geometry_points` (`[lat, lng][]`)
 - **UGC foto-upload** systeem — gebruikers kunnen veldfotos uploaden
 - Bloeistatus wordt real-time bijgehouden via de community

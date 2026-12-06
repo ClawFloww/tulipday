@@ -2,6 +2,10 @@ export type BloomStatus = "early" | "blooming" | "peak" | "ending";
 export type Category = "flower_field" | "photo_spot" | "attraction" | "food" | "parking" | "bike_rental";
 export type RouteType = "car" | "bike" | "walk" | "family" | "photo";
 export type AccessType = "roadside_only" | "public_access" | "private_view_only";
+// Labels naast de categorie (migratie 20261206000002, CHECK houdt de lijst gelijk)
+export type LocationTag =
+  | "nature" | "culture" | "history" | "photogenic" | "beach"
+  | "kids" | "dogs" | "free" | "indoor" | "spring_only" | "iconic";
 
 export type { OpeningHours } from "./openingHours";
 
@@ -10,6 +14,7 @@ export interface Location {
   title: string;
   slug: string;
   category: Category;
+  tags?: LocationTag[];
   latitude: number | null;
   longitude: number | null;
   address: string | null;
