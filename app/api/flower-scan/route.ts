@@ -9,6 +9,9 @@ import { bearerToken, getUserFromToken } from "@/lib/supabase-server-auth";
 // De foto wordt alleen doorgestuurd, nooit opgeslagen of gelogd.
 // Max. 10 scans per gebruiker per 24 uur (log_flower_scan).
 
+// Ruimer dan de AI-timeout, zodat onze eigen 504 (met CORS) altijd eerst komt.
+export const maxDuration = 30;
+
 const MAX_BASE64 = 1_500_000;
 const TIMEOUT_MS = 20_000;
 const LOCALES = ["nl", "en", "de", "fr", "es", "zh"];
@@ -29,12 +32,12 @@ export async function POST(req: NextRequest) {
   }
   const lang = typeof locale === "string" && LOCALES.includes(locale) ? locale : "en";
 
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return json(req, { error: "scan_failed" }, 502);
+
   const { data: limit, error: limitError } = await sb.rpc("log_flower_scan", { p_user: user.id });
   if (limitError) return json(req, { error: "scan_failed" }, 502);
   if (limit === "too_many_scans") return json(req, { error: "too_many_scans" }, 429);
-
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return json(req, { error: "scan_failed" }, 502);
 
   let res: Response;
   try {
@@ -47,7 +50,7 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: "claude-haiku-5-5",
-        max_tokens: 2000,
+        max_tokens: 4000, // denken telt mee
         output_config: { effort: "low", format: { type: "json_schema", schema: SCAN_SCHEMA } },
         messages: [{
           role: "user",

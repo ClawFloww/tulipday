@@ -16,7 +16,7 @@ vi.mock("@/lib/supabase-admin", () => ({
   createAdminClient: () => ({ rpc, auth: { getUser } }),
 }));
 
-import { POST } from "@/app/api/flower-scan/route";
+import { POST, maxDuration } from "@/app/api/flower-scan/route";
 
 const IMAGE = "aGVsbG8="; // kleine geldige base64
 
@@ -95,6 +95,23 @@ describe("POST /api/flower-scan", () => {
     expect(body.model).toBe("claude-haiku-5-5");
     const image = body.messages[0].content.find((b: { type: string }) => b.type === "image");
     expect(image.source).toEqual({ type: "base64", media_type: "image/jpeg", data: IMAGE });
+  });
+
+  it("telt geen scan als de API-sleutel ontbreekt", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const res = await POST(request({ image: IMAGE, locale: "nl" }));
+    expect(res.status).toBe(502);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("geeft het model genoeg ruimte voor denken plus antwoord", async () => {
+    await POST(request({ image: IMAGE, locale: "nl" }));
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
+    expect(body.max_tokens).toBeGreaterThanOrEqual(4000);
+  });
+
+  it("laat de functie langer draaien dan de AI-timeout", () => {
+    expect(maxDuration).toBeGreaterThanOrEqual(30);
   });
 
   it("geeft 502 bij een onbruikbaar AI-antwoord", async () => {

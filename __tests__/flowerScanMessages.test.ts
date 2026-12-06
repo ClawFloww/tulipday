@@ -41,3 +41,13 @@ describe.each(Object.entries(LOCALES))("teksten bloemenscanner (%s)", (_locale, 
     expect(Array.isArray(facts) && facts.length === 3 && facts.every((f) => typeof f === "string" && f.trim() !== "")).toBe(true);
   });
 });
+
+describe("feitelijke weetjes (nl)", () => {
+  it("noemt narcissen niet de allervroegste bloeiers (krokussen zijn eerder)", () => {
+    expect(String(get(nl, "scan.bulb.daffodil.facts.0"))).not.toContain("zijn de vroegste");
+  });
+
+  it("overdrijft het aantal bloemetjes van sierui niet", () => {
+    expect(String(get(nl, "scan.bulb.allium.facts.1"))).toContain("tientallen tot honderden");
+  });
+});

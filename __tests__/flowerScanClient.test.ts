@@ -24,9 +24,8 @@ vi.mock("@/lib/supabase", () => {
   };
 });
 vi.mock("@/lib/auth", () => ({ ensureUser: () => Promise.resolve("u1") }));
-vi.mock("browser-image-compression", () => ({
-  default: (file: File) => Promise.resolve(new File(["jpeg"], "x.jpg", { type: "image/jpeg" }) ?? file),
-}));
+const compress = vi.hoisted(() => vi.fn());
+vi.mock("browser-image-compression", () => ({ default: compress }));
 
 import { fetchBloomingFields, scanFlower } from "@/lib/flowerScan";
 
@@ -40,6 +39,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   rows.length = 0;
+  compress.mockReset().mockResolvedValue(new File(["jpeg"], "x.jpg", { type: "image/jpeg" }));
   fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(result), { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -56,6 +56,13 @@ describe("scanFlower", () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer tok");
     expect(JSON.parse(String(init.body))).toEqual({ image: btoa("jpeg"), locale: "fr" });
+  });
+
+  it("comprimeert tot ±400 kB zonder web worker van een CDN", async () => {
+    await scanFlower(photo, "nl");
+    expect(compress).toHaveBeenCalledWith(photo, expect.objectContaining({
+      maxWidthOrHeight: 1024, maxSizeMB: 0.4, initialQuality: 0.85, fileType: "image/jpeg", useWebWorker: false,
+    }));
   });
 
   it("geeft het resultaat terug bij 200", async () => {

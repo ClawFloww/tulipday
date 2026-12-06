@@ -102,8 +102,11 @@ export async function scanFlower(file: File, locale: string): Promise<ScanOutcom
     const { default: imageCompression } = await import("browser-image-compression");
     const jpeg = await imageCompression(file, {
       maxWidthOrHeight: MAX_SIDE_PX,
+      maxSizeMB: 0.4,
+      initialQuality: 0.85,
       fileType: "image/jpeg",
-      useWebWorker: true,
+      // Geen web worker: die laadt de bibliotheek standaard van een CDN (derde partij).
+      useWebWorker: false,
     });
     image = await toBase64(jpeg);
   } catch {

@@ -47,19 +47,26 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
   const [step, setStep] = useState<Step>({ kind: "pick" });
   const [preview, setPreview] = useState<string | null>(null);
   const lastFile = useRef<File | null>(null);
+  // Elke scan krijgt een nummer; sluiten of een nieuwe scan maakt lopende scans ongeldig.
+  const scanId = useRef(0);
 
-  // Opnieuw beginnen bij openen; voorbeeldfoto opruimen
+  // Opnieuw beginnen bij openen en sluiten; voorbeeldfoto opruimen
   useEffect(() => {
-    if (open) setStep({ kind: "pick" });
+    scanId.current += 1;
+    setStep({ kind: "pick" });
+    setPreview(null);
   }, [open]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   async function handleFile(file: File) {
+    const id = ++scanId.current;
+    const current = () => id === scanId.current;
     lastFile.current = file;
     setPreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     setStep({ kind: "scanning" });
 
     const outcome: ScanOutcome = await scanFlower(file, locale);
+    if (!current()) return;
     if (!outcome.ok) {
       if (outcome.reason === "too_many_scans") {
         toast.info(t("scan.limit"));
@@ -85,6 +92,7 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     const fields = result.bulbKey
       ? await fetchBloomingFields(result.bulbKey, await knownPosition()).catch(() => [])
       : [];
+    if (!current()) return;
     setStep({ kind: "result", result, fields });
   }
 
