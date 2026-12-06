@@ -28,8 +28,21 @@ const FLOWER_KEY: Record<string, string> = {
   lelie: "lily", lelies: "lily", lily: "lily", lilies: "lily",
   dahlia: "dahlia", "dahlia's": "dahlia", dahlias: "dahlia",
   iris: "iris", irissen: "iris",
+  "blauw druifje": "muscari", "blauwe druifjes": "muscari", muscari: "muscari", "grape hyacinth": "muscari",
+  kievitsbloem: "fritillaria", keizerskroon: "fritillaria", fritillaria: "fritillaria",
+  sierui: "allium", allium: "allium",
+  anemoon: "anemone", anemonen: "anemone", anemone: "anemone", anemones: "anemone",
   gemengd: "mixed", mixed: "mixed",
 };
+
+/** Bloemsleutels in een flower_type-waarde (komma-gescheiden), zonder dubbele. */
+export function flowerKeysOf(value: string | null): string[] {
+  const keys = (value ?? "")
+    .split(",")
+    .map((s) => FLOWER_KEY[s.trim().toLowerCase()])
+    .filter((k): k is string => Boolean(k));
+  return Array.from(new Set(keys));
+}
 
 export function activityLabel(value: string, t: T): string {
   const key = ACTIVITY_KEY[value];
