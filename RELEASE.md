@@ -63,16 +63,22 @@ npm run release:android  # Next build → cap sync → opent Android Studio
 - Default language: Dutch
 - App category: Travel & Local
 
-### 3. Signed APK / AAB bouwen in Android Studio
-1. Open `android/` folder in Android Studio
-2. **Build → Generate Signed Bundle / APK**
-3. Kies **Android App Bundle (.aab)** (vereist door Google Play)
-4. Maak een **nieuwe keystore** aan (**Create new…**). Dit wordt je uploadsleutel:
-   - Bewaar hem **buiten de projectmap**, bijvoorbeeld `~/Documents/sleutels/tulipday-upload.jks`, met een back-up (bijv. in je wachtwoordmanager)
-   - Key alias: `upload`
-   - Wachtwoord in je wachtwoordmanager, nooit in een bestand in de repo
+### 3. Uploadsleutel en ondertekende AAB
+1. Maak de uploadsleutel (eenmalig), **buiten de projectmap**; `keytool` vraagt zelf om een wachtwoord en je naam:
+   ```bash
+   mkdir -p ~/Documents/sleutels && "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -genkeypair -v -keystore ~/Documents/sleutels/tulipday-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+   - Zet het wachtwoord in je wachtwoordmanager en bewaar een back-up van het `.jks`-bestand (bijv. ook in je wachtwoordmanager)
    - **Niet** `tulipday-OUD-openbaar.keystore` gebruiken: die stond in de openbare repo en is daarmee niet meer geheim
-5. Build type: **Release**
+2. Maak `android/key.properties` (staat in `.gitignore`, zet hem nooit in git):
+   ```
+   storeFile=/Users/<jij>/Documents/sleutels/tulipday-upload.jks
+   storePassword=<wachtwoord>
+   keyAlias=upload
+   keyPassword=<wachtwoord>
+   ```
+3. Bouw: `npm run build:mobile`, dan in `android/`: `./gradlew bundleRelease`
+   → `android/app/build/outputs/bundle/release/app-release.aab`. Zonder `key.properties` is die AAB niet ondertekend.
 
 > Sleutelbestanden (`*.keystore`, `*.jks`, `key.properties`) staan in `.gitignore`. Zet ze nooit in git.
 
