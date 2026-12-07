@@ -3,26 +3,43 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Camera, ImageIcon, Navigation, RotateCcw, SearchX, WifiOff } from "lucide-react";
+import { Camera, ImageIcon, MapPin, Navigation, RotateCcw, SearchX, Share2, Sparkles, WifiOff } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { fetchBloomingFields, scanFlower } from "@/lib/flowerScan";
+import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, reportBloom } from "@/lib/bloomStatus";
+import { fetchFinds, milestoneReached, recordFind, saveFindPhoto, summarize } from "@/lib/flowerFinds";
+import { BULB_KEYS, fetchBloomingFields, nearestField, scanFlower } from "@/lib/flowerScan";
 import { success as hapticSuccess } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
+import { drawShareCard, shareOrDownload } from "@/lib/shareCard";
 import { toast } from "@/components/ui/Toast";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { BloomingField, ScanOutcome, ScanResult } from "@/lib/flowerScan";
+import type { BloomingField, NearField, ScanOutcome, ScanResult } from "@/lib/flowerScan";
+import type { BloomStatus } from "@/lib/types";
 
 type Step =
   | { kind: "pick" }
   | { kind: "scanning" }
-  | { kind: "result"; result: ScanResult; fields: BloomingField[] }
+  | {
+      kind: "result";
+      result: ScanResult;
+      fields: BloomingField[];
+      /** Bloemenveld binnen 200 m, als bekend. */
+      near: NearField | null;
+      /** Of we de positie kennen (anders: knop "Sta je bij een veld?"). */
+      located: boolean;
+      reported: boolean;
+    }
   | { kind: "failed"; reason: "none" | "invalid_image" | "offline" | "error" };
 
+type Collected = { count: number; isNew: boolean };
+type Pos = { lat: number; lng: number };
+
 const FACT_COUNT = 3;
+const BRAND = "TulipDay";
 
 /** Huidige positie, alleen als de gebruiker al eerder toestemming gaf (geen nieuwe vraag). */
 async function knownPosition(): Promise<{ lat: number; lng: number } | undefined> {
@@ -41,11 +58,37 @@ async function knownPosition(): Promise<{ lat: number; lng: number } | undefined
   }
 }
 
+/** Vraagt de positie (mag om toestemming vragen); undefined als het niet lukt. */
+function askPosition(): Promise<Pos | undefined> {
+  return new Promise((resolve) => {
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+        () => resolve(undefined),
+        { maximumAge: 60_000, timeout: 10_000 },
+      );
+    } catch {
+      resolve(undefined);
+    }
+  });
+}
+
+/** Naam en Latijnse naam zoals getoond: eigen teksten bij een bollenbloem. */
+function displayNames(result: ScanResult, t: (key: string) => string) {
+  const key = result.bulbKey;
+  return {
+    name: key ? t(`flower.${key}`) : result.commonName,
+    latin: key ? t(`scan.bulb.${key}.latin`) : result.scientificName,
+  };
+}
+
 export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "pick" });
   const [preview, setPreview] = useState<string | null>(null);
+  const [collected, setCollected] = useState<Collected | null>(null);
+  const [sharing, setSharing] = useState(false);
   const lastFile = useRef<File | null>(null);
   // Elke scan krijgt een nummer; sluiten of een nieuwe scan maakt lopende scans ongeldig.
   const scanId = useRef(0);
@@ -55,6 +98,7 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     scanId.current += 1;
     setStep({ kind: "pick" });
     setPreview(null);
+    setCollected(null);
   }, [open]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -62,6 +106,7 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     const id = ++scanId.current;
     const current = () => id === scanId.current;
     lastFile.current = file;
+    setCollected(null);
     setPreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     setStep({ kind: "scanning" });
 
@@ -89,11 +134,69 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     }
 
     hapticSuccess();
-    const fields = result.bulbKey
-      ? await fetchBloomingFields(result.bulbKey, await knownPosition()).catch(() => [])
-      : [];
+    const pos = await knownPosition();
+    const [fields, near] = await Promise.all([
+      result.bulbKey ? fetchBloomingFields(result.bulbKey, pos).catch(() => []) : Promise.resolve([]),
+      pos ? nearestField(pos).catch(() => null) : Promise.resolve(null),
+    ]);
     if (!current()) return;
-    setStep({ kind: "result", result, fields });
+    setStep({ kind: "result", result, fields, near, located: pos !== undefined, reported: false });
+    void addToCollection(result, near, file, current);
+  }
+
+  /** Mijn bloemen: opslaan, teller tonen, mijlpaal vieren. Fouten blijven stil. */
+  async function addToCollection(result: ScanResult, near: NearField | null, file: File, current: () => boolean) {
+    const before = summarize(await fetchFinds());
+    if (!(await recordFind(result, near?.id ?? null)) || !current()) return;
+    const key = result.bulbKey;
+    const isNew = key !== null && !before.bulbs[key];
+    const count = before.count + (isNew ? 1 : 0);
+    if (key) void saveFindPhoto(key, file);
+    setCollected({ count, isNew });
+    const milestone = milestoneReached(before.count, count);
+    if (milestone) {
+      toast.success(t(`scan.milestone_${milestone}`));
+      hapticSuccess();
+    }
+  }
+
+  async function handleLocate() {
+    const id = scanId.current;
+    const pos = await askPosition();
+    const near = pos ? await nearestField(pos).catch(() => null) : null;
+    if (id !== scanId.current) return;
+    setStep((s) => (s.kind === "result" ? { ...s, near, located: true } : s));
+    if (!near) toast.info(t("scan.report_none"));
+  }
+
+  async function handleReport(field: NearField, status: BloomStatus) {
+    const outcome = await reportBloom(field.id, status);
+    if (outcome === "ok") {
+      toast.success(t("navigation.bloom_thanks"));
+      hapticSuccess();
+      setStep((s) => (s.kind === "result" ? { ...s, reported: true } : s));
+    } else {
+      const key = { too_often: "bloom_too_often", off_season: "bloom_off_season", error: "bloom_failed" }[outcome];
+      toast.error(t(`navigation.${key}`));
+    }
+  }
+
+  async function handleShare(result: ScanResult, near: NearField | null) {
+    const file = lastFile.current;
+    if (!file || sharing) return;
+    setSharing(true);
+    try {
+      const { name, latin } = displayNames(result, t);
+      const date = new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+      const card = await drawShareCard(file, { name, latin, place: near?.title ?? null, date, brand: BRAND });
+      const slug = (result.bulbKey ?? "bloem").replace(/[^a-z0-9]+/gi, "-");
+      await shareOrDownload(card, `tulipday-${slug}.jpg`, name);
+      track("flower_scan", { result: "share", key: result.bulbKey });
+    } catch {
+      toast.error(t("scan.share_error"));
+    } finally {
+      setSharing(false);
+    }
   }
 
   function navigateTo(field: BloomingField) {
@@ -134,6 +237,14 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
             result={step.result}
             fields={step.fields}
             preview={preview}
+            collected={collected}
+            report={
+              isBloomSeason() && step.result.bulbKey && !step.reported && (step.near || !step.located)
+                ? { near: step.near, onLocate: handleLocate, onReport: handleReport }
+                : null
+            }
+            sharing={sharing}
+            onShare={() => handleShare(step.result, step.near)}
             onNavigate={navigateTo}
             onAgain={() => setStep({ kind: "pick" })}
           />
@@ -162,19 +273,28 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
   );
 }
 
+type ReportProps = {
+  near: NearField | null;
+  onLocate: () => void;
+  onReport: (field: NearField, status: BloomStatus) => void;
+};
+
 function ResultView({
-  result, fields, preview, onNavigate, onAgain,
+  result, fields, preview, collected, report, sharing, onShare, onNavigate, onAgain,
 }: {
   result: ScanResult;
   fields: BloomingField[];
   preview: string | null;
+  collected: Collected | null;
+  report: ReportProps | null;
+  sharing: boolean;
+  onShare: () => void;
   onNavigate: (field: BloomingField) => void;
   onAgain: () => void;
 }) {
   const { t } = useT();
   const key = result.bulbKey;
-  const name = key ? t(`flower.${key}`) : result.commonName;
-  const latin = key ? t(`scan.bulb.${key}.latin`) : result.scientificName;
+  const { name, latin } = displayNames(result, t);
   const facts = key
     ? Array.from({ length: FACT_COUNT }, (_, i) => t(`scan.bulb.${key}.facts.${i}`))
     : result.facts;
@@ -190,6 +310,16 @@ function ResultView({
         {latin && <p className="text-label italic text-ink-3">{latin}</p>}
         <p className="mt-1 text-caption text-ink-2">{t(`scan.confidence.${result.confidence}`)}</p>
       </div>
+
+      {collected && (
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-primary-subtle px-4 py-3 text-label font-semibold text-primary">
+          <Sparkles size={16} aria-hidden />
+          {t(collected.isNew ? "scan.collection_new" : "scan.collection_added",
+             { count: collected.count, total: BULB_KEYS.length })}
+        </p>
+      )}
+
+      {report && <BloomReport {...report} />}
 
       {facts.length > 0 && (
         <section className="rounded-2xl bg-surface-3 p-4">
@@ -220,10 +350,46 @@ function ResultView({
         </section>
       )}
 
-      <Button variant="ghost" fullWidth icon={<RotateCcw size={16} aria-hidden />} onClick={onAgain}>
-        {t("scan.again")}
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" fullWidth icon={<Share2 size={16} aria-hidden />} loading={sharing} onClick={onShare}>
+          {t("scan.share")}
+        </Button>
+        <Button variant="ghost" fullWidth icon={<RotateCcw size={16} aria-hidden />} onClick={onAgain}>
+          {t("scan.again")}
+        </Button>
+      </div>
     </div>
+  );
+}
+
+function BloomReport({ near, onLocate, onReport }: ReportProps) {
+  const { t } = useT();
+  if (!near) {
+    return (
+      <Button variant="secondary" fullWidth icon={<MapPin size={16} aria-hidden />} onClick={onLocate}>
+        {t("scan.report_near")}
+      </Button>
+    );
+  }
+  return (
+    <section className="rounded-2xl border border-line bg-surface-2 p-4">
+      <h4 className="text-label font-semibold text-ink mb-3">{t("scan.report_title", { field: near.title })}</h4>
+      <div className="grid grid-cols-2 gap-2">
+        {BLOOM_STATUSES.map((status) => (
+          <button
+            key={status}
+            type="button"
+            onClick={() => onReport(near, status)}
+            className="flex min-h-touch items-center gap-2 rounded-xl bg-surface-3 px-3 py-2 text-left text-label text-ink
+                       active:scale-[0.98] transition-transform duration-fast
+                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span className={`h-3 w-3 flex-shrink-0 rounded-full ${BLOOM_TONE[status].dot}`} aria-hidden />
+            {t(`bloom.${status}`)}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
