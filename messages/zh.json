@@ -444,7 +444,7 @@
     "privacy_what_store_body": "你收藏的地点和路线、你分享的照片和花期报告、你的季票以及匿名使用统计。登录后还包括你的电子邮件地址。",
     "privacy_not_store": "我们不存储的内容：",
     "privacy_not_store_body": "你的位置历史、广告标识符或在其他应用中追踪你的数据。我们不出售任何数据。",
-    "privacy_p4": "你的位置在设备上使用。为计算路线和天气，你的位置会在不关联账户的情况下发送到OpenStreetMap路线服务和Open-Meteo。地图由OpenFreeMap提供。花朵扫描的照片会发送给 Anthropic 用于识别，不会被保存。",
+    "privacy_p4": "你的位置在设备上使用。为计算路线和天气，你的位置会在不关联账户的情况下发送到OpenStreetMap路线服务和Open-Meteo。地图由OpenFreeMap提供。花朵扫描的照片会发送给 Anthropic 用于识别，不会被保存。在“我的花朵”中，我们会在你的账户里保存每次发现的品种、日期以及（如有）花田；照片只保存在你的设备上。",
     "privacy_p5": "登录后，你可以在 账户 → 删除账户 中删除你的账户及其所有关联数据。未登录时，请发邮件给我们。",
     "etiquette_title": "花田礼仪",
     "etiquette_intro": "郁金香花田是农民的生计——请以尊重的态度对待它们。",
@@ -1123,6 +1123,21 @@
           "许多银莲花色彩鲜艳，中心是醒目的深色花心。"
         ]
       }
-    }
+    },
+    "collection_added": "已加入我的花朵 · {count}/{total}",
+    "collection_new": "我的花朵新增品种 · {count}/{total}",
+    "collection_title": "我的花朵",
+    "collection_count": "已找到 {count}/{total} 种球根花卉",
+    "collection_others": "其他发现",
+    "collection_blooming_at": "现在在 {field} 盛开",
+    "collection_empty": "还没有找到花朵",
+    "milestone_1": "你的第一种球根花卉！收藏开始了。",
+    "milestone_5": "已经找到 5 个品种，真棒！",
+    "milestone_11": "11 种球根花卉全部找到。你是真正的球根花卉专家！",
+    "report_title": "{field} 的花开得怎么样？",
+    "report_near": "在花田旁边吗？报告花期",
+    "report_none": "200 米内没有找到花田。",
+    "share": "分享",
+    "share_error": "无法生成图片。"
   }
 }

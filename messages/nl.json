@@ -444,7 +444,7 @@
     "privacy_what_store_body": "je opgeslagen plekken en routes, foto's en bloeimeldingen die je deelt, je seizoenspas en anonieme gebruiksstatistieken. Log je in, dan ook je e-mailadres.",
     "privacy_not_store": "Wat we niet opslaan:",
     "privacy_not_store_body": "je locatiegeschiedenis, advertentie-ID's of gegevens om je in andere apps te volgen. We verkopen geen gegevens.",
-    "privacy_p4": "Je locatie wordt op je toestel gebruikt. Voor routes en het weer gaat je positie, zonder account, naar de routeservice van OpenStreetMap en naar Open-Meteo. Kaarten komen van OpenFreeMap. Foto's voor de bloemenscanner gaan naar Anthropic om de bloem te herkennen en worden niet bewaard.",
+    "privacy_p4": "Je locatie wordt op je toestel gebruikt. Voor routes en het weer gaat je positie, zonder account, naar de routeservice van OpenStreetMap en naar Open-Meteo. Kaarten komen van OpenFreeMap. Foto's voor de bloemenscanner gaan naar Anthropic om de bloem te herkennen en worden niet bewaard. In Mijn bloemen bewaren we per vondst de soort, de datum en eventueel het veld bij je account; de foto blijft op je toestel.",
     "privacy_p5": "Ben je ingelogd, dan verwijder je je account en alles wat eraan hangt via Account → Account verwijderen. Anders: mail ons.",
     "etiquette_title": "Veldetiquette",
     "etiquette_intro": "Tulpenvelden zijn het inkomen van een boer — behandel ze met respect.",
@@ -1123,6 +1123,21 @@
           "Veel anemonen hebben felle kleuren rond een opvallend donker hart."
         ]
       }
-    }
+    },
+    "collection_added": "Toegevoegd aan Mijn bloemen · {count}/{total}",
+    "collection_new": "Nieuwe soort in Mijn bloemen · {count}/{total}",
+    "collection_title": "Mijn bloemen",
+    "collection_count": "{count} van {total} bollenbloemen gevonden",
+    "collection_others": "Andere vondsten",
+    "collection_blooming_at": "Nu in bloei bij {field}",
+    "collection_empty": "Nog geen bloemen gevonden",
+    "milestone_1": "Je eerste bollenbloem! Je verzameling is begonnen.",
+    "milestone_5": "Al 5 soorten gevonden. Mooi bezig!",
+    "milestone_11": "Alle 11 bollenbloemen gevonden. Je bent een echte bollenkenner!",
+    "report_title": "Hoe staat {field} erbij?",
+    "report_near": "Sta je bij een veld? Meld de bloei",
+    "report_none": "Geen bloemenveld binnen 200 meter gevonden.",
+    "share": "Delen",
+    "share_error": "Het plaatje kon niet worden gemaakt."
   }
 }

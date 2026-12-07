@@ -10,8 +10,8 @@ export const metadata = {
 // Bij elke wijziging in welke gegevens de app verstuurt: hier én de
 // samenvatting settings.privacy_* in messages/*.json bijwerken.
 
-const UPDATED_EN = "6 December 2026";
-const UPDATED_NL = "6 december 2026";
+const UPDATED_EN = "7 December 2026";
+const UPDATED_NL = "7 december 2026";
 const CONTACT = "hello@tulipday.online";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -95,6 +95,9 @@ export default function PrivacyPage() {
           <Ul>
             <Li>Your user ID and, if you sign in, your email address</Li>
             <Li>Places and routes you save</Li>
+            <Li>Flowers you find with the flower scanner (&ldquo;My flowers&rdquo;): the species, the
+                date and, if you were near a flower field, which field. Not the photo: that stays
+                on your device</Li>
             <Li>Photos you upload (location data in the photo is removed before upload) and
                 the location they belong to. Uploaded photos can be shown publicly in the app</Li>
             <Li>Bloom reports you send for a field</Li>
@@ -222,6 +225,9 @@ export default function PrivacyPage() {
           <Ul>
             <Li>Je gebruikers-ID en, als je inlogt, je e-mailadres</Li>
             <Li>Plekken en routes die je opslaat</Li>
+            <Li>Bloemen die je met de bloemenscanner vindt (&ldquo;Mijn bloemen&rdquo;): de soort,
+                de datum en, als je bij een bloemenveld stond, welk veld. Niet de foto: die blijft
+                op je toestel</Li>
             <Li>Foto&apos;s die je uploadt (locatiegegevens in de foto worden vóór het uploaden
                 verwijderd) en de plek waar ze bij horen. Geüploade foto&apos;s kunnen openbaar in
                 de app te zien zijn</Li>

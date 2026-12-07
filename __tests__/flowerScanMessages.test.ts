@@ -22,7 +22,14 @@ const UI_KEYS = [
   "open", "title", "intro", "pick_camera", "pick_gallery", "scanning", "did_you_know",
   "looks_like", "confidence.low", "confidence.medium", "confidence.high", "ai_facts",
   "blooming_now", "navigate", "again", "none", "limit", "error", "invalid_image",
+  // Mijn bloemen, bloei melden en delen
+  "collection_added", "collection_new", "collection_title", "collection_count", "collection_others",
+  "collection_blooming_at", "collection_empty", "milestone_1", "milestone_5", "milestone_11",
+  "report_title", "report_near", "report_none", "share", "share_error",
 ];
+
+// Geen emoji (design system)
+const EMOJI = new RegExp("\\p{Extended_Pictographic}", "u");
 
 function get(obj: Messages, path: string): unknown {
   return path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Messages)[k] : undefined), obj);
@@ -32,6 +39,11 @@ describe.each(Object.entries(LOCALES))("teksten bloemenscanner (%s)", (_locale, 
   it.each(UI_KEYS)("heeft scan.%s", (key) => {
     const value = get(messages, `scan.${key}`);
     expect(typeof value === "string" && value.trim() !== "").toBe(true);
+    expect(EMOJI.test(String(value))).toBe(false);
+  });
+
+  it("noemt Mijn bloemen in de privacytekst", () => {
+    expect(String(get(messages, "settings.privacy_p4"))).toContain(String(get(messages, "scan.collection_title")));
   });
 
   it.each([...BULB_KEYS])("heeft naam, Latijnse naam en 3 weetjes voor %s", (key) => {

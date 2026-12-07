@@ -444,7 +444,7 @@
     "privacy_what_store_body": "tes lieux et itinéraires enregistrés, les photos et signalements de floraison que tu partages, ton pass saison et des statistiques d'utilisation anonymes. Si tu te connectes, aussi ton adresse e-mail.",
     "privacy_not_store": "Ce que nous ne stockons pas :",
     "privacy_not_store_body": "ton historique de localisation, tes identifiants publicitaires ou des données pour te suivre dans d'autres apps. Nous ne vendons aucune donnée.",
-    "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap. Les photos du scanner de fleurs sont envoyées à Anthropic pour reconnaître la fleur et ne sont pas conservées.",
+    "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap. Les photos du scanner de fleurs sont envoyées à Anthropic pour reconnaître la fleur et ne sont pas conservées. Dans Mes fleurs, nous conservons pour chaque trouvaille l'espèce, la date et éventuellement le champ dans votre compte ; la photo reste sur votre appareil.",
     "privacy_p5": "Si tu es connecté, tu peux supprimer ton compte et tout ce qui y est lié via Compte → Supprimer le compte. Sinon, écris-nous.",
     "etiquette_title": "Étiquette des champs",
     "etiquette_intro": "Les champs de tulipes sont le gagne-pain d'un agriculteur – veuillez les traiter avec respect.",
@@ -1123,6 +1123,21 @@
           "Beaucoup d'anémones ont des couleurs vives autour d'un cœur sombre bien visible."
         ]
       }
-    }
+    },
+    "collection_added": "Ajouté à Mes fleurs · {count}/{total}",
+    "collection_new": "Nouvelle espèce dans Mes fleurs · {count}/{total}",
+    "collection_title": "Mes fleurs",
+    "collection_count": "{count} fleurs à bulbe sur {total} trouvées",
+    "collection_others": "Autres trouvailles",
+    "collection_blooming_at": "En fleurs maintenant à {field}",
+    "collection_empty": "Aucune fleur trouvée pour l'instant",
+    "milestone_1": "Votre première fleur à bulbe ! Votre collection commence.",
+    "milestone_5": "Déjà 5 espèces trouvées. Bravo !",
+    "milestone_11": "Les 11 fleurs à bulbe trouvées. Vous êtes un vrai expert !",
+    "report_title": "Comment se porte {field} ?",
+    "report_near": "Près d'un champ ? Signalez la floraison",
+    "report_none": "Aucun champ de fleurs trouvé à moins de 200 mètres.",
+    "share": "Partager",
+    "share_error": "L'image n'a pas pu être créée."
   }
 }

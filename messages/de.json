@@ -444,7 +444,7 @@
     "privacy_what_store_body": "deine gespeicherten Orte und Routen, Fotos und Blühmeldungen, die du teilst, deinen Saisonpass und anonyme Nutzungsstatistiken. Wenn du dich anmeldest, auch deine E-Mail-Adresse.",
     "privacy_not_store": "Was wir nicht speichern:",
     "privacy_not_store_body": "deinen Standortverlauf, Werbe-IDs oder Daten, um dich in anderen Apps zu verfolgen. Wir verkaufen keine Daten.",
-    "privacy_p4": "Dein Standort wird auf deinem Gerät verwendet. Für Routen und Wetter wird deine Position ohne dein Konto an den Routing-Dienst von OpenStreetMap und an Open-Meteo gesendet. Die Karten stammen von OpenFreeMap. Fotos für den Blumenscanner gehen zur Erkennung an Anthropic und werden nicht gespeichert.",
+    "privacy_p4": "Dein Standort wird auf deinem Gerät verwendet. Für Routen und Wetter wird deine Position ohne dein Konto an den Routing-Dienst von OpenStreetMap und an Open-Meteo gesendet. Die Karten stammen von OpenFreeMap. Fotos für den Blumenscanner gehen zur Erkennung an Anthropic und werden nicht gespeichert. In Meine Blumen speichern wir pro Fund die Art, das Datum und ggf. das Feld in deinem Konto; das Foto bleibt auf deinem Gerät.",
     "privacy_p5": "Wenn du angemeldet bist, löschst du dein Konto und alles, was damit verknüpft ist, über Konto → Konto löschen. Sonst schreib uns eine E-Mail.",
     "etiquette_title": "Feldetikette",
     "etiquette_intro": "Tulpenfelder sind die Lebensgrundlage eines Bauern – bitte behandeln Sie sie mit Respekt.",
@@ -1123,6 +1123,21 @@
           "Viele Anemonen haben leuchtende Farben rund um ein auffällig dunkles Herz."
         ]
       }
-    }
+    },
+    "collection_added": "Zu Meine Blumen hinzugefügt · {count}/{total}",
+    "collection_new": "Neue Art in Meine Blumen · {count}/{total}",
+    "collection_title": "Meine Blumen",
+    "collection_count": "{count} von {total} Zwiebelblumen gefunden",
+    "collection_others": "Weitere Funde",
+    "collection_blooming_at": "Blüht jetzt bei {field}",
+    "collection_empty": "Noch keine Blumen gefunden",
+    "milestone_1": "Deine erste Zwiebelblume! Deine Sammlung hat begonnen.",
+    "milestone_5": "Schon 5 Arten gefunden. Weiter so!",
+    "milestone_11": "Alle 11 Zwiebelblumen gefunden. Du bist ein echter Blumenzwiebel-Kenner!",
+    "report_title": "Wie steht es um {field}?",
+    "report_near": "Stehst du an einem Feld? Blüte melden",
+    "report_none": "Kein Blumenfeld im Umkreis von 200 Metern gefunden.",
+    "share": "Teilen",
+    "share_error": "Das Bild konnte nicht erstellt werden."
   }
 }
