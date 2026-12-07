@@ -26,6 +26,7 @@ const UI_KEYS = [
   "collection_added", "collection_new", "collection_title", "collection_count", "collection_others",
   "collection_blooming_at", "collection_empty", "milestone_1", "milestone_5", "milestone_11",
   "report_title", "report_near", "report_none", "share", "share_error",
+  "collection_error", "share_downloaded", "share_unavailable",
 ];
 
 // Geen emoji (design system)

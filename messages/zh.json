@@ -1138,6 +1138,9 @@
     "report_near": "在花田旁边吗？报告花期",
     "report_none": "200 米内没有找到花田。",
     "share": "分享",
-    "share_error": "无法生成图片。"
+    "share_error": "无法生成图片。",
+    "collection_error": "无法加载你的收藏。",
+    "share_downloaded": "图片已保存到下载。",
+    "share_unavailable": "这里无法分享图片，请截屏保存你的发现。"
   }
 }

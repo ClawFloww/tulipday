@@ -23,7 +23,10 @@ const m = vi.hoisted(() => ({
   drawShareCard: vi.fn(),
   shareOrDownload: vi.fn(),
   toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() },
+  native: false,
 }));
+
+vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => m.native } }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/image", () => ({ default: () => null }));
@@ -85,9 +88,9 @@ function grantLocation(granted: boolean) {
   });
 }
 
-async function scanWith(result: ScanResult) {
+async function scanWith(result: ScanResult, onCollected?: () => void) {
   m.scan.mockResolvedValue({ ok: true, result } satisfies ScanOutcome);
-  const view = render(<FlowerScanSheet open onClose={() => {}} />);
+  const view = render(<FlowerScanSheet open onClose={() => {}} onCollected={onCollected} />);
   const input = view.container.querySelectorAll<HTMLInputElement>("input[type=file]")[1];
   await act(async () => {
     fireEvent.change(input, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
@@ -99,6 +102,7 @@ beforeEach(() => {
   globalThis.URL.createObjectURL = () => "blob:x";
   globalThis.URL.revokeObjectURL = () => {};
   m.inSeason = true;
+  m.native = false;
   m.nearestField.mockReset().mockResolvedValue(field);
   m.fetchFinds.mockReset().mockResolvedValue(found(["crocus", "iris", "lily", "dahlia"]));
   m.recordFind.mockReset().mockResolvedValue(true);
@@ -179,12 +183,48 @@ describe("FlowerScanSheet", () => {
     expect(screen.getByText("scan.report_title:Veld bij Lisse")).toBeTruthy();
   });
 
-  it("maakt en deelt de deelkaart", async () => {
+  it("tekent de deelkaart vooraf, zodat de tik direct het deelmenu opent", async () => {
     await scanWith(tulip);
-    await act(async () => { fireEvent.click(screen.getByText("scan.share")); });
     expect(m.drawShareCard).toHaveBeenCalledWith(expect.any(File), expect.objectContaining({
       name: "flower.tulip", place: "Veld bij Lisse",
     }));
-    expect(m.shareOrDownload).toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getByText("scan.share")); });
+    expect(m.drawShareCard).toHaveBeenCalledTimes(1);
+    expect(m.shareOrDownload).toHaveBeenCalledWith(expect.any(Blob), "tulipday-tulip.jpg", "flower.tulip", { allowDownload: true });
+  });
+
+  it("geeft in de app een melding als delen niet kan, op het web na downloaden", async () => {
+    m.native = true;
+    m.shareOrDownload.mockResolvedValue("unsupported");
+    const first = await scanWith(tulip);
+    await act(async () => { fireEvent.click(screen.getByText("scan.share")); });
+    expect(m.shareOrDownload).toHaveBeenLastCalledWith(expect.any(Blob), expect.any(String), expect.any(String), { allowDownload: false });
+    expect(m.toast.info).toHaveBeenCalledWith("scan.share_unavailable");
+    first.unmount();
+    m.native = false;
+    m.shareOrDownload.mockResolvedValue("downloaded");
+    await scanWith(tulip);
+    await act(async () => { fireEvent.click(screen.getByText("scan.share")); });
+    expect(m.toast.success).toHaveBeenCalledWith("scan.share_downloaded");
+  });
+
+  it("slaat op maar toont geen teller of mijlpaal als de verzameling niet te laden is", async () => {
+    m.fetchFinds.mockResolvedValue(null);
+    await scanWith(tulip);
+    expect(m.recordFind).toHaveBeenCalled();
+    expect(screen.queryByText(/scan\.collection_/)).toBeNull();
+    expect(m.toast.success).not.toHaveBeenCalled();
+  });
+
+  it("meldt een opgeslagen vondst, ook als de sheet al dicht is", async () => {
+    let finishRecord: (ok: boolean) => void = () => {};
+    m.recordFind.mockReturnValue(new Promise<boolean>((r) => { finishRecord = r; }));
+    const onCollected = vi.fn();
+    const view = await scanWith(tulip, onCollected);
+    view.rerender(<FlowerScanSheet open={false} onClose={() => {}} onCollected={onCollected} />);
+    await act(async () => { finishRecord(true); });
+    expect(onCollected).toHaveBeenCalled();
+    expect(m.saveFindPhoto).toHaveBeenCalledWith("tulip", expect.any(File));
+    expect(m.toast.success).not.toHaveBeenCalled();
   });
 });

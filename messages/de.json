@@ -1138,6 +1138,9 @@
     "report_near": "Stehst du an einem Feld? Blüte melden",
     "report_none": "Kein Blumenfeld im Umkreis von 200 Metern gefunden.",
     "share": "Teilen",
-    "share_error": "Das Bild konnte nicht erstellt werden."
+    "share_error": "Das Bild konnte nicht erstellt werden.",
+    "collection_error": "Deine Sammlung konnte nicht geladen werden.",
+    "share_downloaded": "Bild in deinen Downloads gespeichert.",
+    "share_unavailable": "Bilder teilen funktioniert hier nicht. Mach stattdessen einen Screenshot deines Fundes."
   }
 }

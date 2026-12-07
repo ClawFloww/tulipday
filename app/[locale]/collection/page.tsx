@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Flower2 } from "lucide-react";
+import { ChevronLeft, Flower2, WifiOff } from "lucide-react";
 import { fetchFinds, findPhotos, summarize } from "@/lib/flowerFinds";
 import { BULB_KEYS, fetchBloomingFields } from "@/lib/flowerScan";
 import { useT } from "@/lib/i18n-context";
 import { CollectionGrid } from "@/components/scan/CollectionGrid";
 import { FlowerScanSheet } from "@/components/scan/FlowerScanSheet";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Collection } from "@/lib/flowerFinds";
@@ -20,9 +21,13 @@ export default function CollectionPage() {
   const [photos, setPhotos] = useState<Partial<Record<BulbKey, string>>>({});
   const [blooming, setBlooming] = useState<Partial<Record<BulbKey, string>>>({});
   const [scanOpen, setScanOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const next = summarize(await fetchFinds());
+    const finds = await fetchFinds();
+    setFailed(finds === null);
+    if (finds === null) return;
+    const next = summarize(finds);
     setCollection(next);
     setPhotos(findPhotos());
 
@@ -52,7 +57,15 @@ export default function CollectionPage() {
       </header>
 
       <main className="px-4 pt-4">
-        {collection ? (
+        {failed && !collection ? (
+          <EmptyState
+            icon={<WifiOff size={28} aria-hidden />}
+            title={t("scan.collection_error")}
+            tone="error"
+            actionLabel={t("common.retry")}
+            onAction={() => { setFailed(false); void load(); }}
+          />
+        ) : collection ? (
           <CollectionGrid collection={collection} photos={photos} blooming={blooming} onScan={() => setScanOpen(true)} />
         ) : (
           <div className="grid grid-cols-2 gap-3" aria-busy="true">
@@ -61,7 +74,7 @@ export default function CollectionPage() {
         )}
       </main>
 
-      <FlowerScanSheet open={scanOpen} onClose={() => { setScanOpen(false); void load(); }} />
+      <FlowerScanSheet open={scanOpen} onClose={() => setScanOpen(false)} onCollected={() => void load()} />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { Capacitor } from "@capacitor/core";
 import { Camera, ImageIcon, MapPin, Navigation, RotateCcw, SearchX, Share2, Sparkles, WifiOff } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, reportBloom } from "@/lib/bloomStatus";
@@ -82,7 +83,12 @@ function displayNames(result: ScanResult, t: (key: string) => string) {
   };
 }
 
-export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function FlowerScanSheet({ open, onClose, onCollected }: {
+  open: boolean;
+  onClose: () => void;
+  /** Na het opslaan van een vondst in Mijn bloemen (ook als de sheet al dicht is). */
+  onCollected?: () => void;
+}) {
   const { t, locale } = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "pick" });
@@ -92,6 +98,8 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
   const lastFile = useRef<File | null>(null);
   // Elke scan krijgt een nummer; sluiten of een nieuwe scan maakt lopende scans ongeldig.
   const scanId = useRef(0);
+  // Deelkaart wordt vooraf getekend: het deelmenu moet direct na de tik open.
+  const card = useRef<Promise<Blob | null> | null>(null);
 
   // Opnieuw beginnen bij openen en sluiten; voorbeeldfoto opruimen
   useEffect(() => {
@@ -99,6 +107,7 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     setStep({ kind: "pick" });
     setPreview(null);
     setCollected(null);
+    card.current = null;
   }, [open]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -107,6 +116,7 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     const current = () => id === scanId.current;
     lastFile.current = file;
     setCollected(null);
+    card.current = null;
     setPreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     setStep({ kind: "scanning" });
 
@@ -141,17 +151,22 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     ]);
     if (!current()) return;
     setStep({ kind: "result", result, fields, near, located: pos !== undefined, reported: false });
+    card.current = prepareCard(result, near, file);
     void addToCollection(result, near, file, current);
   }
 
   /** Mijn bloemen: opslaan, teller tonen, mijlpaal vieren. Fouten blijven stil. */
   async function addToCollection(result: ScanResult, near: NearField | null, file: File, current: () => boolean) {
-    const before = summarize(await fetchFinds());
-    if (!(await recordFind(result, near?.id ?? null)) || !current()) return;
+    const finds = await fetchFinds();
+    if (!(await recordFind(result, near?.id ?? null))) return;
     const key = result.bulbKey;
+    if (key) void saveFindPhoto(key, file);
+    onCollected?.();
+    // Verzameling niet te laden: wel opgeslagen, maar geen (mogelijk verkeerde) teller of mijlpaal
+    if (!finds || !current()) return;
+    const before = summarize(finds);
     const isNew = key !== null && !before.bulbs[key];
     const count = before.count + (isNew ? 1 : 0);
-    if (key) void saveFindPhoto(key, file);
     setCollected({ count, isNew });
     const milestone = milestoneReached(before.count, count);
     if (milestone) {
@@ -181,19 +196,28 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
     }
   }
 
-  async function handleShare(result: ScanResult, near: NearField | null) {
-    const file = lastFile.current;
-    if (!file || sharing) return;
+  function prepareCard(result: ScanResult, near: NearField | null, file: File): Promise<Blob | null> {
+    const { name, latin } = displayNames(result, t);
+    const date = new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+    return drawShareCard(file, { name, latin, place: near?.title ?? null, date, brand: BRAND }).catch(() => null);
+  }
+
+  async function handleShare(result: ScanResult) {
+    if (sharing) return;
     setSharing(true);
     try {
-      const { name, latin } = displayNames(result, t);
-      const date = new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
-      const card = await drawShareCard(file, { name, latin, place: near?.title ?? null, date, brand: BRAND });
+      const blob = await card.current;
+      if (!blob) {
+        toast.error(t("scan.share_error"));
+        return;
+      }
+      const { name } = displayNames(result, t);
       const slug = (result.bulbKey ?? "bloem").replace(/[^a-z0-9]+/gi, "-");
-      await shareOrDownload(card, `tulipday-${slug}.jpg`, name);
-      track("flower_scan", { result: "share", key: result.bulbKey });
-    } catch {
-      toast.error(t("scan.share_error"));
+      const outcome = await shareOrDownload(blob, `tulipday-${slug}.jpg`, name,
+        { allowDownload: !Capacitor.isNativePlatform() });
+      if (outcome === "downloaded") toast.success(t("scan.share_downloaded"));
+      if (outcome === "unsupported") toast.info(t("scan.share_unavailable"));
+      if (outcome === "shared" || outcome === "downloaded") track("flower_scan", { result: "share", key: result.bulbKey });
     } finally {
       setSharing(false);
     }
@@ -244,7 +268,7 @@ export function FlowerScanSheet({ open, onClose }: { open: boolean; onClose: () 
                 : null
             }
             sharing={sharing}
-            onShare={() => handleShare(step.result, step.near)}
+            onShare={() => handleShare(step.result)}
             onNavigate={navigateTo}
             onAgain={() => setStep({ kind: "pick" })}
           />

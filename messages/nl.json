@@ -1138,6 +1138,9 @@
     "report_near": "Sta je bij een veld? Meld de bloei",
     "report_none": "Geen bloemenveld binnen 200 meter gevonden.",
     "share": "Delen",
-    "share_error": "Het plaatje kon niet worden gemaakt."
+    "share_error": "Het plaatje kon niet worden gemaakt.",
+    "collection_error": "Je verzameling kon niet worden geladen.",
+    "share_downloaded": "Plaatje opgeslagen in je downloads.",
+    "share_unavailable": "Delen van een plaatje lukt hier niet. Maak een schermafbeelding van je vondst."
   }
 }

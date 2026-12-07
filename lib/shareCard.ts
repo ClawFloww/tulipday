@@ -80,10 +80,18 @@ export async function drawShareCard(photo: Blob, text: ShareCardText): Promise<B
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("geen afbeelding"))), "image/jpeg", 0.9));
 }
 
-export type ShareOutcome = "shared" | "downloaded" | "cancelled";
+export type ShareOutcome = "shared" | "downloaded" | "cancelled" | "unsupported";
 
-/** Deelmenu met het plaatje; kan dat niet, dan downloaden. */
-export async function shareOrDownload(blob: Blob, fileName: string, title: string): Promise<ShareOutcome> {
+/**
+ * Deelmenu met het plaatje; kan dat niet, dan downloaden. In de app (webview)
+ * werkt downloaden niet betrouwbaar: geef dan allowDownload: false → "unsupported".
+ */
+export async function shareOrDownload(
+  blob: Blob,
+  fileName: string,
+  title: string,
+  { allowDownload = true }: { allowDownload?: boolean } = {},
+): Promise<ShareOutcome> {
   const file = new File([blob], fileName, { type: blob.type || "image/jpeg" });
   if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
     try {
@@ -94,6 +102,7 @@ export async function shareOrDownload(blob: Blob, fileName: string, title: strin
       // Andere fout (bijv. niet toegestaan): val terug op downloaden
     }
   }
+  if (!allowDownload) return "unsupported";
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

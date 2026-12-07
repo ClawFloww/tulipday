@@ -58,4 +58,11 @@ describe("shareOrDownload", () => {
     stubShare(true, () => Promise.reject(new DOMException("nee", "NotAllowedError")));
     expect(await shareOrDownload(blob, "tulp.jpg", "Tulp")).toBe("downloaded");
   });
+
+  it("downloadt niet in de app (webview) maar meldt dat delen niet kan", async () => {
+    expect(await shareOrDownload(blob, "tulp.jpg", "Tulp", { allowDownload: false })).toBe("unsupported");
+    stubShare(true, () => Promise.reject(new DOMException("nee", "NotAllowedError")));
+    expect(await shareOrDownload(blob, "tulp.jpg", "Tulp", { allowDownload: false })).toBe("unsupported");
+    expect(click).not.toHaveBeenCalled();
+  });
 });

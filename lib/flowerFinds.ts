@@ -69,21 +69,21 @@ export async function recordFind(result: ScanResult, locationId: string | null):
   }
 }
 
-/** Eigen vondsten, oudste eerst; [] bij een fout. */
-export async function fetchFinds(): Promise<FlowerFind[]> {
+/** Eigen vondsten, oudste eerst; null als laden mislukt (niet te verwarren met "nog niets"). */
+export async function fetchFinds(): Promise<FlowerFind[] | null> {
   try {
     const userId = await ensureUser();
-    if (!userId) return [];
+    if (!userId) return null;
     const { data, error } = await supabase
       .from("flower_finds")
       .select("bulb_key, common_name, location_id, found_at")
       .eq("user_id", userId)
       .order("found_at", { ascending: true });
-    if (error || !data) return [];
+    if (error || !data) return null;
     return (data as { bulb_key: BulbKey | null; common_name: string; location_id: string | null; found_at: string }[])
       .map((r) => ({ bulbKey: r.bulb_key, commonName: r.common_name, locationId: r.location_id, foundAt: r.found_at }));
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -96,6 +96,15 @@ export function findPhotos(): Partial<Record<BulbKey, string>> {
     return parsed && typeof parsed === "object" ? (parsed as Partial<Record<BulbKey, string>>) : {};
   } catch {
     return {};
+  }
+}
+
+/** Wist de miniaturen (uitloggen of account verwijderen). */
+export function clearFindPhotos(): void {
+  try {
+    localStorage.removeItem(PHOTOS_KEY);
+  } catch {
+    // Opslag niet beschikbaar: niets te wissen
   }
 }
 

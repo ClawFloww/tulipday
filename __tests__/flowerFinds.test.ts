@@ -9,14 +9,20 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
 
 const insert = vi.hoisted(() => vi.fn());
+const select = vi.hoisted(() => vi.fn());
 const ensureUser = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/supabase", () => ({
-  supabase: { from: () => ({ insert }) },
+  supabase: {
+    from: () => ({
+      insert,
+      select: () => ({ eq: () => ({ order: select }) }),
+    }),
+  },
 }));
 vi.mock("@/lib/auth", () => ({ ensureUser }));
 
-import { findPhotos, milestoneReached, recordFind, summarize } from "@/lib/flowerFinds";
+import { clearFindPhotos, fetchFinds, findPhotos, milestoneReached, recordFind, summarize } from "@/lib/flowerFinds";
 import type { FlowerFind } from "@/lib/flowerFinds";
 import type { ScanResult } from "@/lib/flowerScan";
 
@@ -87,7 +93,31 @@ describe("recordFind", () => {
   });
 });
 
+describe("fetchFinds", () => {
+  it("geeft null (niet: lege verzameling) als laden mislukt", async () => {
+    select.mockResolvedValueOnce({ data: null, error: { message: "offline" } });
+    expect(await fetchFinds()).toBeNull();
+    select.mockRejectedValueOnce(new Error("offline"));
+    expect(await fetchFinds()).toBeNull();
+    ensureUser.mockResolvedValueOnce(null);
+    expect(await fetchFinds()).toBeNull();
+  });
+
+  it("zet rijen om naar vondsten", async () => {
+    select.mockResolvedValueOnce({
+      data: [{ bulb_key: "tulip", common_name: "Tulp", location_id: null, found_at: "2027-04-01" }], error: null,
+    });
+    expect(await fetchFinds()).toEqual([{ bulbKey: "tulip", commonName: "Tulp", locationId: null, foundAt: "2027-04-01" }]);
+  });
+});
+
 describe("findPhotos", () => {
+  it("wist de miniaturen (bij uitloggen of account verwijderen)", () => {
+    localStorage.setItem("tulipday_find_photos", JSON.stringify({ tulip: "data:x" }));
+    clearFindPhotos();
+    expect(findPhotos()).toEqual({});
+  });
+
   it("geeft een leeg object bij kapotte opslag", () => {
     localStorage.setItem("tulipday_find_photos", "{kapot");
     expect(findPhotos()).toEqual({});

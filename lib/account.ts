@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { resetUserCache } from "@/lib/auth";
+import { clearFindPhotos } from "@/lib/flowerFinds";
 import { apiUrl, IS_NATIVE_BUILD } from "@/lib/links";
 import { refreshPremium } from "@/lib/premium";
 import { supabase } from "@/lib/supabase";
@@ -149,6 +150,7 @@ async function afterSignIn(anonToken: string | null): Promise<void> {
 function afterSessionEnded(): void {
   resetUserCache();
   localStorage.removeItem("tulipday_premium_season");
+  clearFindPhotos();
 }
 
 async function sha256Hex(input: string): Promise<string> {

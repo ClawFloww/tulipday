@@ -1138,6 +1138,9 @@
     "report_near": "Près d'un champ ? Signalez la floraison",
     "report_none": "Aucun champ de fleurs trouvé à moins de 200 mètres.",
     "share": "Partager",
-    "share_error": "L'image n'a pas pu être créée."
+    "share_error": "L'image n'a pas pu être créée.",
+    "collection_error": "Votre collection n'a pas pu être chargée.",
+    "share_downloaded": "Image enregistrée dans vos téléchargements.",
+    "share_unavailable": "Le partage d'image ne fonctionne pas ici. Faites plutôt une capture d'écran de votre trouvaille."
   }
 }
