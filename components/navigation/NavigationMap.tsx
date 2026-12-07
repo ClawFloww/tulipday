@@ -11,7 +11,7 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { MAP_STYLE_SATELLITE, MAP_STYLE_STREETS } from "@/lib/mapStyle";
+import { MAP_STYLE, MAP_STYLE_SATELLITE, MAP_STYLE_STREETS } from "@/lib/mapStyle";
 import { addRouteLayers, setRouteLines } from "@/lib/mapLayers";
 import { addMapIcons, CATEGORY_COLOR, categoryIconId, ICON_FINISH } from "@/lib/mapIcons";
 import { angleDiff, bearingAt, distanceM, pointAt, type LngLat, type NavLine } from "@/lib/navigation/geometry";
@@ -203,6 +203,17 @@ export default function NavigationMap({
     map.on("style.load", () => {
       if (!map.getSource(ROUTES_SRC)) setupLayers(map);
       pushData(map);
+    });
+
+    // Weigert MapTiler (key, domein of quotum), dan de gewone kaart; anders
+    // blijft alleen de lege achtergrond over
+    let fellBack = false;
+    map.on("error", (e: { error?: { url?: unknown; status?: unknown } }) => {
+      const url = e.error?.url;
+      if (fellBack || typeof url !== "string" || !url.includes("api.maptiler.com")) return;
+      if (e.error?.status === 404) return; // ontbrekende tegel, geen weigering
+      fellBack = true;
+      map.setStyle(MAP_STYLE);
     });
 
     // Handmatig schuiven, zoomen of draaien → camera loslaten
