@@ -4,7 +4,7 @@
 
 import { ensureUser } from "@/lib/auth";
 import { BLOOM_RANK, isBloomStatus } from "@/lib/bloomStatus";
-import { distanceKm } from "@/lib/geo";
+import { distanceKm, distanceM } from "@/lib/geo";
 import { apiUrl } from "@/lib/links";
 import { flowerKeysOf } from "@/lib/routeLabels";
 import { supabase } from "@/lib/supabase";
@@ -178,4 +178,28 @@ export async function fetchBloomingFields(
     : fields.sort((a, b) => BLOOM_RANK[a.bloom_status] - BLOOM_RANK[b.bloom_status]);
 
   return sorted.slice(0, MAX_FIELDS);
+}
+
+// ─── Het veld waar je staat ─────────────────────────────────────────────────
+
+/** Binnen deze afstand "sta je bij" een bloemenveld. */
+export const NEAR_FIELD_M = 200;
+
+export type NearField = { id: string; title: string; distanceM: number };
+
+/** Het dichtstbijzijnde actieve bloemenveld binnen NEAR_FIELD_M, of null. */
+export async function nearestField(pos: { lat: number; lng: number }): Promise<NearField | null> {
+  const { data, error } = await supabase
+    .from("locations")
+    .select("id, title, latitude, longitude")
+    .eq("is_active", true)
+    .eq("category", "flower_field");
+  if (error || !data) return null;
+
+  let best: NearField | null = null;
+  for (const r of data as { id: string; title: string; latitude: number; longitude: number }[]) {
+    const d = distanceM(pos.lat, pos.lng, r.latitude, r.longitude);
+    if (d <= NEAR_FIELD_M && (!best || d < best.distanceM)) best = { id: r.id, title: r.title, distanceM: d };
+  }
+  return best;
 }

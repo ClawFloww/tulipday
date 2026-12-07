@@ -9,12 +9,15 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
 
 const rows: unknown[] = [];
+const query = vi.hoisted(() => ({ eqs: [] as [string, unknown][], error: null as unknown }));
 
 vi.mock("@/lib/supabase", () => {
   const chain = {
     select: () => chain,
-    eq: () => chain,
+    eq: (col: string, val: unknown) => { query.eqs.push([col, val]); return chain; },
     not: () => Promise.resolve({ data: rows, error: null }),
+    then: (resolve: (v: unknown) => void) =>
+      resolve(query.error ? { data: null, error: query.error } : { data: rows, error: null }),
   };
   return {
     supabase: {
@@ -27,7 +30,7 @@ vi.mock("@/lib/auth", () => ({ ensureUser: () => Promise.resolve("u1") }));
 const compress = vi.hoisted(() => vi.fn());
 vi.mock("browser-image-compression", () => ({ default: compress }));
 
-import { fetchBloomingFields, scanFlower } from "@/lib/flowerScan";
+import { fetchBloomingFields, nearestField, scanFlower } from "@/lib/flowerScan";
 
 const photo = new File(["img"], "bloem.heic", { type: "image/heic" });
 const result = {
@@ -39,6 +42,8 @@ let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   rows.length = 0;
+  query.eqs.length = 0;
+  query.error = null;
   compress.mockReset().mockResolvedValue(new File(["jpeg"], "x.jpg", { type: "image/jpeg" }));
   fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(result), { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
@@ -109,5 +114,33 @@ describe("fetchBloomingFields", () => {
     );
     const fields = await fetchBloomingFields("tulip", { lat: 52.27, lng: 4.55 });
     expect(fields.map((f) => f.id)).toEqual(["dichtbij", "midden", "ver"]);
+  });
+});
+
+describe("nearestField", () => {
+  const here = { lat: 52.27, lng: 4.55 };
+  // ~0,0009° breedte ≈ 100 m
+  const at = (id: string, metersNorth: number) =>
+    ({ id, title: `Veld ${id}`, latitude: here.lat + metersNorth / 111_000, longitude: here.lng });
+
+  it("kiest van de velden binnen 200 m het dichtstbijzijnde", async () => {
+    rows.push(at("b", 190), at("a", 150));
+    expect(await nearestField(here)).toMatchObject({ id: "a", title: "Veld a" });
+  });
+
+  it("geeft null als het dichtste veld verder dan 200 m ligt", async () => {
+    rows.push(at("ver", 250));
+    expect(await nearestField(here)).toBeNull();
+  });
+
+  it("geeft null bij een fout van de database", async () => {
+    query.error = { message: "kapot" };
+    rows.push(at("a", 10));
+    expect(await nearestField(here)).toBeNull();
+  });
+
+  it("zoekt alleen actieve bloemenvelden", async () => {
+    await nearestField(here);
+    expect(query.eqs).toEqual(expect.arrayContaining([["is_active", true], ["category", "flower_field"]]));
   });
 });
