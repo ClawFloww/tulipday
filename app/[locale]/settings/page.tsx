@@ -256,6 +256,12 @@ export default function SettingsPage() {
           accent="text-primary"
           onClick={() => router.push(`/${locale}/saved`)}
         />
+        <SettingsRow
+          icon={<Flower2 size={18} />}
+          label={t("scan.collection_title")}
+          accent="text-primary"
+          onClick={() => router.push(`/${locale}/collection`)}
+        />
 
         {CAN_BUY_PREMIUM && (
           <>

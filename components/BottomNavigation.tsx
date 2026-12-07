@@ -32,6 +32,7 @@ const SUBPAGE_TABS: Record<string, TabId> = {
   account: "profile",
   premium: "profile",
   saved:   "profile",
+  collection: "profile",
 };
 
 // Welke tab is actief op basis van URL
