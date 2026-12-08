@@ -3,8 +3,7 @@
 // Compacte promo-banner bovenaan de home-pagina voor niet-premium gebruikers.
 // Eén knop "Dagpas"; tikken klapt hem uit tot de keuze tussen dagpas en
 // seizoenspas, die elk naar /premium linken (de dagpas met ?pass=day, zodat die
-// al gekozen is). Buiten het seizoen staat bij de dagpas dat hij alleen in het
-// bloeiseizoen te koop is. Verbergt zichzelf zodra de gebruiker premium heeft.
+// al gekozen is). Verbergt zichzelf zodra de gebruiker premium heeft.
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
@@ -22,7 +21,7 @@ import {
   SEASON_PASS_PRICE,
   CAN_BUY_PREMIUM,
 } from "@/lib/premium";
-import { fetchActiveSeason, isWithinSeason, type Season } from "@/lib/season";
+import { fetchActiveSeason, type Season } from "@/lib/season";
 
 interface Props {
   locale: string;
@@ -48,8 +47,6 @@ export function PremiumPromoBanner({ locale }: Props) {
 
   if (premium || !CAN_BUY_PREMIUM) return null;
 
-  // De dagpas is alleen te koop binnen het seizoen (de server controleert het ook)
-  const dayPassAvailable = !!season && isWithinSeason(season);
   const year = season?.year ?? CURRENT_SEASON_YEAR;
 
   return (
@@ -93,7 +90,7 @@ export function PremiumPromoBanner({ locale }: Props) {
                       {t("premium.day_pass_label")} · {formatPriceEur(DAY_PASS_PRICE)}
                     </span>
                     <span className="block text-caption opacity-90 mt-0.5">
-                      {t(dayPassAvailable ? "premium.day_pass_valid" : "premium.day_pass_off_season")}
+                      {t("premium.day_pass_valid")}
                     </span>
                   </span>
                   <ChevronRight size={16} className="flex-shrink-0" aria-hidden />

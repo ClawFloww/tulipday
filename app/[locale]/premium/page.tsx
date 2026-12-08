@@ -20,7 +20,7 @@ import {
   formatPriceEur,
   type PassType,
 } from "@/lib/premium";
-import { fetchActiveSeason, isWithinSeason, type Season } from "@/lib/season";
+import { fetchActiveSeason, type Season } from "@/lib/season";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 
@@ -58,19 +58,15 @@ export default function PremiumPage() {
   useEffect(() => {
     setPremium(isPremium());
     refreshPremium().then(setPremium);
-    fetchActiveSeason(supabase).then((s) => {
-      setSeason(s);
-      // Vanaf de dagpas-knop op home (?pass=day): dagpas voorselecteren als die te koop is
-      if (s && isWithinSeason(s) && new URLSearchParams(window.location.search).get("pass") === "day") setPass("day");
-    });
+    fetchActiveSeason(supabase).then(setSeason);
+    // Vanaf de dagpas-knop op home (?pass=day): dagpas voorselecteren
+    if (new URLSearchParams(window.location.search).get("pass") === "day") setPass("day");
   }, []);
 
   const year = season?.year ?? CURRENT_SEASON_YEAR;
-  // Een dagpas is alleen te koop in het seizoen (de server controleert het ook)
-  const dayPassAvailable = !!season && isWithinSeason(season);
   const PASS_OPTIONS: { id: PassType; label: string; disabled: boolean }[] = [
     { id: "season", label: t("premium.season_pass_label", { year }), disabled: false },
-    { id: "day",    label: t("premium.day_pass_label"),              disabled: !dayPassAvailable },
+    { id: "day",    label: t("premium.day_pass_label"),              disabled: false },
   ];
 
   async function handleCheckout() {
@@ -161,9 +157,6 @@ export default function PremiumPage() {
                 </button>
               ))}
             </div>
-          )}
-          {!premium && !dayPassAvailable && (
-            <p className="relative -mt-2 mb-4 text-caption text-white/70">{t("premium.day_pass_off_season")}</p>
           )}
 
           <div className="relative flex items-start justify-between mb-4 gap-3">

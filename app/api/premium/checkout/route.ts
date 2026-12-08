@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { fetchActiveSeason, isWithinSeason } from "@/lib/season";
+import { fetchActiveSeason } from "@/lib/season";
 import { bearerToken, getUserFromToken } from "@/lib/supabase-server-auth";
 
 // Prijs staat server-side vast; de client kiest alleen het soort pas
@@ -26,8 +26,6 @@ export async function POST(req: NextRequest) {
   const priceId = process.env[PRICE_ENV[pass]];
   const season  = await fetchActiveSeason(admin);
   if (!priceId || !season) return NextResponse.json({ error: "Pass not configured" }, { status: 503 });
-  // Een dagpas heeft alleen zin in het seizoen
-  if (pass === "day" && !isWithinSeason(season)) return NextResponse.json({ error: "Day pass off season" }, { status: 400 });
   const origin = req.headers.get("origin") ?? "https://tulipday.online";
 
   // Digitale inhoud die meteen geleverd wordt: zonder uitdrukkelijke toestemming
