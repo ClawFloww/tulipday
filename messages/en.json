@@ -347,7 +347,8 @@
     "start_route": "Start route",
     "sights_title": "Sights along the way",
     "sights_count": "{count} places along this route",
-    "source": "source"
+    "source": "source",
+    "partners_along": "Partners along the route"
   },
   "saved_page": {
     "tab_custom": "Custom",
@@ -952,6 +953,28 @@
       "empty_title": "No visitors measured yet",
       "empty": "Your figures will appear here once the bloom starts.",
       "load_error": "Your figures could not be loaded"
+    },
+    "package": {
+      "title": "Your package",
+      "tier_basis": "Basic",
+      "tier_plus": "Plus",
+      "tier_premium": "Premium",
+      "status_active": "Active",
+      "status_unpaid": "Awaiting payment",
+      "status_upcoming": "Starts on {date}",
+      "status_expired": "Expired",
+      "period": "{from} to {to}",
+      "none": "You don't have a package for this season yet.",
+      "none_hint": "Want to stand out in the app? Email {email}.",
+      "includes_basis": "Listing with photos, opening hours and link, plus your figures in this portal.",
+      "includes_plus": "Listing, plus featured in the swipe cards and along routes within 500 metres.",
+      "includes_premium": "Everything in Plus, top of your category and your own offer.",
+      "offer_title": "Your offer",
+      "offer_intro": "Visitors see this text on your location page and on the map.",
+      "offer_placeholder": "E.g. 10% off with TulipDay",
+      "offer_save": "Save offer",
+      "offer_saved": "Offer saved",
+      "offer_error": "Saving failed. Please try again."
     }
   },
   "corso": {
@@ -1168,5 +1191,9 @@
     "collection_error": "Your collection could not be loaded.",
     "share_downloaded": "Image saved to your downloads.",
     "share_unavailable": "Sharing an image doesn't work here. Take a screenshot of your find instead."
+  },
+  "partner": {
+    "label": "Partner",
+    "offer_title": "Offer"
   }
 }

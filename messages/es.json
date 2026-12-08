@@ -347,7 +347,8 @@
     "start_route": "Iniciar ruta",
     "sights_title": "Lugares de interés en el camino",
     "sights_count": "{count} lugares a lo largo de esta ruta",
-    "source": "fuente"
+    "source": "fuente",
+    "partners_along": "Socios a lo largo de la ruta"
   },
   "saved_page": {
     "tab_custom": "Propias",
@@ -952,6 +953,28 @@
       "empty_title": "Aún no se han medido visitantes",
       "empty": "Tus cifras aparecerán aquí cuando empiece la floración.",
       "load_error": "No se pudieron cargar tus cifras"
+    },
+    "package": {
+      "title": "Tu paquete",
+      "tier_basis": "Básico",
+      "tier_plus": "Plus",
+      "tier_premium": "Premium",
+      "status_active": "Activo",
+      "status_unpaid": "Pendiente de pago",
+      "status_upcoming": "Empieza el {date}",
+      "status_expired": "Caducado",
+      "period": "Del {from} al {to}",
+      "none": "Todavía no tienes un paquete para esta temporada.",
+      "none_hint": "¿Quieres destacar en la app? Escribe a {email}.",
+      "includes_basis": "Ficha con fotos, horario y enlace, y tus cifras en este portal.",
+      "includes_plus": "Ficha, además destacada en las tarjetas para deslizar y en rutas a menos de 500 metros.",
+      "includes_premium": "Todo lo de Plus, primero en tu categoría y una oferta propia.",
+      "offer_title": "Tu oferta",
+      "offer_intro": "Los visitantes ven este texto en la página de tu ubicación y en el mapa.",
+      "offer_placeholder": "P. ej. 10 % de descuento con TulipDay",
+      "offer_save": "Guardar oferta",
+      "offer_saved": "Oferta guardada",
+      "offer_error": "No se pudo guardar. Inténtalo de nuevo."
     }
   },
   "corso": {
@@ -1168,5 +1191,9 @@
     "collection_error": "No se ha podido cargar tu colección.",
     "share_downloaded": "Imagen guardada en tus descargas.",
     "share_unavailable": "Aquí no se pueden compartir imágenes. Haz una captura de pantalla de tu hallazgo."
+  },
+  "partner": {
+    "label": "Socio",
+    "offer_title": "Oferta"
   }
 }

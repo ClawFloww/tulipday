@@ -13,6 +13,7 @@ import type {
   CurrentBloomStatus,
   CurrentOperationalStatus,
   OperationalStatus,
+  PartnerPackage,
   PartnerStatsDay,
 } from "./types";
 
@@ -103,4 +104,27 @@ export async function getPartnerStats(partnerId: string, from: string, to: strin
     routes_started: Number(r.routes_started),
     shown_on_route: Number(r.shown_on_route),
   }));
+}
+
+/** Pakketten van de eigen partner (RLS), nieuwste looptijd eerst; null bij een fout. */
+export async function getPartnerPackages(partnerId: string): Promise<PartnerPackage[] | null> {
+  const { data, error } = await supabase
+    .from("partner_subscriptions")
+    .select("tier, paid_at, starts_at, ends_at")
+    .eq("partner_id", partnerId)
+    .order("starts_at", { ascending: false });
+  if (error) return null;
+  return (data ?? []) as PartnerPackage[];
+}
+
+/** Slaat de aanbieding op via de route handler (alleen met actief Premium-pakket). */
+export async function savePartnerOffer(partnerId: string, offer: string): Promise<boolean> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return false;
+  const res = await fetch("/api/partner/offer", {
+    method:  "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+    body:    JSON.stringify({ partnerId, offer }),
+  }).catch(() => null);
+  return !!res?.ok;
 }

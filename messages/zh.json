@@ -347,7 +347,8 @@
     "start_route": "开始路线",
     "sights_title": "沿途景点",
     "sights_count": "沿线 {count} 个地点",
-    "source": "来源"
+    "source": "来源",
+    "partners_along": "路线沿途的合作伙伴"
   },
   "saved_page": {
     "tab_custom": "自定义",
@@ -952,6 +953,28 @@
       "empty_title": "尚未统计到访客",
       "empty": "花期开始后，你的数据会显示在这里。",
       "load_error": "无法加载你的数据"
+    },
+    "package": {
+      "title": "你的套餐",
+      "tier_basis": "基础版",
+      "tier_plus": "Plus",
+      "tier_premium": "Premium",
+      "status_active": "生效中",
+      "status_unpaid": "等待付款",
+      "status_upcoming": "{date}开始",
+      "status_expired": "已过期",
+      "period": "{from}至{to}",
+      "none": "你本季还没有套餐。",
+      "none_hint": "想在应用中更显眼？请发邮件至 {email}。",
+      "includes_basis": "带照片、营业时间和链接的展示，以及本门户中的数据。",
+      "includes_plus": "展示，并在滑动卡片中和 500 米内的路线沿途重点推荐。",
+      "includes_premium": "包含 Plus 的全部内容，在所属类别中置顶，并可发布专属优惠。",
+      "offer_title": "你的优惠",
+      "offer_intro": "游客会在你的地点页面和地图上看到这段文字。",
+      "offer_placeholder": "例如：凭 TulipDay 享 9 折",
+      "offer_save": "保存优惠",
+      "offer_saved": "优惠已保存",
+      "offer_error": "保存失败，请重试。"
     }
   },
   "corso": {
@@ -1168,5 +1191,9 @@
     "collection_error": "无法加载你的收藏。",
     "share_downloaded": "图片已保存到下载。",
     "share_unavailable": "这里无法分享图片，请截屏保存你的发现。"
+  },
+  "partner": {
+    "label": "合作伙伴",
+    "offer_title": "优惠"
   }
 }

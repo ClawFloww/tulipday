@@ -21,6 +21,7 @@ import { StatusBadge } from "@/components/partner/StatusBadge";
 import { OperationalUpdateForm } from "@/components/partner/OperationalUpdateForm";
 import { BloomUpdateForm } from "@/components/partner/BloomUpdateForm";
 import { PartnerStatsSection } from "@/components/partner/PartnerStatsSection";
+import { PackageSection } from "@/components/partner/PackageSection";
 import type { CurrentBloomStatus, CurrentOperationalStatus, PartnerSession } from "@/lib/partner/types";
 
 const CONTACT_EMAIL = "hello@tulipday.online";
@@ -142,6 +143,9 @@ export function DashboardClient({ session }: Props) {
         {!canReport && (
           <p className="text-label font-normal text-ink-3 text-center mt-3">{t("partner_portal.off_season")}</p>
         )}
+
+        {/* Pakket, looptijd en (Premium) de aanbieding */}
+        <PackageSection partnerId={session.partner.id} initialOffer={session.partner.offer_text} />
 
         {/* Anonieme tellingen over alle locaties van deze partner */}
         <PartnerStatsSection partnerId={session.partner.id} />

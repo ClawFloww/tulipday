@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft, Bike, Car, Footprints, Camera, Users, Clock, MapPin, Heart, ChevronRight, MapPinOff } from "lucide-react";
@@ -11,11 +11,13 @@ import { formatDuration } from "@/lib/routeLabels";
 import { locationPath, resolveParam } from "@/lib/links";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { CATEGORY_COLOR } from "@/lib/mapIcons";
+import { isHighlighted, loadPartnerListings } from "@/lib/partnerListings";
 import { RouteInteractiveMap, type MapLocation } from "@/components/map/RouteInteractiveMap";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
+import { PartnerBadge } from "@/components/ui/PartnerBadge";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -49,6 +51,9 @@ function ptSegDistKm(
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/** Plus- en Premium-partners tonen we tot 500 m van de route. */
+const PARTNER_ROUTE_KM = 0.5;
+
 // Controleer of een locatie binnen maxKm van de routelijn ligt
 function isNearRoute(loc: MapLocation, routePts: [number, number][], maxKm: number): boolean {
   for (let i = 0; i < routePts.length - 1; i++) {
@@ -80,6 +85,8 @@ export default function RouteDetailClient() {
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const closeLocation = useCallback(() => setSelectedLocation(null), []);
   const [nearbyLocations,  setNearbyLocations] = useState<MapLocation[]>([]);
+  const [partnerLocations, setPartnerLocations] = useState<MapLocation[]>([]);
+  const mapLocations = useMemo(() => [...nearbyLocations, ...partnerLocations], [nearbyLocations, partnerLocations]);
 
   const fallback = "/images/route-fallback.jpg";
 
@@ -124,6 +131,19 @@ export default function RouteDetailClient() {
           ? candidates.filter((loc) => isNearRoute(loc, routePts, 0.05))
           : candidates;
         setNearbyLocations(nearby);
+
+        // Partners met Plus/Premium binnen 500 m van de lijn (niet al hierboven)
+        const listings = await loadPartnerListings();
+        const partnerIds = Array.from(listings).filter(([, l]) => isHighlighted(l)).map(([id]) => id)
+          .filter((id) => !nearby.some((n) => n.id === id));
+        if (partnerIds.length > 0 && routePts.length > 1) {
+          const { data: plocs } = await supabase
+            .from("locations")
+            .select("id, title, category, latitude, longitude, short_description, image_url, image_credit_name, image_credit_url, slug, address, bloom_status")
+            .eq("is_active", true)
+            .in("id", partnerIds);
+          setPartnerLocations(((plocs as MapLocation[]) ?? []).filter((loc) => isNearRoute(loc, routePts, PARTNER_ROUTE_KM)));
+        }
       }
 
       setLoading(false);
@@ -165,6 +185,62 @@ export default function RouteDetailClient() {
   const canNavigate =
     stops.some((s) => s.locations.latitude) ||
     (route?.geometry_points != null && route.geometry_points.length > 1);
+
+  // Kaartje voor een plek langs de route (bezienswaardigheid of partner)
+  const renderNearby = (loc: MapLocation, partner: boolean) => (
+    <button
+      key={loc.id}
+      onClick={() => setSelectedLocation(loc)}
+      className="w-full flex items-stretch gap-3 rounded-2xl overflow-hidden text-left shadow-sm active:scale-[0.98] transition-transform bg-surface-2 border border-line"
+    >
+      {/* Foto */}
+      <div className="w-24 flex-shrink-0 relative bg-surface-3">
+        {loc.image_url ? (
+          <Image
+            src={loc.image_url}
+            alt={loc.title}
+            fill
+            className="object-cover"
+            sizes="96px"
+          />
+        ) : (
+          <div
+            className="absolute inset-0 flex items-center justify-center"
+            style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking, opacity: 0.15 }}
+          />
+        )}
+        {/* Categorie-kleurstreep links */}
+        <div
+          className="absolute left-0 top-0 bottom-0 w-1"
+          style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking }}
+        />
+      </div>
+
+      {/* Info */}
+      <div className="flex-1 min-w-0 py-3 pr-3">
+        <span
+          className="inline-block text-caption font-bold px-2 py-0.5 rounded-full mb-1.5 text-on-primary"
+          style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking }}
+        >
+          {t(`category.${loc.category}`)}
+        </span>
+        {partner && <PartnerBadge className="mb-1.5 ml-1.5" />}
+        <p className="text-body font-bold leading-snug line-clamp-1 text-ink">
+          {loc.title}
+        </p>
+        {loc.short_description && (
+          <p className="text-label font-normal leading-relaxed mt-0.5 line-clamp-2 text-ink-3">
+            {loc.short_description}
+          </p>
+        )}
+      </div>
+
+      {/* Pijl */}
+      <div className="flex items-center pr-3 flex-shrink-0 text-ink-3">
+        <ChevronRight size={16} />
+      </div>
+    </button>
+  );
 
   if (loading) {
     return (
@@ -266,7 +342,7 @@ export default function RouteDetailClient() {
           points={route.geometry_points}
           stops={stops}
           routeType={route.route_type}
-          locations={nearbyLocations}
+          locations={mapLocations}
           onLocationSelect={setSelectedLocation}
         />
 
@@ -306,60 +382,17 @@ export default function RouteDetailClient() {
               {t("route_detail.sights_count", { count: nearbyLocations.length })}
             </p>
             <div className="space-y-3">
-              {nearbyLocations.map((loc) => (
-                <button
-                  key={loc.id}
-                  onClick={() => setSelectedLocation(loc)}
-                  className="w-full flex items-stretch gap-3 rounded-2xl overflow-hidden text-left shadow-sm active:scale-[0.98] transition-transform bg-surface-2 border border-line"
-                  
-                >
-                  {/* Foto */}
-                  <div className="w-24 flex-shrink-0 relative bg-surface-3">
-                    {loc.image_url ? (
-                      <Image
-                        src={loc.image_url}
-                        alt={loc.title}
-                        fill
-                        className="object-cover"
-                        sizes="96px"
-                      />
-                    ) : (
-                      <div
-                        className="absolute inset-0 flex items-center justify-center"
-                        style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking, opacity: 0.15 }}
-                      />
-                    )}
-                    {/* Categorie-kleurstreep links */}
-                    <div
-                      className="absolute left-0 top-0 bottom-0 w-1"
-                      style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking }}
-                    />
-                  </div>
+              {nearbyLocations.map((loc) => renderNearby(loc, false))}
+            </div>
+          </div>
+        )}
 
-                  {/* Info */}
-                  <div className="flex-1 min-w-0 py-3 pr-3">
-                    <span
-                      className="inline-block text-caption font-bold px-2 py-0.5 rounded-full mb-1.5 text-on-primary"
-                      style={{ backgroundColor: CATEGORY_COLOR[loc.category as Category] ?? CATEGORY_COLOR.parking }}
-                    >
-                      {t(`category.${loc.category}`)}
-                    </span>
-                    <p className="text-body font-bold leading-snug line-clamp-1 text-ink">
-                      {loc.title}
-                    </p>
-                    {loc.short_description && (
-                      <p className="text-label font-normal leading-relaxed mt-0.5 line-clamp-2 text-ink-3">
-                        {loc.short_description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Pijl */}
-                  <div className="flex items-center pr-3 flex-shrink-0 text-ink-3">
-                    <ChevronRight size={16} />
-                  </div>
-                </button>
-              ))}
+        {/* Partners binnen 500 m (Plus/Premium) */}
+        {partnerLocations.length > 0 && (
+          <div>
+            <h2 className="text-headline mb-3 text-ink">{t("route_detail.partners_along")}</h2>
+            <div className="space-y-3">
+              {partnerLocations.map((loc) => renderNearby(loc, true))}
             </div>
           </div>
         )}

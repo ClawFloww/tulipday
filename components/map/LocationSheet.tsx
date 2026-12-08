@@ -10,11 +10,14 @@ import { ChevronRight, MapPin, Navigation } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
+import { isHighlighted, usePartnerListings } from "@/lib/partnerListings";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { BloomForecastLine } from "@/components/ui/BloomForecastLine";
 import { Badge } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
+import { PartnerBadge } from "@/components/ui/PartnerBadge";
+import { PartnerOffer } from "@/components/ui/PartnerOffer";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { BloomForecast } from "@/lib/bloomForecast";
 import type { Location } from "@/lib/types";
@@ -43,6 +46,8 @@ export function LocationSheet({
   const isOpen = location?.category === "food" ? isCurrentlyOpen(location.opening_hours) : null;
 
   const locationId = location?.id;
+  const listings = usePartnerListings();
+  const listing = locationId ? listings.get(locationId) : undefined;
   useEffect(() => {
     if (locationId) trackPartnerEvent(locationId, "card_viewed", { source: "map" });
   }, [locationId]);
@@ -67,6 +72,7 @@ export function LocationSheet({
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{t(`category.${location.category}`)}</Badge>
             <BloomBadge status={location.bloom_status} />
+            {isHighlighted(listing) && <PartnerBadge />}
             {isOpen !== null && (
               <Badge tone={isOpen ? "success" : "danger"}>{t(isOpen ? "map.open_now" : "map.closed_now")}</Badge>
             )}
@@ -81,6 +87,8 @@ export function LocationSheet({
               <span className="truncate">{location.address}</span>
             </p>
           )}
+
+          <PartnerOffer listing={listing} />
 
           <div className="flex gap-2">
             {location.latitude != null && location.longitude != null && (

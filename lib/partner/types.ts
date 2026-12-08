@@ -3,6 +3,7 @@
 // componenten in components/partner/*.
 
 import type { BloomStatus } from "@/lib/types";
+import type { PackageTier } from "@/lib/partnerPackages";
 
 export type PartnerCategory =
   | "horeca"
@@ -12,8 +13,6 @@ export type PartnerCategory =
   | "accommodatie"
   | "bollenveld"
   | "evenement";
-
-export type PartnerTier = "free" | "featured" | "premium";
 
 export type OperationalStatus = "open" | "closing_soon" | "closed";
 export type CrowdLevel        = "quiet" | "normal" | "busy" | "full";
@@ -26,7 +25,7 @@ export interface Partner {
   contact_email: string;
   contact_phone: string | null;
   kvk_number:    string | null;
-  tier:          PartnerTier;
+  offer_text:    string | null;
   active:        boolean;
   created_at:    string;
   updated_at:    string;
@@ -129,7 +128,6 @@ export interface AdminPartner {
   contact_email: string;
   contact_phone: string | null;
   kvk_number:    string | null;
-  tier:          PartnerTier;
   active:        boolean;
   created_at:    string;
   locations:     AdminPartnerLocation[];
@@ -144,4 +142,46 @@ export interface AdminPartnerUpdate {
   notes:      string | null;
   created_at: string;
   title:      string;
+}
+
+// ─── Partnerpakketten (admin) ─────────────────────────────────────────────────
+
+export interface AdminPackage {
+  id:               string;
+  partner_id:       string;
+  tier:             PackageTier;
+  list_price_cents: number;
+  discount_percent: number;
+  amount_cents:     number;
+  is_founding:      boolean;
+  paid_at:          string | null;
+  starts_at:        string;
+  ends_at:          string;
+  invoice_ref:      string | null;
+}
+
+export interface AdminPackageData {
+  seasons:  { id: string; year: number; starts_at: string; ends_at: string; is_active: boolean }[];
+  seasonId: string | null;
+  partners: { id: string; name: string; active: boolean }[];
+  packages: AdminPackage[];
+}
+
+export interface AdminPackageInput {
+  partnerId:       string;
+  seasonId:        string;
+  tier:            PackageTier;
+  isFounding:      boolean;
+  discountPercent: number;
+  startsAt:        string;
+  endsAt:          string;
+  invoiceRef:      string | null;
+}
+
+/** Eigen pakket zoals de partner het in het portaal ziet (RLS). */
+export interface PartnerPackage {
+  tier:      PackageTier;
+  paid_at:   string | null;
+  starts_at: string;
+  ends_at:   string;
 }

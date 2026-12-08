@@ -347,7 +347,8 @@
     "start_route": "Démarrer l'itinéraire",
     "sights_title": "À voir en chemin",
     "sights_count": "{count} lieux le long de cet itinéraire",
-    "source": "source"
+    "source": "source",
+    "partners_along": "Partenaires le long de l'itinéraire"
   },
   "saved_page": {
     "tab_custom": "Perso",
@@ -952,6 +953,28 @@
       "empty_title": "Aucun visiteur mesuré pour l’instant",
       "empty": "Vos chiffres apparaîtront ici dès le début de la floraison.",
       "load_error": "Impossible de charger vos chiffres"
+    },
+    "package": {
+      "title": "Votre formule",
+      "tier_basis": "Basique",
+      "tier_plus": "Plus",
+      "tier_premium": "Premium",
+      "status_active": "Active",
+      "status_unpaid": "En attente de paiement",
+      "status_upcoming": "Commence le {date}",
+      "status_expired": "Expirée",
+      "period": "Du {from} au {to}",
+      "none": "Vous n'avez pas encore de formule pour cette saison.",
+      "none_hint": "Envie de vous démarquer dans l'app ? Écrivez à {email}.",
+      "includes_basis": "Fiche avec photos, horaires et lien, et vos chiffres dans ce portail.",
+      "includes_plus": "Fiche, plus mise en avant dans les cartes à balayer et le long des itinéraires à moins de 500 mètres.",
+      "includes_premium": "Tout ce que comprend Plus, en tête de votre catégorie et votre propre offre.",
+      "offer_title": "Votre offre",
+      "offer_intro": "Les visiteurs voient ce texte sur votre page et sur la carte.",
+      "offer_placeholder": "Ex. 10 % de réduction avec TulipDay",
+      "offer_save": "Enregistrer l'offre",
+      "offer_saved": "Offre enregistrée",
+      "offer_error": "L'enregistrement a échoué. Veuillez réessayer."
     }
   },
   "corso": {
@@ -1168,5 +1191,9 @@
     "collection_error": "Votre collection n'a pas pu être chargée.",
     "share_downloaded": "Image enregistrée dans vos téléchargements.",
     "share_unavailable": "Le partage d'image ne fonctionne pas ici. Faites plutôt une capture d'écran de votre trouvaille."
+  },
+  "partner": {
+    "label": "Partenaire",
+    "offer_title": "Offre"
   }
 }

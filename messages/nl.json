@@ -347,7 +347,8 @@
     "start_route": "Start route",
     "sights_title": "Bezienswaardigheden onderweg",
     "sights_count": "{count} plekken langs deze route",
-    "source": "bron"
+    "source": "bron",
+    "partners_along": "Partners langs de route"
   },
   "saved_page": {
     "tab_custom": "Eigen",
@@ -952,6 +953,28 @@
       "empty_title": "Nog geen bezoekers gemeten",
       "empty": "Zodra de bloei begint verschijnen hier je cijfers.",
       "load_error": "Je cijfers konden niet worden geladen"
+    },
+    "package": {
+      "title": "Je pakket",
+      "tier_basis": "Basis",
+      "tier_plus": "Plus",
+      "tier_premium": "Premium",
+      "status_active": "Actief",
+      "status_unpaid": "Wacht op betaling",
+      "status_upcoming": "Start op {date}",
+      "status_expired": "Verlopen",
+      "period": "{from} t/m {to}",
+      "none": "Je hebt nog geen pakket voor dit seizoen.",
+      "none_hint": "Wil je opvallen in de app? Mail naar {email}.",
+      "includes_basis": "Vermelding met foto's, openingstijden en link, en je cijfers in dit portaal.",
+      "includes_plus": "Vermelding, plus uitgelicht in de veegkaarten en langs routes binnen 500 meter.",
+      "includes_premium": "Alles van Plus, bovenaan in je categorie en een eigen aanbieding.",
+      "offer_title": "Je aanbieding",
+      "offer_intro": "Bezoekers zien deze tekst op je locatiepagina en op de kaart.",
+      "offer_placeholder": "Bijv. 10% korting met TulipDay",
+      "offer_save": "Aanbieding opslaan",
+      "offer_saved": "Aanbieding opgeslagen",
+      "offer_error": "Opslaan is niet gelukt. Probeer het opnieuw."
     }
   },
   "corso": {
@@ -1168,5 +1191,9 @@
     "collection_error": "Je verzameling kon niet worden geladen.",
     "share_downloaded": "Plaatje opgeslagen in je downloads.",
     "share_unavailable": "Delen van een plaatje lukt hier niet. Maak een schermafbeelding van je vondst."
+  },
+  "partner": {
+    "label": "Partner",
+    "offer_title": "Aanbieding"
   }
 }

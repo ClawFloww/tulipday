@@ -4,7 +4,7 @@ import { useState, useEffect, useTransition, useCallback, useMemo } from "react"
 import {
   LogOut, Plus, Pencil, Trash2, Save, X, ChevronUp, ChevronDown,
   Loader2, MapPin, RefreshCw, Check, AlertCircle, Flower2, Utensils, Landmark, Camera,
-  SquareParking, Bike, Map, Star, Images, Handshake, BarChart3, Info, Home, Inbox, ImageOff, LayoutList,
+  SquareParking, Bike, Map, Star, Images, Handshake, BadgeEuro, BarChart3, Info, Home, Inbox, ImageOff, LayoutList,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -19,6 +19,7 @@ import {
 import type { AdminStats } from "./actions";
 import { adminGetPhotos, adminGetPendingCount, adminGetReportedCount, adminDismissReport, adminApprovePhoto, adminRejectPhoto, adminEnsurePhotoBucket, type AdminPhotoTab } from "./photo-actions";
 import { PartnersSection } from "@/components/admin/PartnersSection";
+import { PartnerPackagesSection } from "@/components/admin/PartnerPackagesSection";
 import { ImagesSection } from "@/components/admin/ImagesSection";
 import { LocationPhoto } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
@@ -27,7 +28,7 @@ import { isBloomSeason } from "@/lib/bloomStatus";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Tab = "locations" | "routes" | "home" | "photos" | "images" | "bloom" | "partners" | "analytics";
+type Tab = "locations" | "routes" | "home" | "photos" | "images" | "bloom" | "partners" | "packages" | "analytics";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Rec = Record<string, any>;
 
@@ -1843,6 +1844,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "photos",    label: "Foto's",       icon: Camera    },
   { id: "images",    label: "Afbeeldingen", icon: Images    },
   { id: "partners",  label: "Partners",     icon: Handshake },
+  { id: "packages",  label: "Pakketten",    icon: BadgeEuro },
   { id: "analytics", label: "Stats",        icon: BarChart3 },
 ];
 
@@ -1916,6 +1918,7 @@ export default function AdminPage() {
         {tab === "photos"    && <PhotosSection    toast={showToast} />}
         {tab === "images"    && <ImagesSection    toast={showToast} />}
         {tab === "partners"  && <PartnersSection  toast={showToast} />}
+        {tab === "packages"  && <PartnerPackagesSection toast={showToast} />}
         {tab === "analytics" && <AnalyticsSection toast={showToast} />}
       </div>
     </div>

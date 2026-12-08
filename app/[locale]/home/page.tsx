@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
 import { AlertTriangle, Bike, CalendarClock, ChevronRight, ExternalLink, Flower2, Loader2, MapPin, Search, SearchX, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
+import { premiumFirst } from "@/lib/partnerPackages";
+import { usePartnerListings } from "@/lib/partnerListings";
 import { isBloomSeason } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath, routePath } from "@/lib/links";
@@ -102,9 +104,12 @@ function SeeAllSheet({
   const matching = q
     ? locations.filter((l) => l.title.toLowerCase().includes(q) || l.address?.toLowerCase().includes(q))
     : locations;
-  const filtered = coords
+  const listings = usePartnerListings();
+  const byDistance = coords
     ? [...matching].sort((a, b) => (distanceToLocation(coords, a) ?? Infinity) - (distanceToLocation(coords, b) ?? Infinity))
     : matching;
+  // Horeca en fietsverhuur: Premium-partners bovenaan in hun categorie
+  const filtered = showPartnerInfo ? premiumFirst(byDistance, (id) => listings.get(id)?.tier) : byDistance;
 
   return (
     <BottomSheet open={open} onClose={onClose} size="full" showClose
@@ -251,9 +256,11 @@ export default function HomePage() {
 
   // Data-fetching, filtering en near-me logica
   const {
-    bestBlooms, recommended, recommendedRoutes, photoSpots, horeca, bikeRentals,
+    bestBlooms, recommended, recommendedRoutes, photoSpots, horeca: horecaRaw, bikeRentals,
     prefs, loading, error, reload, searchResults, nearMeLoading, userCoords, handleNearMe,
   } = useHomeData({ searchQuery: debouncedSearch });
+  const partnerListings = usePartnerListings();
+  const horeca = useMemo(() => premiumFirst(horecaRaw, (id) => partnerListings.get(id)?.tier), [horecaRaw, partnerListings]);
 
   // Partner-statussen voor alle locaties die op deze pagina worden getoond.
   // Eén batch-fetch i.p.v. N+1 per card.

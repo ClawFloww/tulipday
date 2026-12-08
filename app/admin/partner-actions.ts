@@ -10,7 +10,6 @@ import type {
   AdminPartner,
   AdminPartnerUpdate,
   PartnerCategory,
-  PartnerTier,
 } from "@/lib/partner/types";
 
 type Res = { error?: string };
@@ -79,7 +78,7 @@ export async function adminGetPartners(): Promise<AdminPartner[]> {
   const { data, error } = await sb
     .from("partners")
     .select(`
-      id, name, contact_email, contact_phone, kvk_number, tier, active, created_at,
+      id, name, contact_email, contact_phone, kvk_number, active, created_at,
       partner_locations ( id, location_id, category, locations ( title, address ) ),
       partner_users ( id, user_id, role, created_at )
     `)
@@ -89,7 +88,7 @@ export async function adminGetPartners(): Promise<AdminPartner[]> {
 
   const rows = (data ?? []) as unknown as Array<{
     id: string; name: string; contact_email: string; contact_phone: string | null;
-    kvk_number: string | null; tier: PartnerTier; active: boolean; created_at: string;
+    kvk_number: string | null; active: boolean; created_at: string;
     partner_locations: Array<{
       id: string; location_id: string; category: PartnerCategory;
       locations: { title: string; address: string | null } | { title: string; address: string | null }[] | null;
@@ -106,7 +105,6 @@ export async function adminGetPartners(): Promise<AdminPartner[]> {
     contact_email: p.contact_email,
     contact_phone: p.contact_phone,
     kvk_number:    p.kvk_number,
-    tier:          p.tier,
     active:        p.active,
     created_at:    p.created_at,
     locations: p.partner_locations.map((pl) => {
@@ -215,7 +213,6 @@ export async function adminCreatePartner(fields: {
   contact_email: string;
   contact_phone: string | null;
   kvk_number:    string | null;
-  tier:          PartnerTier;
 }): Promise<{ id?: string; error?: string }> {
   requireAdmin();
   const sb = createAdminClient();
@@ -235,7 +232,6 @@ export async function adminUpdatePartner(
     contact_email: string;
     contact_phone: string | null;
     kvk_number:    string | null;
-    tier:          PartnerTier;
     active:        boolean;
   }>,
 ): Promise<Res> {

@@ -13,6 +13,7 @@ import { usePartnerImpression } from "@/lib/tracking/partnerEvents";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { IconButton } from "@/components/ui/IconButton";
+import { PartnerBadge } from "@/components/ui/PartnerBadge";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { Location } from "@/lib/types";
 
@@ -25,6 +26,8 @@ interface SwipeCardProps {
   onSwipeLeft:  (id: string) => void;
   onSave:       (id: string) => void;
   isTop:        boolean;
+  /** Uitgelichte partnerkaart (Plus/Premium): label "Partner". */
+  partner?:     boolean;
 }
 
 const SWIPE_THRESHOLD = 80;
@@ -32,7 +35,7 @@ const OVERLAY_START   = 40;
 const MAX_ROTATE_DEG  = 20;
 const FLY_DURATION_MS = 380;
 
-export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, isTop }: SwipeCardProps) {
+export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, isTop, partner = false }: SwipeCardProps) {
   const { t, locale } = useT();
   const [dx,     setDx]     = useState(0);
   const [dy,     setDy]     = useState(0);
@@ -153,6 +156,7 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
             </p>
           )}
           <div className="flex flex-wrap gap-1.5">
+            {partner && <PartnerBadge />}
             {location.access_type && <Badge>{t(`discover_page.access_${location.access_type}`)}</Badge>}
             {location.parking_info && <Badge>{t("discover_page.parking")}</Badge>}
           </div>

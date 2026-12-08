@@ -19,8 +19,11 @@ import { isCurrentlyOpen, getWeekSchedule } from "@/lib/openingHours";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
+import { isHighlighted, usePartnerListings } from "@/lib/partnerListings";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
+import { PartnerBadge } from "@/components/ui/PartnerBadge";
+import { PartnerOffer } from "@/components/ui/PartnerOffer";
 import { BloomForecastLine } from "@/components/ui/BloomForecastLine";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -95,6 +98,7 @@ export default function LocationDetailPage() {
   const [showUpload, setShowUpload] = useState(false);
   const [uploadKey, setUploadKey]   = useState(0);
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([]);
+  const partnerListings = usePartnerListings();
   const [copied, setCopied] = useState(false);
   const [showStreetView, setShowStreetView] = useState(false);
   const [forecast, setForecast] = useState<BloomForecast | null>(null);
@@ -327,6 +331,7 @@ export default function LocationDetailPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <Badge tone={catTone} icon={<Flower2 size={11} />}>{t(`category.${location.category}`)}</Badge>
+            {isHighlighted(partnerListings.get(location.id)) && <PartnerBadge />}
           </div>
           <h1 className="text-display text-ink mb-1">{location.title}</h1>
           <BloomForecastLine forecast={forecast} bloomStatus={location.bloom_status} className="mb-1" />
@@ -349,6 +354,8 @@ export default function LocationDetailPage() {
         {location.short_description && (
           <p className="text-body leading-relaxed text-ink-2">{location.short_description}</p>
         )}
+
+        <PartnerOffer listing={partnerListings.get(location.id)} />
 
         <div className="grid grid-cols-2 gap-3">
           {location.best_visit_time && (

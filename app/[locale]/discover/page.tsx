@@ -13,6 +13,8 @@ import { BLOOM_RANK } from "@/lib/bloomStatus";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
 import { distanceM } from "@/lib/geo";
+import { interleaveFeatured } from "@/lib/partnerPackages";
+import { isHighlighted, loadPartnerListings } from "@/lib/partnerListings";
 import { SwipeCard, type SwipeLocation } from "@/components/SwipeCard";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,6 +28,14 @@ const REFILL_AT  = 5;   // nieuwe batch als er nog ≤ 5 kaarten zijn
 
 const FILTERS = ["all", "in_bloom", "early", "nearby", "public"] as const;
 type Filter = typeof FILTERS[number];
+
+type Pos = { lat: number; lng: number } | null;
+
+function distanceKmTo(loc: Location, pos: Pos): number | null {
+  return pos && loc.latitude != null && loc.longitude != null
+    ? Math.round(distanceM(pos.lat, pos.lng, loc.latitude, loc.longitude) / 100) / 10
+    : null;
+}
 
 const STACK = ["scale(1) translateY(0px)", "scale(0.955) translateY(11px)", "scale(0.91) translateY(22px)"];
 
@@ -42,6 +52,7 @@ export default function DiscoverPage() {
   const [failed,      setFailed]      = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore,     setHasMore]     = useState(true);
+  const [featured,    setFeatured]    = useState<SwipeLocation[]>([]);
 
   const userPos    = useRef<{ lat: number; lng: number } | null>(null);
   const offsetRef  = useRef(0);
@@ -58,6 +69,19 @@ export default function DiscoverPage() {
         .eq("user_id", userId).eq("item_type", "location");
       if (data) setSavedIds(new Set(data.map((r: { item_id: string }) => r.item_id)));
     });
+  }, []);
+
+  // Uitgelichte partners (Plus/Premium), wat voor plek het ook is
+  useEffect(() => {
+    let cancelled = false;
+    loadPartnerListings().then(async (listings) => {
+      const ids = Array.from(listings).filter(([, l]) => isHighlighted(l)).map(([id]) => id);
+      if (ids.length === 0) return;
+      const { data } = await supabase.from("locations").select("*").eq("is_active", true).in("id", ids);
+      if (cancelled || !data) return;
+      setFeatured((data as Location[]).map((loc) => ({ ...loc, distanceKm: distanceKmTo(loc, userPos.current) })));
+    });
+    return () => { cancelled = true; };
   }, []);
 
   const fetchBatch = useCallback(async (reset = false) => {
@@ -88,10 +112,7 @@ export default function DiscoverPage() {
       .filter((loc) => !fetchedIds.current.has(loc.id))
       .map((loc): SwipeLocation => {
         fetchedIds.current.add(loc.id);
-        const distanceKm = pos && loc.latitude != null && loc.longitude != null
-          ? Math.round(distanceM(pos.lat, pos.lng, loc.latitude, loc.longitude) / 100) / 10
-          : null;
-        return { ...loc, distanceKm };
+        return { ...loc, distanceKm: distanceKmTo(loc, pos) };
       })
       .sort((a, b) => BLOOM_RANK[a.bloom_status ?? "ending"] - BLOOM_RANK[b.bloom_status ?? "ending"]);
 
@@ -113,6 +134,15 @@ export default function DiscoverPage() {
     }
   }), [cards, dismissed, filter]);
 
+  // Bij "alles": na elke 8 kaarten één uitgelichte partner (gelabeld)
+  const shown = useMemo(
+    () => filter === "all"
+      ? interleaveFeatured(deck, featured.filter((f) => !dismissed.has(f.id)))
+      : deck.map((c) => ({ ...c, featured: false })),
+    [deck, featured, dismissed, filter],
+  );
+  const findCard = (id: string) => cards.find((c) => c.id === id) ?? featured.find((c) => c.id === id);
+
   useEffect(() => {
     if (!loading && !loadingMore && hasMore && deck.length <= REFILL_AT) fetchBatch(false);
   }, [deck.length, loading, loadingMore, hasMore, fetchBatch]);
@@ -120,14 +150,14 @@ export default function DiscoverPage() {
   const dismiss = (id: string) => setDismissed((prev) => new Set(prev).add(id));
 
   function handleSwipeRight(id: string) {
-    const card = cards.find((c) => c.id === id);
+    const card = findCard(id);
     track("swipe_right", { location_id: id, bloom_status: card?.bloom_status ?? null });
     dismiss(id);
     if (card?.slug) router.push(locationPath(locale, card.slug));
   }
 
   function handleSwipeLeft(id: string) {
-    const card = cards.find((c) => c.id === id);
+    const card = findCard(id);
     track("swipe_left", { location_id: id, bloom_status: card?.bloom_status ?? null });
     dismiss(id);
   }
@@ -157,7 +187,7 @@ export default function DiscoverPage() {
     fetchBatch(true);
   }
 
-  const visible = deck.slice(0, 3);
+  const visible = shown.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-surface pb-safe-nav">
@@ -214,6 +244,7 @@ export default function DiscoverPage() {
                 onSwipeLeft={handleSwipeLeft}
                 onSave={handleSave}
                 isTop={index === 0}
+                partner={card.featured}
               />
             </div>
           ))

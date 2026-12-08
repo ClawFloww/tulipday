@@ -37,7 +37,6 @@ import type {
   AdminPartner,
   AdminPartnerUpdate,
   PartnerCategory,
-  PartnerTier,
 } from "@/lib/partner/types";
 
 type Toast = (msg: string, type?: "ok" | "err") => void;
@@ -50,12 +49,6 @@ const CATEGORIES: { id: PartnerCategory; label: string }[] = [
   { id: "accommodatie",  label: "Accommodatie"  },
   { id: "bollenveld",    label: "Bloemenveld"    },
   { id: "evenement",     label: "Evenement"     },
-];
-
-const TIERS: { id: PartnerTier; label: string; color: string }[] = [
-  { id: "free",     label: "Free",     color: "bg-gray-100 text-gray-600 border-gray-200"     },
-  { id: "featured", label: "Featured", color: "bg-amber-50 text-amber-700 border-amber-200"   },
-  { id: "premium",  label: "Premium",  color: "bg-violet-50 text-violet-700 border-violet-200" },
 ];
 
 const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
@@ -172,7 +165,6 @@ function NewPartnerForm({
   const [email,  setEmail]  = useState("");
   const [phone,  setPhone]  = useState("");
   const [kvk,    setKvk]    = useState("");
-  const [tier,   setTier]   = useState<PartnerTier>("free");
   const [saving, setSaving] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -183,7 +175,6 @@ function NewPartnerForm({
       contact_email: email,
       contact_phone: phone.trim() || null,
       kvk_number:    kvk.trim() || null,
-      tier,
     });
     setSaving(false);
     if (res.error) { toast(res.error, "err"); return; }
@@ -214,12 +205,6 @@ function NewPartnerForm({
         <div>
           <label className={label}>KvK-nummer</label>
           <input value={kvk} onChange={(e) => setKvk(e.target.value)} className={input} />
-        </div>
-        <div>
-          <label className={label}>Tier</label>
-          <select value={tier} onChange={(e) => setTier(e.target.value as PartnerTier)} className={input}>
-            {TIERS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-          </select>
         </div>
       </div>
       <p className="text-xs text-gray-400 mt-3">
@@ -277,7 +262,6 @@ function PartnerCard({
       .catch(() => setUpdates([]));
   }, [expanded, updates, partner.id]);
 
-  const tier = TIERS.find((t) => t.id === partner.tier) ?? TIERS[0];
   const linkedIds = new Set(partner.locations.map((l) => l.location_id));
   const available = locations.filter((l) => !linkedIds.has(l.id));
 
@@ -332,9 +316,6 @@ function PartnerCard({
         <div className="flex-1 min-w-0" onClick={onToggle} role="presentation">
           <div className="flex items-center gap-2">
             <p className="font-bold text-gray-900 truncate">{partner.name}</p>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${tier.color}`}>
-              {tier.label}
-            </span>
             {!partner.active && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">
                 Inactief

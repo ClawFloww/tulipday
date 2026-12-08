@@ -347,7 +347,8 @@
     "start_route": "Route starten",
     "sights_title": "Sehenswürdigkeiten unterwegs",
     "sights_count": "{count} Orte entlang dieser Route",
-    "source": "Quelle"
+    "source": "Quelle",
+    "partners_along": "Partner entlang der Route"
   },
   "saved_page": {
     "tab_custom": "Eigene",
@@ -952,6 +953,28 @@
       "empty_title": "Noch keine Besucher gemessen",
       "empty": "Sobald die Blüte beginnt, erscheinen hier deine Zahlen.",
       "load_error": "Deine Zahlen konnten nicht geladen werden"
+    },
+    "package": {
+      "title": "Dein Paket",
+      "tier_basis": "Basis",
+      "tier_plus": "Plus",
+      "tier_premium": "Premium",
+      "status_active": "Aktiv",
+      "status_unpaid": "Zahlung ausstehend",
+      "status_upcoming": "Beginnt am {date}",
+      "status_expired": "Abgelaufen",
+      "period": "{from} bis {to}",
+      "none": "Du hast noch kein Paket für diese Saison.",
+      "none_hint": "Möchtest du in der App auffallen? Schreib an {email}.",
+      "includes_basis": "Eintrag mit Fotos, Öffnungszeiten und Link sowie deine Zahlen in diesem Portal.",
+      "includes_plus": "Eintrag, dazu hervorgehoben in den Wischkarten und entlang von Routen im Umkreis von 500 Metern.",
+      "includes_premium": "Alles aus Plus, ganz oben in deiner Kategorie und ein eigenes Angebot.",
+      "offer_title": "Dein Angebot",
+      "offer_intro": "Besucher sehen diesen Text auf deiner Standortseite und auf der Karte.",
+      "offer_placeholder": "Z. B. 10 % Rabatt mit TulipDay",
+      "offer_save": "Angebot speichern",
+      "offer_saved": "Angebot gespeichert",
+      "offer_error": "Speichern fehlgeschlagen. Bitte versuche es erneut."
     }
   },
   "corso": {
@@ -1168,5 +1191,9 @@
     "collection_error": "Deine Sammlung konnte nicht geladen werden.",
     "share_downloaded": "Bild in deinen Downloads gespeichert.",
     "share_unavailable": "Bilder teilen funktioniert hier nicht. Mach stattdessen einen Screenshot deines Fundes."
+  },
+  "partner": {
+    "label": "Partner",
+    "offer_title": "Angebot"
   }
 }
