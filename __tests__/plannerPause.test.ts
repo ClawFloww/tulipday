@@ -97,6 +97,11 @@ describe("suggestPause", () => {
     expect(suggestPause(plan({ needs: ["kids", "dog"] }), [geenHonden])).toBeNull();
   });
 
+  it("stelt geen must-see als pauze voor (Keukenhof, Bloemencorso)", () => {
+    const corso = place(52.258, 4.523, ["kids", "iconic", "free", "spring_only"]);
+    expect(suggestPause(plan(), [corso])).toBeNull();
+  });
+
   it("past de bezoektijd aan het tempo aan", () => {
     expect(suggestPause(plan({ pace: "relaxed" }), [speeltuin])!.options[0].durationMin).toBe(25);
   });

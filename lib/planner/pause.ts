@@ -64,6 +64,8 @@ export function suggestPause(
   for (const loc of locations) {
     const tags = loc.tags ?? [];
     if (!tags.includes("kids") || inRoute.has(loc.id)) continue;
+    // Een must-see (Keukenhof, de Bloemencorso) is een bestemming of evenement, geen korte pauze
+    if (tags.includes("iconic")) continue;
     if (!meetsNeeds(loc, needs) || isClosedAllDay(loc.opening_hours, date)) continue;
     const here = { lat: loc.latitude, lng: loc.longitude };
     const detourMin = travelMinutes(point(prev), here, profile.transport)

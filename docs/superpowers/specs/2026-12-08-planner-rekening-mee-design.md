@@ -71,7 +71,8 @@ Geen halve route zonder uitleg.
 Alleen bij `needs` met `kids` en een route langer dan ±90 minuten.
 
 - **Waar:** na de eerste stop waarbij de verstreken tijd ≥ 60 minuten is (meestal stop 2 of 3).
-- **Kandidaten:** locaties met `kids` die nog niet in de route zitten, binnen een omweg van
+- **Kandidaten:** locaties met `kids` die nog niet in de route zitten en geen `iconic` zijn
+  (Keukenhof en de Bloemencorso zijn een bestemming of evenement, geen pauze), binnen een omweg van
   ≤ 10 minuten (reistijd heen + verder ten opzichte van rechtstreeks), volgens de bestaande `travelMinutes`.
 - **Twee soorten**, elk de best scorende binnen de omweg:
   - *Even rennen*: label `playground` (nieuw) — speeltuin, speelbos.
