@@ -463,3 +463,47 @@ describe("lunch rond het middaguur", () => {
     }
   });
 });
+
+describe("eetstops per dag", () => {
+  // Veel kindvriendelijke horeca, kale velden: zonder maximum vult horeca de dag
+  const MANY_FOOD: LocationCandidate[] = [
+    ...Array.from({ length: 8 }, (_, i) => loc("food", 52.250 + i * 0.008, 4.550 + (i % 2) * 0.01, { tags: ["kids"] })),
+    ...Array.from({ length: 8 }, (_, i) => loc("flower_field", 52.252 + i * 0.008, 4.556, { photo_score: 3 })),
+    loc("attraction", 52.27, 4.546, { tags: ["kids"] }),
+  ];
+  const route = (time: PlannerProfile["time"], transport: PlannerProfile["transport"] = "cycling") => {
+    const p: PlannerProfile = { group: "family", time, transport, vibes: ["bloemen", "eten"], pace: "normal" };
+    return buildOptimalRoute(MANY_FOOD.map((l) => scoreLocation(l, p, true)), p);
+  };
+  const foods = (r: ReturnType<typeof route>) => r.stops.filter((s) => s.category === "food");
+
+  it("hooguit één eetstop bij 2 uur en een halve dag, twee bij een hele dag", () => {
+    for (const transport of ["walking", "cycling", "car"] as const) {
+      expect(foods(route("2h", transport)).length).toBeLessThanOrEqual(1);
+      expect(foods(route("half", transport)).length).toBeLessThanOrEqual(1);
+      expect(foods(route("full", transport)).length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("begint een halve of hele dag niet met eten", () => {
+    for (const transport of ["walking", "cycling", "car"] as const) {
+      for (const time of ["half", "full"] as const) {
+        expect(route(time, transport).stops[0].category).not.toBe("food");
+      }
+    }
+  });
+
+  it("zet twee eetstops niet direct achter elkaar", () => {
+    for (const transport of ["walking", "cycling", "car"] as const) {
+      const st = route("full", transport).stops;
+      for (let i = 1; i < st.length; i++) {
+        expect(st[i].category === "food" && st[i - 1].category === "food").toBe(false);
+      }
+    }
+  });
+
+  it("houdt de gekozen vibe eten in de route", () => {
+    expect(foods(route("full")).length).toBeGreaterThanOrEqual(1);
+    expect(foods(route("half")).length).toBe(1);
+  });
+});

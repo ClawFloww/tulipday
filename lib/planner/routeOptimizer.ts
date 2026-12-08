@@ -39,6 +39,8 @@ const DISTANCE_PENALTY_PER_KM: Record<Transport, number> = {
 };
 
 const MAX_STOPS            = 8;
+// Hooguit zoveel eetstops per dag: lunch, en bij een hele dag nog koffie of ijs
+const MAX_FOOD_STOPS: Record<TimeBudget, number> = { "2h": 1, half: 1, full: 2 };
 const MAX_STOPS_PER_VILLAGE = 2;
 // Minder stops dan dit: nog een ronde zonder het maximum per dorp
 const MIN_STOPS            = 3;
@@ -179,22 +181,41 @@ function lunchDeviation(startMin: number): number {
   return Math.max(0, LUNCH_FROM_MIN - startMin) + Math.max(0, startMin - LUNCH_TO_MIN);
 }
 
+const isFood = (l: ScoredLocation) => l.category === "food";
+
+// Niet met eten beginnen om 09:00, en niet twee eetstops achter elkaar
+// (telt als zoveel minuten afwijking)
+const FOOD_FIRST_PENALTY = 60;
+const FOOD_ADJACENT_PENALTY = 60;
+
+/** Afwijking van de best geplaatste eetstop + straffen voor eten als eerste of achter elkaar. */
+function lunchCost(route: ScoredLocation[], transport: Transport): number {
+  const foods = route.filter(isFood);
+  const deviation = Math.min(...foods.map((f) => lunchDeviation(startMinOf(route, f, transport))));
+  let cost = deviation + (route.length > 1 && isFood(route[0]) ? FOOD_FIRST_PENALTY : 0);
+  for (let i = 1; i < route.length; i++) {
+    if (isFood(route[i]) && isFood(route[i - 1])) cost += FOOD_ADJACENT_PENALTY;
+  }
+  return cost;
+}
+
 /**
- * Schuift een eetstop naar het middaguur: probeert elke eetstop op elke plek, in
- * beide richtingen van de route. Kosten = minuten buiten 12:00–13:00 + extra
+ * Schuift een eetstop naar het middaguur en haalt eten weg als eerste stop:
+ * probeert elke eetstop op elke plek, in beide richtingen van de route.
+ * Kosten = minuten buiten 12:00–13:00 + straf voor eten als eerste stop + extra
  * reisminuten; het tijdsbudget blijft gelden. Niet bij een route van 2 uur
  * (09:00–11:00, dan is het koffie).
  */
 function placeLunch(route: ScoredLocation[], profile: PlannerProfile, budget: number): ScoredLocation[] {
   if (profile.time === "2h") return route;
-  const foods = route.filter((l) => l.category === "food");
+  const foods = route.filter(isFood);
   if (!foods.length) return route;
 
   const { transport } = profile;
   const baseMin = routeMinutes(route, transport);
   const limit = Math.max(budget, baseMin);
   let best = route;
-  let bestCost = Math.min(...foods.map((f) => lunchDeviation(startMinOf(route, f, transport))));
+  let bestCost = lunchCost(route, transport);
   if (bestCost === 0) return route;
 
   for (const order of [route, [...route].reverse()]) {
@@ -204,7 +225,7 @@ function placeLunch(route: ScoredLocation[], profile: PlannerProfile, budget: nu
         const candidate = [...rest.slice(0, p), food, ...rest.slice(p)];
         const min = routeMinutes(candidate, transport);
         if (min > limit) continue;
-        const cost = lunchDeviation(startMinOf(candidate, food, transport)) + (min - baseMin);
+        const cost = lunchCost(candidate, transport) + (min - baseMin);
         if (cost < bestCost) { bestCost = cost; best = candidate; }
       }
     }
@@ -325,6 +346,7 @@ export function buildOptimalRoute(
       let nextRank = -Infinity;
       for (const loc of scored) {
         if (rejected.has(loc.id) || selected.includes(loc)) continue;
+        if (loc.category === "food" && selected.filter(isFood).length >= MAX_FOOD_STOPS[profile.time]) continue;
         if ((perVillage[nearestVillage(loc.latitude, loc.longitude)] ?? 0) >= maxPerVillage) continue;
         const rank = rankNear(loc, selected, profile.transport, penaltyFactor);
         if (rank > nextRank) { nextRank = rank; next = loc; }
