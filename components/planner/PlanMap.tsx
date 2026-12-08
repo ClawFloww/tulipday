@@ -1,15 +1,13 @@
 "use client";
 
-// Kaart bij de dagroute: de gekozen variant in merkrood met genummerde stops,
-// de andere varianten gedimd. Tik op een gedimde lijn om die variant te kiezen.
-// De planner kent geen echte weggeometrie: lijnen lopen recht van stop naar stop,
-// net als de route die de navigatie meekrijgt.
+// Kaart bij de dagroute: de gekozen variant in merkrood met genummerde stops.
+// De lijn komt van de resultatenpagina (langs de weg via OSRM, anders recht).
 
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { addMapIcons, MAP_PRIMARY } from "@/lib/mapIcons";
-import { addRouteLayers, boundsOf, routeLayerIds, setRouteLines } from "@/lib/mapLayers";
+import { addRouteLayers, boundsOf, setRouteLines } from "@/lib/mapLayers";
 import { MAP_FONT_BOLD, MAP_STYLE, tintMap } from "@/lib/mapStyle";
 import type { RouteLine } from "@/lib/mapLayers";
 
@@ -17,11 +15,10 @@ const SOURCE = "plan";
 const STOPS  = "plan-stops";
 
 type Props = {
-  /** Alle varianten; precies één met selected: true. [lng, lat]. */
+  /** Lijn van de gekozen variant (selected: true). [lng, lat]. */
   lines:    RouteLine[];
   /** Stops van de gekozen variant, in volgorde. */
   stops:    { lat: number; lng: number }[];
-  onSelectLine: (id: string) => void;
 };
 
 function stopsData(stops: Props["stops"]): GeoJSON.FeatureCollection {
@@ -43,12 +40,12 @@ function draw(map: maplibregl.Map, lines: RouteLine[], stops: Props["stops"], an
   if (bounds) map.fitBounds(bounds, { padding: 40, maxZoom: 14, duration: animate ? 500 : 0 });
 }
 
-export default function PlanMap({ lines, stops, onSelectLine }: Props) {
+export default function PlanMap({ lines, stops }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef       = useRef<maplibregl.Map | null>(null);
   const readyRef     = useRef(false);
-  const latest       = useRef({ lines, stops, onSelectLine });
-  useEffect(() => { latest.current = { lines, stops, onSelectLine }; });
+  const latest       = useRef({ lines, stops });
+  useEffect(() => { latest.current = { lines, stops }; });
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -97,15 +94,6 @@ export default function PlanMap({ lines, stops, onSelectLine }: Props) {
       });
 
       addMapIcons(map).catch((err) => console.error("Kaarticonen laden mislukt", err));
-
-      // Tik op een (gedimde) lijn: kies die variant
-      const hit = routeLayerIds(SOURCE).hit;
-      map.on("click", hit, (e) => {
-        const id = e.features?.[0]?.properties?.id;
-        if (typeof id === "string") latest.current.onSelectLine(id);
-      });
-      map.on("mouseenter", hit, () => { map.getCanvas().style.cursor = "pointer"; });
-      map.on("mouseleave", hit, () => { map.getCanvas().style.cursor = ""; });
 
       readyRef.current = true;
       map.resize();

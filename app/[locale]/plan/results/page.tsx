@@ -14,6 +14,7 @@ import { success, tap } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
+import { fetchOsrmRoute } from "@/lib/navigation/osrm";
 import { isCandidate, isOffSeason, meetsNeeds, scoreLocation } from "@/lib/planner/scoring";
 import { buildRouteVariants } from "@/lib/planner/routeOptimizer";
 import { insertPause, suggestPause } from "@/lib/planner/pause";
@@ -28,6 +29,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import type { RouteLine } from "@/lib/mapLayers";
+import type { TravelMode } from "@/lib/navigation/osrm";
 import type { PauseOption } from "@/lib/planner/pause";
 import type { PlannerProfile, DayPlan, LocationCandidate, RouteVariant, RouteVariantId, Vibe } from "@/lib/planner/types";
 
@@ -160,14 +162,30 @@ export default function PlanResultsPage() {
     [plan, current, viewingSaved, pauseChoice, kidsPlaces],
   );
 
-  // Alle varianten op de kaart, de gekozen in merkrood ([lng, lat])
+  // Alleen de gekozen variant op de kaart (andere varianten via de chips), langs
+  // de weg via OSRM; tot die er is, of als dat mislukt, recht van stop naar stop
+  const stopCoords = useMemo(
+    () => (plan?.stops ?? []).map((s) => [s.lng, s.lat] as [number, number]),
+    [plan],
+  );
+  const stopKey = stopCoords.map((c) => c.join(",")).join(";");
+  const [road, setRoad] = useState<{ key: string; coords: [number, number][] } | null>(null);
+  useEffect(() => {
+    if (!plan || stopCoords.length < 2) return;
+    let cancelled = false;
+    const mode: TravelMode = plan.profile.transport === "car" ? "car" : plan.profile.transport === "walking" ? "walk" : "bike";
+    fetchOsrmRoute(stopCoords, mode).then((r) => {
+      if (!cancelled && r) setRoad({ key: stopKey, coords: r.line.coords });
+    });
+    return () => { cancelled = true; };
+  }, [plan, stopCoords, stopKey]);
   const mapLines: RouteLine[] = useMemo(
-    () => variants.map((v) => ({
-      id:       v.id,
-      coords:   v.plan.stops.map((s) => [s.lng, s.lat] as [number, number]),
-      selected: v.plan === plan,
-    })),
-    [variants, plan],
+    () => (current ? [{
+      id:       current.id,
+      coords:   road?.key === stopKey ? road.coords : stopCoords,
+      selected: true,
+    }] : []),
+    [current, road, stopKey, stopCoords],
   );
   const mapStops = useMemo(() => plan?.stops ?? [], [plan]);
 
@@ -349,7 +367,7 @@ export default function PlanResultsPage() {
             ))}
           </div>
         )}
-        <PlanMap lines={mapLines} stops={mapStops} onSelectLine={chooseVariant} />
+        <PlanMap lines={mapLines} stops={mapStops} />
       </div>
 
       {/* Start-tijd en verdeling reizen / bezoeken */}
