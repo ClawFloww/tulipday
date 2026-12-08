@@ -154,6 +154,64 @@ function routeMinutes(route: ScoredLocation[], transport: Transport): number {
   return min;
 }
 
+// ── Lunch rond het middaguur ──────────────────────────────────────────────
+// Dag begint om 09:00: een eetstop begint bij voorkeur tussen 12:00 en 13:00
+const LUNCH_FROM_MIN = 180;
+const LUNCH_TO_MIN   = 240;
+
+function startMinOf(route: ScoredLocation[], stop: ScoredLocation, transport: Transport): number {
+  let min = 0;
+  for (let i = 0; i < route.length; i++) {
+    if (i > 0) {
+      min += travelMinutes(
+        { lat: route[i - 1].latitude, lng: route[i - 1].longitude },
+        { lat: route[i].latitude,     lng: route[i].longitude },
+        transport,
+      );
+    }
+    if (route[i] === stop) return min;
+    min += route[i].avgVisitMin;
+  }
+  return min;
+}
+
+function lunchDeviation(startMin: number): number {
+  return Math.max(0, LUNCH_FROM_MIN - startMin) + Math.max(0, startMin - LUNCH_TO_MIN);
+}
+
+/**
+ * Schuift een eetstop naar het middaguur: probeert elke eetstop op elke plek, in
+ * beide richtingen van de route. Kosten = minuten buiten 12:00–13:00 + extra
+ * reisminuten; het tijdsbudget blijft gelden. Niet bij een route van 2 uur
+ * (09:00–11:00, dan is het koffie).
+ */
+function placeLunch(route: ScoredLocation[], profile: PlannerProfile, budget: number): ScoredLocation[] {
+  if (profile.time === "2h") return route;
+  const foods = route.filter((l) => l.category === "food");
+  if (!foods.length) return route;
+
+  const { transport } = profile;
+  const baseMin = routeMinutes(route, transport);
+  const limit = Math.max(budget, baseMin);
+  let best = route;
+  let bestCost = Math.min(...foods.map((f) => lunchDeviation(startMinOf(route, f, transport))));
+  if (bestCost === 0) return route;
+
+  for (const order of [route, [...route].reverse()]) {
+    for (const food of foods) {
+      const rest = order.filter((l) => l !== food);
+      for (let p = 0; p <= rest.length; p++) {
+        const candidate = [...rest.slice(0, p), food, ...rest.slice(p)];
+        const min = routeMinutes(candidate, transport);
+        if (min > limit) continue;
+        const cost = lunchDeviation(startMinOf(candidate, food, transport)) + (min - baseMin);
+        if (cost < bestCost) { bestCost = cost; best = candidate; }
+      }
+    }
+  }
+  return best;
+}
+
 // ── Score min afstandsstraf tot de dichtstbijzijnde al gekozen stop ──────
 function rankNear(loc: ScoredLocation, chosen: ScoredLocation[], transport: Transport, penaltyFactor = 1): number {
   if (chosen.length === 0) return loc.score;
@@ -287,6 +345,9 @@ export function buildOptimalRoute(
   fill(MAX_STOPS_PER_VILLAGE);
   // Te mager (weinig plekken, of alles in één dorp): variatie mag dan wijken
   if (selected.length < MIN_STOPS) fill(Infinity);
+
+  // Eetstop rond het middaguur
+  selected = placeLunch(selected, profile, budget);
 
   // 3. Uitleg bij de uitkomst
   const notices = buildNotices(scored, selected, profile);

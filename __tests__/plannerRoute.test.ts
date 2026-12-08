@@ -414,3 +414,52 @@ describe("wensen (Houd rekening met)", () => {
     expect(result.notices).not.toContainEqual({ key: "needs_few" });
   });
 });
+
+describe("lunch rond het middaguur", () => {
+  // Velden op een lijn naar het noorden, de horeca aan het begin van de lijn
+  const LINE: LocationCandidate[] = [
+    loc("food", 52.250, 4.550),
+    ...Array.from({ length: 10 }, (_, i) =>
+      loc("flower_field", 52.252 + i * 0.006, 4.550, { bloom_status: "peak", photo_score: 5 })),
+  ];
+  const profile = (p: Partial<PlannerProfile>): PlannerProfile => ({
+    group: "family", time: "full", transport: "cycling", vibes: ["bloemen", "eten"], pace: "normal", ...p,
+  });
+  const route = (p: Partial<PlannerProfile>) => {
+    const full = profile(p);
+    return buildOptimalRoute(LINE.map((l) => scoreLocation(l, full)), full);
+  };
+  const lunchStart = (r: ReturnType<typeof route>) => r.stops.find((s) => s.category === "food")!.startMin;
+
+  it("zet de eetstop zo dicht mogelijk bij 12:00–13:00", () => {
+    // Zonder lunchregel zou de horeca (aan het begin van de lijn) om 09:00 komen
+    for (const time of ["half", "full"] as const) {
+      const r = route({ time });
+      const food = r.stops.findIndex((s) => s.category === "food");
+      const start = r.stops[food].startMin;
+      // In het venster, of (als de dag eerder eindigt) als laatste stop
+      expect(start >= 180 && start <= 240 || food === r.stops.length - 1).toBe(true);
+      expect(start).toBeGreaterThan(120);
+    }
+  });
+
+  it("zet de eetstop in het venster als de dag lang genoeg is", () => {
+    const r = route({ transport: "walking" });
+    expect(r.totalMin).toBeGreaterThan(240);
+    expect(lunchStart(r)).toBeGreaterThanOrEqual(180);
+    expect(lunchStart(r)).toBeLessThanOrEqual(240);
+  });
+
+  it("laat een route van 2 uur met rust (dan is het koffie)", () => {
+    const r = route({ time: "2h" });
+    expect(lunchStart(r)).toBeLessThan(180);
+  });
+
+  it("gaat niet over het tijdsbudget, ook te voet", () => {
+    for (const transport of ["walking", "cycling", "car"] as const) {
+      for (const time of ["half", "full"] as const) {
+        expect(route({ transport, time }).totalMin).toBeLessThanOrEqual(time === "half" ? 240 : 420);
+      }
+    }
+  });
+});
