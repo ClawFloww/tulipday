@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { Flower2, ScanSearch } from "lucide-react";
+import { Flower2 } from "lucide-react";
 import { BULB_KEYS } from "@/lib/flowerScan";
 import { useT } from "@/lib/i18n-context";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ScanFlowerIcon } from "@/components/scan/ScanFlowerIcon";
 import type { Collection } from "@/lib/flowerFinds";
 import type { BulbKey } from "@/lib/flowerScan";
 
@@ -41,7 +42,7 @@ export function CollectionGrid({
         <p className="text-headline text-ink">
           {t("scan.collection_count", { count: collection.count, total: BULB_KEYS.length })}
         </p>
-        <Button size="sm" icon={<ScanSearch size={16} aria-hidden />} onClick={onScan}>
+        <Button size="sm" icon={<ScanFlowerIcon size={18} />} onClick={onScan}>
           {t("scan.open")}
         </Button>
       </div>

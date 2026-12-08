@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import type { Location, LocationTag } from "@/lib/types";
 import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
-  CalendarClock, Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, ScanSearch, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
+  CalendarClock, Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
 } from "lucide-react";
 import { fetchBloomForecasts, isBestThisWeek, type BloomForecast } from "@/lib/bloomForecast";
 import { isBloomSeason } from "@/lib/bloomStatus";
@@ -30,6 +30,8 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { FlowerScanSheet } from "@/components/scan/FlowerScanSheet";
+import { ScanFlowerIcon } from "@/components/scan/ScanFlowerIcon";
+import { ScanHint, markScanHintDone } from "@/components/scan/ScanHint";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 
@@ -1161,13 +1163,16 @@ export default function MapView() {
       </button>
 
       {/* ── Bloem scannen ── */}
-      <IconButton
-        aria-label={t("scan.open")}
-        onClick={() => setScanOpen(true)}
-        className="absolute bottom-[14.5rem] left-4 z-20 shadow-lg text-primary"
-      >
-        <ScanSearch size={20} />
-      </IconButton>
+      <div className="absolute bottom-[14.5rem] left-4 z-20">
+        <IconButton
+          aria-label={t("scan.open")}
+          onClick={() => { markScanHintDone(); setScanOpen(true); }}
+          className="shadow-lg text-primary"
+        >
+          <ScanFlowerIcon size={24} />
+        </IconButton>
+        <ScanHint side="right" hidden={scanOpen || drawMode} onOpen={() => setScanOpen(true)} />
+      </div>
       <FlowerScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
 
       {/* ── Mijn locatie ── */}
