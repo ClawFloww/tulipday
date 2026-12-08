@@ -52,11 +52,12 @@ export default function RootLayout({
         {/*
           Anti-FOUC script — wordt synchroon uitgevoerd vóór de eerste render.
           Leest de opgeslagen thema-voorkeur en zet de .dark klasse direct op <html>
-          zodat de pagina nooit oplicht in het verkeerde thema.
+          zodat de pagina nooit oplicht in het verkeerde thema. Volgt daarna ook een
+          wissel van het systeemthema als 'Systeem' gekozen is, op elke pagina.
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('tulipday_theme')||'system';var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('light',!dark);}catch(e){}})();`,
+            __html: `(function(){try{var mq=window.matchMedia('(prefers-color-scheme: dark)');var apply=function(){var t=localStorage.getItem('tulipday_theme')||'system';var dark=t==='dark'||(t==='system'&&mq.matches);document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('light',!dark);};apply();mq.addEventListener('change',apply);}catch(e){}})();`,
           }}
         />
       </head>
