@@ -320,9 +320,15 @@ export function buildOptimalRoute(
   const penaltyFactor = options.penaltyFactor ?? 1;
   const bonus = options.bonus;
   const scored = bonus ? scoredIn.map((l) => ({ ...l, score: l.score + bonus(l) })) : scoredIn;
+  // Afgelegen plekken (geen enkele andere plek binnen het budget te halen) leveren
+  // een route van één stop op; die doen niet mee (tenzij er niets anders is)
+  const reachable = scored.filter((loc) =>
+    scored.some((other) => other !== loc && routeMinutes([loc, other], profile.transport) <= budget),
+  );
+  const pool = reachable.length ? reachable : scored;
 
   // 1. Ankers: elke gekozen vibe minstens één keer
-  let selected = orderStops(pickVibeAnchors(scored, profile, penaltyFactor));
+  let selected = orderStops(pickVibeAnchors(pool, profile, penaltyFactor));
 
   // Past het niet in het budget, laat dan het anker vallen dat de meeste tijd kost
   while (selected.length > 1 && routeMinutes(selected, profile.transport) > budget) {
@@ -348,7 +354,7 @@ export function buildOptimalRoute(
     while (selected.length < MAX_STOPS) {
       let next: ScoredLocation | null = null;
       let nextRank = -Infinity;
-      for (const loc of scored) {
+      for (const loc of pool) {
         if (rejected.has(loc.id) || selected.includes(loc)) continue;
         if (loc.category === "food" && selected.filter(isFood).length >= MAX_FOOD_STOPS[profile.time]) continue;
         if ((perVillage[nearestVillage(loc.latitude, loc.longitude)] ?? 0) >= maxPerVillage) continue;

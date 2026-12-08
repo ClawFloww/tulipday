@@ -438,6 +438,17 @@ describe("wensen (Houd rekening met)", () => {
   });
 });
 
+describe("afgelegen plekken", () => {
+  it("begint niet bij een plek waar binnen de tijd niets anders bij te halen is", () => {
+    const profile: PlannerProfile = { group: "couple", time: "2h", transport: "walking", vibes: ["cultuur"], pace: "normal" };
+    const verweg = loc("attraction", 52.476, 4.791, { photo_score: 5, tags: ["iconic", "history"] });
+    const cluster = [0, 1, 2, 3].map((i) => loc("attraction", 52.25 + i * 0.003, 4.55, { tags: ["history"] }));
+    const result = buildOptimalRoute([verweg, ...cluster].map((l) => scoreLocation(l, profile)), profile);
+    expect(result.stops.map((s) => s.id)).not.toContain(verweg.id);
+    expect(result.stops.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe("lunch rond het middaguur", () => {
   // Velden op een lijn naar het noorden, de horeca aan het begin van de lijn
   const LINE: LocationCandidate[] = [
