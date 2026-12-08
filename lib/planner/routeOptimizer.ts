@@ -44,6 +44,8 @@ const MAX_FOOD_STOPS: Record<TimeBudget, number> = { "2h": 1, half: 1, full: 2 }
 const MAX_STOPS_PER_VILLAGE = 2;
 // Minder stops dan dit: nog een ronde zonder het maximum per dorp
 const MIN_STOPS            = 3;
+// Met wensen: korter dan dit deel van het tijdsbudget geldt als "weinig plekken"
+const NEEDS_SHORT_DAY      = 0.6;
 
 // ── Preset dorpen voor clustering ─────────────────────────────────────────
 const VILLAGES = [
@@ -292,8 +294,10 @@ function buildNotices(
   if (noTime.length)      notices.push({ key: "vibe_no_time",     vibes: noTime });
   if (unavailable.length) notices.push({ key: "vibe_unavailable", vibes: unavailable });
 
-  // Wensen ("Houd rekening met") laten te weinig plekken over
-  if (profile.needs?.length && selected.length < MIN_STOPS) notices.push({ key: "needs_few" });
+  // Wensen ("Houd rekening met") laten te weinig plekken over: te weinig stops,
+  // of een dag die veel korter is dan de gekozen tijd
+  const shortDay = routeMinutes(selected, profile.transport) < BUDGET_MINUTES[profile.time] * NEEDS_SHORT_DAY;
+  if (profile.needs?.length && (selected.length < MIN_STOPS || shortDay)) notices.push({ key: "needs_few" });
 
   return notices;
 }

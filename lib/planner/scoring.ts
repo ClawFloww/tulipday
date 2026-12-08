@@ -21,8 +21,12 @@ export function isCandidate(loc: LocationCandidate, date: Date = new Date()): bo
   return true;
 }
 
-/** Voorjaarsplek (Keukenhof, Corso, pluktuinen) buiten februari t/m mei. */
+/**
+ * Voorjaarsplek om te bezoeken (Keukenhof, Corso, pluktuinen) buiten februari t/m mei.
+ * Velden langs de weg blijven: buiten het seizoen laat de route zien waar ze liggen.
+ */
 export function isOutOfSeason(loc: LocationCandidate, date: Date = new Date()): boolean {
+  if (loc.access_type === "roadside_only") return false;
   return (loc.tags ?? []).includes("spring_only") && !isBloomSeason(date);
 }
 

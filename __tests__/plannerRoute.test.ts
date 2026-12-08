@@ -219,6 +219,11 @@ describe("isCandidate", () => {
     expect(isCandidate(keukenhof, new Date(2026, 3, 15))).toBe(true); // april
     expect(isCandidate(keukenhof, new Date(2026, 5, 1))).toBe(false); // juni
   });
+
+  it("houdt velden langs de weg ook buiten het seizoen", () => {
+    const veld = loc("flower_field", 52.25, 4.55, { access_type: "roadside_only", tags: ["spring_only"] });
+    expect(isCandidate(veld, monday)).toBe(true);
+  });
 });
 
 describe("stopgegevens en fotoscore", () => {
@@ -415,8 +420,19 @@ describe("wensen (Houd rekening met)", () => {
     expect(buildOptimalRoute(few.map((l) => ({ ...l })), without).notices).not.toContainEqual({ key: "needs_few" });
   });
 
+  it("meldt het als de wensen de dag veel korter maken dan gekozen", () => {
+    const profile: PlannerProfile = {
+      group: "couple", time: "full", transport: "car", vibes: ["bloemen"], pace: "normal", needs: ["accessible"],
+    };
+    const fields = [0, 1, 2, 3].map((i) => loc("flower_field", 52.25 + i * 0.005, 4.55, { access_type: "roadside_only" }));
+    const result = buildOptimalRoute(fields.map((l) => scoreLocation(l, profile)), profile);
+    expect(result.stops.length).toBeGreaterThanOrEqual(3);
+    expect(result.totalMin).toBeLessThan(420 * 0.6);
+    expect(result.notices).toContainEqual({ key: "needs_few" });
+  });
+
   it("geeft geen melding als er genoeg overblijft", () => {
-    const { result } = plan({ needs: ["dog"] });
+    const { result } = plan({ needs: ["dog"], time: "half" });
     expect(result.stops.length).toBeGreaterThanOrEqual(3);
     expect(result.notices).not.toContainEqual({ key: "needs_few" });
   });
