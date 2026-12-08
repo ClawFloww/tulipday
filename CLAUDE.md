@@ -17,7 +17,7 @@ Instructies voor Claude Code. Lees dit bestand volledig voordat je iets wijzigt.
 - **Stijl**: Tailwind CSS + CSS custom properties voor theming
 - **Mobile**: Capacitor voor iOS/Android builds
 - **Talen**: 6 (nl, en, de, fr, es, zh) via next-intl
-- **Betalingen**: Stripe voor premium, **alleen op de website**. In de app (iOS/Android) geen prijs, banner of kooplink: Apple en Google eisen daar hun eigen in-app aankoop. Gebruik `CAN_BUY_PREMIUM` uit `lib/premium.ts`; wie op de website kocht, heeft premium via zijn account ook in de app
+- **Betalingen**: Stripe voor premium, **alleen op de website**. In de app (iOS/Android) geen prijs, banner of kooplink: Apple en Google eisen daar hun eigen in-app aankoop. Gebruik `CAN_BUY_PREMIUM` uit `lib/premium.ts`; wie op de website kocht, heeft premium via zijn account ook in de app. In-app aankoop via RevenueCat volgt in een latere fase (1b) van het verdienmodel; tot dan geldt deze regel
 - **Privacy**: wijzigt wat de app verstuurt of opslaat, werk dan `app/privacy/page.tsx`, `settings.privacy_*` (6 talen), `ios/App/App/PrivacyInfo.xcprivacy` en het privacylabel in App Store Connect bij
 
 Zie `ARCHITECTURE.md` voor een volledig overzicht van de codebase.
@@ -89,6 +89,12 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 - **Routes** in de `routes` tabel met BRouter-gesnapped `geometry_points` (`[lat, lng][]`)
 - **UGC foto-upload** systeem — gebruikers kunnen veldfotos uploaden
 - Bloeistatus wordt real-time bijgehouden via de community
+
+### Verdienmodel (seizoen 2027)
+- **Bezoekers**: seizoenspas €7,99 (geldig tot het einde van het bloeiseizoen) en dagpas €2,99 (geldig tot 23:59 Europe/Amsterdam, alleen te koop binnen het seizoen). Weergaveprijzen alleen in `lib/premium.ts` (`SEASON_PASS_PRICE`, `DAY_PASS_PRICE`); het echte bedrag staat in Stripe (`STRIPE_PRICE_SEASON_PASS`, `STRIPE_PRICE_DAY_PASS`). Nooit een vaste einddatum in teksten: "tot het einde van het bloeiseizoen".
+- **Seizoen** (`seasons`, migratie `20261208000000`): `year`, `starts_at`, `ends_at`, `is_active` (max. één actief = het seizoen dat verkocht wordt). Enige plek voor de passeizoen-datums; lezen via `lib/season.ts` (`fetchActiveSeason`, `isWithinSeason`, `endOfDayAmsterdam`). Staat los van de bloeilogica (`isBloomSeason`, februari t/m mei).
+- **Passen** in `entitlements`: `product` `season_pass` (geldig zolang `season` = actieve jaar en vóór einde `ends_at`) of `day_pass` (met `valid_until`). Alleen de server schrijft (Stripe-webhook). Status via RPC `my_active_pass()`; de client cachet de vervaltijd (`tulipday_premium_until`).
+- **Partners** (volgende fases): Basis €149, Plus €349, Premium €699 per seizoen, bundelpas €2,50 per pas, affiliate 10%. Founding partners 50% korting in 2027. Partners betalen per factuur, buiten de app.
 
 ### Planner-module (`app/[locale]/plan/`)
 - **PlannerFlow** — 5-staps geanimeerde vragenflow: Groep → Tijd → Vervoer → Vibes → Tempo
@@ -326,4 +332,6 @@ SUPABASE_SERVICE_ROLE_KEY=...
 NEXT_PUBLIC_MAPTILER_KEY=...
 STRIPE_SECRET_KEY=...
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=...
+STRIPE_PRICE_SEASON_PASS=price_...
+STRIPE_PRICE_DAY_PASS=price_...
 ```

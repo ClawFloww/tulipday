@@ -739,7 +739,7 @@
     "placeholder": "Orte oder Routen suchen…"
   },
   "premium": {
-    "already_active": "Dein Saisonpass ist aktiv. Viel Spaß auf den Feldern!",
+    "already_active": "Dein Pass ist aktiv. Viel Spaß auf den Feldern!",
     "title": "TulipDay Saisonpass",
     "subtitle": "Holen Sie alles aus der Tulpensaison heraus",
     "col_feature": "Funktion",
@@ -757,7 +757,7 @@
     "card_label_offline": "Offline-Modus",
     "season_pass_label": "Saisonpass {year}",
     "season_full_period": "ganze Tulpensaison",
-    "valid_until": "⏳ bis 31. Mai {year}",
+    "valid_until": "Gültig bis zum Ende der Blütezeit",
     "activate_cta": "Saisonpass aktivieren",
     "checkout_error": "Die Zahlung ist gerade nicht möglich. Prüfe deine Verbindung und versuche es erneut.",
     "success_title": "Willkommen bei Premium!",
@@ -765,16 +765,18 @@
     "success_body": "Du hast jetzt Zugriff auf alle Orte, Routen und Blüte-Alarme.",
     "success_pending": "Deine Zahlung wird noch verarbeitet. Premium wird automatisch aktiviert, sobald sie bestätigt ist.",
     "success_cta": "Zur App",
-    "early_bird_label": "Frühbucherpreis nächste Saison:",
-    "early_bird_body": "Als bestehender Nutzer erhalten Sie im {month} {year} Zugang für {price}.",
     "continue_free": "Mit der kostenlosen Version fortfahren",
-    "payment_footer": "iDEAL & Kreditkarte · Tulpensaison April–Mai {year}",
+    "payment_footer": "iDEAL & Kreditkarte · Sichere Zahlung über Stripe",
     "gate_eyebrow": "Saisonpass {year}",
     "gate_period": "ganze Tulpensaison",
     "gate_activate": "Saisonpass aktivieren",
-    "gate_early_bird": "Frühbucher: {price} für bestehende Nutzer im {month} {year}",
-    "waiver_label": "Ich möchte den Saisonpass sofort nach der Zahlung nutzen und weiß, dass ich dadurch mein 14-tägiges Widerrufsrecht verliere.",
-    "terms_link": "Bedingungen"
+    "waiver_label": "Ich möchte den Pass sofort nach der Zahlung nutzen und weiß, dass ich dadurch mein 14-tägiges Widerrufsrecht verliere.",
+    "terms_link": "Bedingungen",
+    "choose_pass": "Wähle deinen Pass",
+    "day_pass_label": "Tagespass",
+    "day_pass_valid": "Heute gültig bis 23:59 Uhr",
+    "day_pass_off_season": "Den Tagespass gibt es nur während der Blütezeit.",
+    "activate_day_cta": "Tagespass aktivieren"
   },
   "partner_status": {
     "open": "Geöffnet",

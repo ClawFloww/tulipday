@@ -739,7 +739,7 @@
     "placeholder": "Zoek locaties of routes…"
   },
   "premium": {
-    "already_active": "Je seizoenspas is actief. Veel plezier in de velden!",
+    "already_active": "Je pas is actief. Veel plezier in de velden!",
     "title": "TulipDay Seizoenspas",
     "subtitle": "Alles uit het tulpenseizoen halen",
     "col_feature": "Feature",
@@ -757,7 +757,7 @@
     "card_label_offline": "Offline mode",
     "season_pass_label": "Seizoenspas {year}",
     "season_full_period": "heel tulpenseizoen",
-    "valid_until": "⏳ t/m 31 mei {year}",
+    "valid_until": "Geldig tot het einde van het bloeiseizoen",
     "activate_cta": "Activeer seizoenspas",
     "checkout_error": "Betalen lukt nu even niet. Controleer je verbinding en probeer het opnieuw.",
     "success_title": "Welkom bij Premium!",
@@ -765,16 +765,18 @@
     "success_body": "Je hebt nu toegang tot alle locaties, routes en bloei-alerts.",
     "success_pending": "Je betaling wordt nog verwerkt. Premium wordt vanzelf actief zodra die binnen is.",
     "success_cta": "Ga naar de app",
-    "early_bird_label": "Volgend seizoen vroegboekersprijs:",
-    "early_bird_body": "Als bestaande gebruiker krijg je in {month} {year} toegang voor {price}.",
     "continue_free": "Doorgaan met gratis versie",
-    "payment_footer": "iDEAL & creditcard · Tulpenseizoen april–mei {year}",
+    "payment_footer": "iDEAL & creditcard · Veilig betalen via Stripe",
     "gate_eyebrow": "Seizoenspas {year}",
     "gate_period": "heel tulpenseizoen",
     "gate_activate": "Activeer seizoenspas",
-    "gate_early_bird": "Vroegboeker: {price} voor bestaande gebruikers in {month} {year}",
-    "waiver_label": "Ik wil de seizoenspas direct na betaling gebruiken en weet dat ik daardoor mijn herroepingsrecht van 14 dagen verlies.",
-    "terms_link": "Voorwaarden"
+    "waiver_label": "Ik wil de pas direct na betaling gebruiken en weet dat ik daardoor mijn herroepingsrecht van 14 dagen verlies.",
+    "terms_link": "Voorwaarden",
+    "choose_pass": "Kies je pas",
+    "day_pass_label": "Dagpas",
+    "day_pass_valid": "Geldig vandaag tot 23:59",
+    "day_pass_off_season": "De dagpas is alleen in het bloeiseizoen te koop.",
+    "activate_day_cta": "Activeer dagpas"
   },
   "partner_status": {
     "open": "Open",

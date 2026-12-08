@@ -13,7 +13,7 @@ import {
   refreshPremium,
   formatPriceEur,
   CURRENT_SEASON_YEAR,
-  CURRENT_SEASON_PRICE,
+  SEASON_PASS_PRICE,
   CAN_BUY_PREMIUM,
 } from "@/lib/premium";
 
@@ -48,7 +48,7 @@ export function PremiumPromoBanner({ locale }: Props) {
               {t("premium.gate_eyebrow", { year: CURRENT_SEASON_YEAR })}
             </p>
             <p className="text-body font-bold leading-tight mt-0.5">
-              {formatPriceEur(CURRENT_SEASON_PRICE)} · {t("premium.gate_period")}
+              {formatPriceEur(SEASON_PASS_PRICE)} · {t("premium.gate_period")}
             </p>
           </div>
           <ChevronRight size={18} className="flex-shrink-0" aria-hidden />

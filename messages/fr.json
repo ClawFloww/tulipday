@@ -739,7 +739,7 @@
     "placeholder": "Rechercher des lieux ou itinéraires…"
   },
   "premium": {
-    "already_active": "Ton pass saison est actif. Profite des champs !",
+    "already_active": "Ton pass est actif. Profite des champs !",
     "title": "Pass Saison TulipDay",
     "subtitle": "Profitez pleinement de la saison des tulipes",
     "col_feature": "Fonctionnalité",
@@ -757,7 +757,7 @@
     "card_label_offline": "Mode hors ligne",
     "season_pass_label": "Pass Saison {year}",
     "season_full_period": "toute la saison des tulipes",
-    "valid_until": "⏳ jusqu'au 31 mai {year}",
+    "valid_until": "Valable jusqu'à la fin de la floraison",
     "activate_cta": "Activer le pass saison",
     "checkout_error": "Le paiement est momentanément indisponible. Vérifie ta connexion et réessaie.",
     "success_title": "Bienvenue dans Premium !",
@@ -765,16 +765,18 @@
     "success_body": "Tu as maintenant accès à tous les lieux, itinéraires et alertes de floraison.",
     "success_pending": "Ton paiement est en cours de traitement. Premium s'activera automatiquement dès sa confirmation.",
     "success_cta": "Aller à l'app",
-    "early_bird_label": "Tarif lève-tôt la saison prochaine :",
-    "early_bird_body": "En tant qu'utilisateur existant, vous y aurez accès pour {price} en {month} {year}.",
     "continue_free": "Continuer avec la version gratuite",
-    "payment_footer": "iDEAL & carte bancaire · Saison des tulipes avril–mai {year}",
+    "payment_footer": "iDEAL & carte bancaire · Paiement sécurisé via Stripe",
     "gate_eyebrow": "Pass Saison {year}",
     "gate_period": "toute la saison des tulipes",
     "gate_activate": "Activer le pass saison",
-    "gate_early_bird": "Lève-tôt : {price} pour les utilisateurs existants en {month} {year}",
-    "waiver_label": "Je souhaite utiliser le pass saison dès le paiement et je sais que je perds ainsi mon droit de rétractation de 14 jours.",
-    "terms_link": "Conditions"
+    "waiver_label": "Je souhaite utiliser le pass dès le paiement et je sais que je perds ainsi mon droit de rétractation de 14 jours.",
+    "terms_link": "Conditions",
+    "choose_pass": "Choisis ton pass",
+    "day_pass_label": "Pass Journée",
+    "day_pass_valid": "Valable aujourd'hui jusqu'à 23h59",
+    "day_pass_off_season": "Le pass journée n'est disponible que pendant la floraison.",
+    "activate_day_cta": "Activer le pass journée"
   },
   "partner_status": {
     "open": "Ouvert",

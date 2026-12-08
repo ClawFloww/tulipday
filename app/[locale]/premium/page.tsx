@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, Bell, Bike, Check, CheckCircle2, CloudOff, Eye, Flower2, Loader2, MapPin, Route as RouteIcon, Sprout,
+  ArrowLeft, Bell, Bike, Check, CheckCircle2, CloudOff, Eye, Flower2, Loader2, MapPin, Route as RouteIcon,
   type LucideIcon,
 } from "lucide-react";
 import { ensureUser } from "@/lib/auth";
@@ -15,12 +15,12 @@ import {
   isPremium,
   refreshPremium,
   CURRENT_SEASON_YEAR,
-  CURRENT_SEASON_PRICE,
-  EARLY_BIRD_YEAR,
-  EARLY_BIRD_PRICE,
-  EARLY_BIRD_FROM_MONTH,
+  DAY_PASS_PRICE,
+  SEASON_PASS_PRICE,
   formatPriceEur,
+  type PassType,
 } from "@/lib/premium";
+import { fetchActiveSeason, isWithinSeason, type Season } from "@/lib/season";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 
@@ -52,8 +52,22 @@ export default function PremiumPage() {
   const [premium, setPremium] = useState(false);
   // Afstand van het herroepingsrecht (art. 6:230p BW); de server controleert het ook
   const [waiver, setWaiver] = useState(false);
+  const [pass, setPass] = useState<PassType>("season");
+  const [season, setSeason] = useState<Season | null>(null);
 
-  useEffect(() => { setPremium(isPremium()); refreshPremium().then(setPremium); }, []);
+  useEffect(() => {
+    setPremium(isPremium());
+    refreshPremium().then(setPremium);
+    fetchActiveSeason(supabase).then(setSeason);
+  }, []);
+
+  const year = season?.year ?? CURRENT_SEASON_YEAR;
+  // Een dagpas is alleen te koop in het seizoen (de server controleert het ook)
+  const dayPassAvailable = !!season && isWithinSeason(season);
+  const PASS_OPTIONS: { id: PassType; label: string; disabled: boolean }[] = [
+    { id: "season", label: t("premium.season_pass_label", { year }), disabled: false },
+    { id: "day",    label: t("premium.day_pass_label"),              disabled: !dayPassAvailable },
+  ];
 
   async function handleCheckout() {
     tap();
@@ -68,7 +82,7 @@ export default function PremiumPage() {
       const res = await fetch(apiUrl("/api/premium/checkout"), {
         method:  "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body:    JSON.stringify({ locale, waiver }),
+        body:    JSON.stringify({ locale, waiver, pass }),
       });
       const { url } = await res.json();
       if (!res.ok || !url) throw new Error("checkout failed");
@@ -125,19 +139,41 @@ export default function PremiumPage() {
           <Flower2 aria-hidden size={140} strokeWidth={1.2}
                    className="absolute -right-6 -top-6 opacity-[0.12] rotate-12 pointer-events-none" />
 
+          {!premium && (
+            <div role="radiogroup" aria-label={t("premium.choose_pass")}
+                 className="relative grid grid-cols-2 gap-1 p-1 mb-4 rounded-2xl bg-black/20 border border-white/20">
+              {PASS_OPTIONS.map((o) => (
+                <button
+                  key={o.id}
+                  role="radio"
+                  aria-checked={pass === o.id}
+                  disabled={o.disabled}
+                  onClick={() => { tap(); setPass(o.id); }}
+                  className={`min-h-touch rounded-xl px-2 text-label transition-colors duration-fast disabled:opacity-50
+                              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
+                              ${pass === o.id ? "bg-on-primary text-tulip-500 font-semibold" : "text-white/90"}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {!premium && !dayPassAvailable && (
+            <p className="relative -mt-2 mb-4 text-caption text-white/70">{t("premium.day_pass_off_season")}</p>
+          )}
+
           <div className="relative flex items-start justify-between mb-4 gap-3">
             <div>
               <p className="text-caption font-bold uppercase tracking-widest text-white/70 mb-1">
-                {t("premium.season_pass_label", { year: CURRENT_SEASON_YEAR })}
+                {pass === "day" ? t("premium.day_pass_label") : t("premium.season_pass_label", { year })}
               </p>
               <span className="block text-[42px] font-extrabold leading-none tracking-tight font-mono">
-                {formatPriceEur(CURRENT_SEASON_PRICE)}
+                {formatPriceEur(pass === "day" ? DAY_PASS_PRICE : SEASON_PASS_PRICE)}
               </span>
-              <p className="text-caption text-white/70 mt-1">{t("premium.season_full_period")}</p>
+              <p className="text-caption text-white/70 mt-1">
+                {pass === "day" ? t("premium.day_pass_valid") : t("premium.valid_until")}
+              </p>
             </div>
-            <span className="shrink-0 mt-1 px-3 py-1.5 rounded-full text-caption text-white/90 bg-black/20 border border-white/20">
-              {t("premium.valid_until", { year: CURRENT_SEASON_YEAR })}
-            </span>
           </div>
 
           <ul className="relative grid grid-cols-2 gap-x-2 gap-y-2.5 mb-5">
@@ -180,7 +216,7 @@ export default function PremiumPage() {
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               >
                 {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
-                {t("premium.activate_cta")}
+                {pass === "day" ? t("premium.activate_day_cta") : t("premium.activate_cta")}
               </button>
               {failed && (
                 <p role="alert" className="relative mt-2 text-center text-label text-white">
@@ -191,19 +227,6 @@ export default function PremiumPage() {
           )}
         </div>
 
-        {/* Vroegboekers */}
-        <div className="flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-surface-2 border border-line">
-          <Sprout size={18} className="flex-shrink-0 mt-0.5 text-success" aria-hidden />
-          <p className="text-label font-normal leading-relaxed text-ink-3">
-            <span className="font-semibold text-ink-2">{t("premium.early_bird_label")}</span>{" "}
-            {t("premium.early_bird_body", {
-              price: formatPriceEur(EARLY_BIRD_PRICE),
-              month: EARLY_BIRD_FROM_MONTH,
-              year:  EARLY_BIRD_YEAR,
-            })}
-          </p>
-        </div>
-
         {!premium && (
           <Button variant="ghost" fullWidth onClick={() => router.back()}>
             {t("premium.continue_free")}
@@ -211,7 +234,7 @@ export default function PremiumPage() {
         )}
 
         <p className="text-center text-caption pb-2 text-ink-3">
-          {t("premium.payment_footer", { year: CURRENT_SEASON_YEAR })}
+          {t("premium.payment_footer")}
         </p>
 
       </div>

@@ -12,7 +12,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { getOrCreateSessionId } from "@/lib/session";
-import { isPremium, CURRENT_SEASON_YEAR, FREE_LOCATION_LIMIT, FREE_ROUTE_LIMIT } from "@/lib/premium";
+import { isPremium, FREE_LOCATION_LIMIT, FREE_ROUTE_LIMIT } from "@/lib/premium";
 
 // ── getOrCreateSessionId ──────────────────────────────────────────────────────
 
@@ -76,13 +76,18 @@ describe("isPremium", () => {
     expect(isPremium()).toBe(false);
   });
 
-  it("geeft true als de cache het huidige seizoen bevat", () => {
-    localStorage.setItem("tulipday_premium_season", String(CURRENT_SEASON_YEAR));
+  it("geeft true als de gecachte pas nog geldig is", () => {
+    localStorage.setItem("tulipday_premium_until", new Date(Date.now() + 60_000).toISOString());
     expect(isPremium()).toBe(true);
   });
 
-  it("geeft false voor een cache van een ander seizoen", () => {
-    localStorage.setItem("tulipday_premium_season", String(CURRENT_SEASON_YEAR - 1));
+  it("geeft false als de gecachte pas verlopen is (bijv. dagpas na 23:59)", () => {
+    localStorage.setItem("tulipday_premium_until", new Date(Date.now() - 60_000).toISOString());
+    expect(isPremium()).toBe(false);
+  });
+
+  it("geeft false voor het oude cacheformaat (alleen een jaartal)", () => {
+    localStorage.setItem("tulipday_premium_season", "2027");
     expect(isPremium()).toBe(false);
   });
 

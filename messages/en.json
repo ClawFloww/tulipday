@@ -739,7 +739,7 @@
     "placeholder": "Search locations or routes…"
   },
   "premium": {
-    "already_active": "Your season pass is active. Enjoy the fields!",
+    "already_active": "Your pass is active. Enjoy the fields!",
     "title": "TulipDay Season Pass",
     "subtitle": "Get the most out of tulip season",
     "col_feature": "Feature",
@@ -757,7 +757,7 @@
     "card_label_offline": "Offline mode",
     "season_pass_label": "Season Pass {year}",
     "season_full_period": "entire tulip season",
-    "valid_until": "⏳ until 31 May {year}",
+    "valid_until": "Valid until the end of the bloom season",
     "activate_cta": "Activate season pass",
     "checkout_error": "Payment isn't available right now. Check your connection and try again.",
     "success_title": "Welcome to Premium!",
@@ -765,16 +765,18 @@
     "success_body": "You now have access to all locations, routes and bloom alerts.",
     "success_pending": "Your payment is still being processed. Premium will activate automatically once it's confirmed.",
     "success_cta": "Go to the app",
-    "early_bird_label": "Early-bird price next season:",
-    "early_bird_body": "As an existing user you'll get access for {price} in {month} {year}.",
     "continue_free": "Continue with the free version",
-    "payment_footer": "iDEAL & credit card · Tulip season April–May {year}",
+    "payment_footer": "iDEAL & credit card · Secure payment via Stripe",
     "gate_eyebrow": "Season Pass {year}",
     "gate_period": "entire tulip season",
     "gate_activate": "Activate season pass",
-    "gate_early_bird": "Early bird: {price} for existing users in {month} {year}",
-    "waiver_label": "I want to use the season pass immediately after payment and understand that I thereby lose my 14-day right of withdrawal.",
-    "terms_link": "Terms"
+    "waiver_label": "I want to use the pass immediately after payment and understand that I thereby lose my 14-day right of withdrawal.",
+    "terms_link": "Terms",
+    "choose_pass": "Choose your pass",
+    "day_pass_label": "Day Pass",
+    "day_pass_valid": "Valid today until 23:59",
+    "day_pass_off_season": "The day pass is only available during the bloom season.",
+    "activate_day_cta": "Activate day pass"
   },
   "partner_status": {
     "open": "Open",

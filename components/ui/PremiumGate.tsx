@@ -7,10 +7,7 @@ import {
   refreshPremium,
   formatPriceEur,
   CURRENT_SEASON_YEAR,
-  CURRENT_SEASON_PRICE,
-  EARLY_BIRD_YEAR,
-  EARLY_BIRD_PRICE,
-  EARLY_BIRD_FROM_MONTH,
+  SEASON_PASS_PRICE,
   CAN_BUY_PREMIUM,
 } from "@/lib/premium";
 import { useT } from "@/lib/i18n-context";
@@ -51,7 +48,7 @@ export function PremiumGate({ children }: Props) {
               {t("premium.gate_eyebrow", { year: CURRENT_SEASON_YEAR })}
             </p>
             <p className="text-display font-display leading-none">
-              {formatPriceEur(CURRENT_SEASON_PRICE)}
+              {formatPriceEur(SEASON_PASS_PRICE)}
             </p>
             <p className="text-label font-normal opacity-90 mt-1">{t("premium.gate_period")}</p>
           </div>
@@ -65,17 +62,6 @@ export function PremiumGate({ children }: Props) {
         </div>
       </div>
 
-      {/* Vroegboekers-notitie onder de card, klein */}
-      <p
-        className="absolute left-0 right-0 bottom-2 text-center text-caption font-bold z-10 px-4 text-ink-3"
-        
-      >
-        {t("premium.gate_early_bird", {
-          price: formatPriceEur(EARLY_BIRD_PRICE),
-          month: EARLY_BIRD_FROM_MONTH,
-          year:  EARLY_BIRD_YEAR,
-        })}
-      </p>
     </div>
   );
 }

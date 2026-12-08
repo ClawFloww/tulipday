@@ -739,7 +739,7 @@
     "placeholder": "搜索地点或路线…"
   },
   "premium": {
-    "already_active": "你的季票已激活。尽情欣赏花田吧！",
+    "already_active": "你的通行证已激活。尽情欣赏花田吧！",
     "title": "TulipDay 季票",
     "subtitle": "充分享受郁金香季节",
     "col_feature": "功能",
@@ -757,7 +757,7 @@
     "card_label_offline": "离线模式",
     "season_pass_label": "{year} 季票",
     "season_full_period": "整个郁金香季",
-    "valid_until": "⏳ 至 {year} 年 5 月 31 日",
+    "valid_until": "有效期至花季结束",
     "activate_cta": "激活季票",
     "checkout_error": "暂时无法付款。请检查网络连接后重试。",
     "success_title": "欢迎使用高级版！",
@@ -765,16 +765,18 @@
     "success_body": "你现在可以使用所有地点、路线和花期提醒。",
     "success_pending": "你的付款仍在处理中。确认后高级版将自动激活。",
     "success_cta": "进入应用",
-    "early_bird_label": "下一季早鸟价:",
-    "early_bird_body": "作为现有用户,您将在 {year} 年 {month} 以 {price} 的价格获得访问权限。",
     "continue_free": "继续使用免费版",
-    "payment_footer": "iDEAL 和信用卡 · {year} 年 4–5 月郁金香季",
+    "payment_footer": "iDEAL 和信用卡 · 通过 Stripe 安全支付",
     "gate_eyebrow": "{year} 季票",
     "gate_period": "整个郁金香季",
     "gate_activate": "激活季票",
-    "gate_early_bird": "早鸟:现有用户 {year} 年 {month} 享 {price}",
-    "waiver_label": "我希望付款后立即使用季票，并知悉因此将失去 14 天的撤销权。",
-    "terms_link": "条款"
+    "waiver_label": "我希望付款后立即使用通行证，并知悉因此将失去 14 天的撤销权。",
+    "terms_link": "条款",
+    "choose_pass": "选择通行证",
+    "day_pass_label": "日票",
+    "day_pass_valid": "今日有效至 23:59",
+    "day_pass_off_season": "日票仅在花季期间出售。",
+    "activate_day_cta": "激活日票"
   },
   "partner_status": {
     "open": "营业中",

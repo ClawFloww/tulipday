@@ -2,8 +2,8 @@
 // NL-teksten voor locale "nl", EN voor alle overige locales.
 // Inhoudelijk gelijk houden met app/privacy/page.tsx (het volledige beleid).
 
-export const TERMS_VERSION = "1.2";
-export const TERMS_DATE    = "5 december 2026";
+export const TERMS_VERSION = "1.3";
+export const TERMS_DATE    = "8 december 2026";
 
 export const GEBRUIKSVOORWAARDEN = `1. Wie zijn wij?
 TulipDay is een app en website (tulipday.online) voor het ontdekken van bloemenvelden en routes in de Bollenstreek, Nederland.
@@ -12,9 +12,9 @@ TulipDay is een app en website (tulipday.online) voor het ontdekken van bloemenv
 TulipDay is beschikbaar als gratis app met optionele betaalde functies. Je mag de app gebruiken voor persoonlijke, niet-commerciële doeleinden.
 Het is niet toegestaan om de app te gebruiken voor illegale activiteiten, inhoud te uploaden die inbreuk maakt op rechten van derden, de app te reverse-engineeren of bots te gebruiken om data te verzamelen.
 
-3. Seizoenspas
-Sommige extra's horen bij de TulipDay Seizoenspas. Die is alleen op tulipday.online te koop; de betaling loopt via Stripe. In de app zelf kun je niets kopen. Een gekochte pas hoort bij je account en werkt ook in de app als je met hetzelfde account bent ingelogd.
-De pas geldt voor het seizoen waarvoor je hem koopt, tot en met 31 mei van dat jaar. De prijs is inclusief btw.
+3. Seizoenspas en dagpas
+Sommige extra's horen bij de TulipDay Seizoenspas en de Dagpas. Die zijn alleen op tulipday.online te koop; de betaling loopt via Stripe. In de app zelf kun je niets kopen. Een gekochte pas hoort bij je account en werkt ook in de app als je met hetzelfde account bent ingelogd.
+De seizoenspas geldt voor het seizoen waarvoor je hem koopt, tot het einde van het bloeiseizoen. Omdat de bloei per jaar verschuift, staat er geen vaste einddatum; het einde van het seizoen maken we vooraf bekend. De dagpas geldt op de dag van aankoop tot 23:59 uur (Nederlandse tijd) en is alleen in het bloeiseizoen te koop. De prijs is inclusief btw.
 Herroepingsrecht: je kunt de pas meteen na betaling gebruiken. Daarvoor vragen we bij het afrekenen je uitdrukkelijke toestemming en je bevestiging dat je daarmee je herroepingsrecht van 14 dagen verliest (artikel 6:230p BW). Zonder die toestemming kun je de pas niet kopen. Is er iets mis met je aankoop, mail ons dan.
 
 4. Door gebruikers geplaatste inhoud
@@ -75,9 +75,9 @@ TulipDay is an app and website (tulipday.online) for discovering flower fields a
 TulipDay is available as a free app with optional paid features. You may use the app for personal, non-commercial purposes.
 You may not use the app for illegal activities, upload content that infringes third-party rights, reverse-engineer the app, or use bots to collect data.
 
-3. Season pass
-Some extras are part of the TulipDay Season Pass. It can only be bought on tulipday.online; payment is handled by Stripe. Nothing can be bought in the app itself. A purchased pass belongs to your account and also works in the app when you sign in with the same account.
-The pass is valid for the season you buy it for, until 31 May of that year. The price includes VAT.
+3. Season pass and day pass
+Some extras are part of the TulipDay Season Pass and Day Pass. They can only be bought on tulipday.online; payment is handled by Stripe. Nothing can be bought in the app itself. A purchased pass belongs to your account and also works in the app when you sign in with the same account.
+The season pass is valid for the season you buy it for, until the end of the bloom season. Because bloom shifts from year to year, there is no fixed end date; we announce the end of the season in advance. The day pass is valid on the day of purchase until 23:59 (Dutch time) and can only be bought during the bloom season. The price includes VAT.
 Right of withdrawal: you can use the pass immediately after payment. To make that possible, we ask at checkout for your express consent and your acknowledgement that you thereby lose your 14-day right of withdrawal. You cannot buy the pass without that consent. If something is wrong with your purchase, email us.
 
 4. User-generated content
