@@ -142,7 +142,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
                   <div
                     key={i}
                     aria-hidden
-                    className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? "w-4 bg-primary" : "w-1.5 bg-line-strong"}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? "w-4 bg-primary" : "w-1.5 bg-ink-3"}`}
                   />
                 ))}
               </div>
