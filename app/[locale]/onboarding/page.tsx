@@ -294,7 +294,7 @@ export default function OnboardingPage() {
                 transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
                 className="flex justify-center mb-4"
               >
-                <Image src="/logo.png" alt="TulipDay" width={180} height={120} className="object-contain" priority />
+                <Image src="/logo.png" alt="TulipDay" width={240} height={160} className="object-contain" priority />
               </motion.div>
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
