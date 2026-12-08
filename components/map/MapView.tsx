@@ -25,6 +25,7 @@ import { addRouteLayers, boundsOf, routeLayerIds, setRouteLines } from "@/lib/ma
 import { MAP_FONT_BOLD, MAP_STYLE, tintMap } from "@/lib/mapStyle";
 import { LocationSheet } from "@/components/map/LocationSheet";
 import { RouteSheet, type RouteSheetDetail, type SheetRoute } from "@/components/map/RouteSheet";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -299,6 +300,7 @@ function RoutesBrowserPanel({
   onToggle,
   onSelect,
   onClose,
+  variant = "side",
 }: {
   routes: MapRoute[];
   activeActivity: string;
@@ -308,33 +310,48 @@ function RoutesBrowserPanel({
   onToggle: (route: MapRoute) => void;
   onSelect: (route: MapRoute) => void;
   onClose: () => void;
+  /** side = zijpaneel (brede schermen), sheet = inhoud van een BottomSheet (telefoon) */
+  variant?: "side" | "sheet";
 }) {
   const { t } = useT();
   const [showThumbs, setShowThumbs] = useState(true);
+  const inSheet = variant === "sheet";
 
   const filtered = activeActivity === "all"
     ? routes
     : routes.filter((r) => r.activity === activeActivity);
 
-  return (
-    <div className="flex h-full flex-col bg-surface-2">
-      <div className="flex items-center justify-between border-b border-line px-4 pt-safe pb-2">
-        <div className="pt-3">
-          <p className="text-headline text-ink">{t("map.routes_panel")}</p>
-          <p className="text-caption text-ink-3">{t("map.routes_count", { count: filtered.length })}</p>
-        </div>
-        <div className="flex items-center pt-3">
-          <IconButton variant="ghost" aria-label={t(showThumbs ? "map.hide_photos" : "map.show_photos")}
-                      aria-pressed={showThumbs} onClick={() => setShowThumbs((p) => !p)}>
-            {showThumbs ? <List size={16} /> : <ImageIcon size={16} />}
-          </IconButton>
-          <IconButton variant="ghost" aria-label={t("common.close")} onClick={onClose}>
-            <X size={16} />
-          </IconButton>
-        </div>
-      </div>
+  const photosToggle = (
+    <IconButton variant="ghost" aria-label={t(showThumbs ? "map.hide_photos" : "map.show_photos")}
+                aria-pressed={showThumbs} onClick={() => setShowThumbs((p) => !p)}>
+      {showThumbs ? <List size={16} /> : <ImageIcon size={16} />}
+    </IconButton>
+  );
 
-      <div className="scrollbar-hide flex gap-1.5 overflow-x-auto border-b border-line px-3 py-2">
+  return (
+    <div className={inSheet ? "-mx-5 flex flex-col" : "flex h-full flex-col bg-surface-2"}>
+      {inSheet ? (
+        // Titel en sluitknop staan in de kop van de sheet
+        <div className="flex items-center justify-between pl-5 pr-3">
+          <p className="text-caption text-ink-3">{t("map.routes_count", { count: filtered.length })}</p>
+          {photosToggle}
+        </div>
+      ) : (
+        <div className="flex items-center justify-between border-b border-line px-4 pt-safe pb-2">
+          <div className="pt-3">
+            <p className="text-headline text-ink">{t("map.routes_panel")}</p>
+            <p className="text-caption text-ink-3">{t("map.routes_count", { count: filtered.length })}</p>
+          </div>
+          <div className="flex items-center pt-3">
+            {photosToggle}
+            <IconButton variant="ghost" aria-label={t("common.close")} onClick={onClose}>
+              <X size={16} />
+            </IconButton>
+          </div>
+        </div>
+      )}
+
+      <div className={`scrollbar-hide flex gap-1.5 overflow-x-auto border-b border-line py-2 ${inSheet ? "px-5" : "px-3"}`}>
         {PANEL_ACTIVITIES.map((act) => (
           <Chip key={act.id} selected={activeActivity === act.id} onClick={() => onActivityChange(act.id)}
                 icon={act.Icon ? <act.Icon size={12} aria-hidden /> : undefined} className="!h-8 !px-2.5 !text-caption">
@@ -343,18 +360,18 @@ function RoutesBrowserPanel({
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className={inSheet ? "" : "flex-1 overflow-y-auto"}>
         {filtered.map((route) => {
           const isOnMap   = onMapIds.includes(route.id);
           const isFocused = route.id === focusedId;
 
           return (
-            <div key={route.id} className={`flex items-center border-b border-line pr-1 ${isOnMap ? "bg-surface-3" : ""}`}>
+            <div key={route.id} className={`flex items-center border-b border-line ${inSheet ? "pr-3" : "pr-1"} ${isOnMap ? "bg-surface-3" : ""}`}>
               <button
                 type="button"
                 onClick={() => onSelect(route)}
-                className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 pl-3 text-left active:bg-surface-3
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                className={`flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left active:bg-surface-3 ${inSheet ? "pl-5" : "pl-3"}
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary`}
               >
                 {showThumbs && (
                   <span className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-surface-3">
@@ -427,6 +444,8 @@ export default function MapView() {
   // Route browser state
   const [mapRoutes,        setMapRoutes]        = useState<MapRoute[]>([]);
   const [routePanelOpen,   setRoutePanelOpen]   = useState(false);
+  // Telefoon (< 640 px): routelijst als sheet onderaan in plaats van zijpaneel
+  const [narrow,           setNarrow]           = useState(false);
   const [onMapRouteIds,    setOnMapRouteIds]    = useState<string[]>([]);
   const [focusedRouteId,   setFocusedRouteId]   = useState<string | null>(null);
   const [routesPanelAct,   setRoutesPanelAct]   = useState("all");
@@ -459,6 +478,14 @@ export default function MapView() {
   onMapRouteIdsRef.current = onMapRouteIds;
   focusedRouteIdRef.current = focusedRouteId;
   routePanelOpenRef.current = routePanelOpen;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // ── Fetch locations + routes for map browser ──
   const loadMapData = useCallback(() => {
@@ -668,6 +695,8 @@ export default function MapView() {
     tap();
     setSelectedMapRoute(null);
     setSelected(loc);
+    // Op de telefoon nooit twee sheets over elkaar
+    if (window.innerWidth < 640) setRoutePanelOpen(false);
     const map = mapRef.current;
     if (!map || loc.latitude == null || loc.longitude == null) return;
     const h = window.innerHeight;
@@ -1130,22 +1159,40 @@ export default function MapView() {
       )}
 
       {/* ── Routes browser slide-in panel ── */}
-      <div
-        className={`absolute left-0 top-0 bottom-nav z-30 w-56 sm:w-72 shadow-2xl
-                    transition-transform duration-300
-                    ${routePanelOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        <RoutesBrowserPanel
-          routes={mapRoutes}
-          activeActivity={routesPanelAct}
-          onActivityChange={setRoutesPanelAct}
-          onMapIds={onMapRouteIds}
-          focusedId={focusedRouteId}
-          onToggle={toggleRouteOnMap}
-          onSelect={openRoute}
-          onClose={() => setRoutePanelOpen(false)}
-        />
-      </div>
+      {!narrow && (
+        <div
+          className={`absolute left-0 top-0 bottom-nav z-30 w-72 shadow-2xl
+                      transition-transform duration-300
+                      ${routePanelOpen ? "translate-x-0" : "-translate-x-full"}`}
+        >
+          <RoutesBrowserPanel
+            routes={mapRoutes}
+            activeActivity={routesPanelAct}
+            onActivityChange={setRoutesPanelAct}
+            onMapIds={onMapRouteIds}
+            focusedId={focusedRouteId}
+            onToggle={toggleRouteOnMap}
+            onSelect={openRoute}
+            onClose={() => setRoutePanelOpen(false)}
+          />
+        </div>
+      )}
+      {narrow && (
+        <BottomSheet open={routePanelOpen} onClose={() => setRoutePanelOpen(false)} modal={false} showClose
+                     size="half" title={t("map.routes_panel")}>
+          <RoutesBrowserPanel
+            variant="sheet"
+            routes={mapRoutes}
+            activeActivity={routesPanelAct}
+            onActivityChange={setRoutesPanelAct}
+            onMapIds={onMapRouteIds}
+            focusedId={focusedRouteId}
+            onToggle={toggleRouteOnMap}
+            onSelect={openRoute}
+            onClose={() => setRoutePanelOpen(false)}
+          />
+        </BottomSheet>
+      )}
 
       {/* ── Map ── */}
       <div ref={mapDivRef} className="relative flex-1 w-full" />
