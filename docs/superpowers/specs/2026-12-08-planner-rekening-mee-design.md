@@ -82,6 +82,7 @@ Alleen bij `needs` met `kids` en een route langer dan ±90 minuten.
 - **Toevoegen:** de stop wordt op die plek ingevoegd (bezoektijd 20 min, × tempo), de tijden
   schuiven op. Overschrijdt de dag daardoor het tijdsbudget, dan laten we de stop staan en tonen
   we de nieuwe eindtijd ("Je dag eindigt nu om 16:40"). De gebruiker koos er zelf voor.
+  (Besloten door de eigenaar, 2026-12-08.)
 - **Normale route:** locaties met `playground` doen niet mee als gewone stop (anders krijgt een
   stel een speeltuin). Ze bestaan alleen voor het pauzevoorstel.
 - Pure functie `suggestPause(plan, scored, profile)` in `lib/planner/`, getest in `__tests__/`.
@@ -121,6 +122,7 @@ verstuurt het iets, dan privacypagina, `settings.privacy_*`, `PrivacyInfo.xcpriv
 - Acceptatie planner blijft gelden; de enige bewuste uitzondering op het tijdsbudget is een pauze die de gebruiker zelf toevoegt.
 
 ## Open vragen voor de eigenaar
-1. Mag een toegevoegde pauze de dag langer maken dan het gekozen budget (voorstel: ja, met nieuwe eindtijd), of moet er dan een andere stop af?
-2. Hond en Buggy/rolstoel verbergen tot de data er is, of meteen tonen met de melding als er te weinig over is?
-3. Speeltuinen zelf uitzoeken, of eerst een lijst uit OSM halen waar jullie uit kiezen?
+- ~~Mag een toegevoegde pauze de dag langer maken dan het budget?~~ Besloten: ja, met de nieuwe eindtijd.
+
+1. Hond en Buggy/rolstoel verbergen tot de data er is, of meteen tonen met de melding als er te weinig over is?
+2. Speeltuinen zelf uitzoeken, of eerst een lijst uit OSM halen waar jullie uit kiezen?
