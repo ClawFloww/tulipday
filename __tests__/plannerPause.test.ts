@@ -93,6 +93,9 @@ describe("suggestPause", () => {
     const dicht = place(52.26, 4.521, ["kids", "playground"], { opening_hours: { wed: null } });
     expect(suggestPause(plan(), [dicht], new Date("2026-04-15T10:00:00"))).toBeNull();
     expect(suggestPause(plan(), [dicht], new Date("2026-04-16T10:00:00"))).not.toBeNull();
+    const voorjaar = place(52.258, 4.523, ["kids", "spring_only"]);
+    expect(suggestPause(plan(), [voorjaar], new Date("2026-12-09T10:00:00"))).toBeNull();
+    expect(suggestPause(plan(), [voorjaar], new Date("2026-04-15T10:00:00"))).not.toBeNull();
     const geenHonden = place(52.258, 4.523, ["kids", "no_dogs"]);
     expect(suggestPause(plan({ needs: ["kids", "dog"] }), [geenHonden])).toBeNull();
   });

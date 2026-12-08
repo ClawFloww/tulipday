@@ -2,6 +2,7 @@
 // Gewichten: bloom 0.30 | interest 0.25 | group 0.20 | accessibility 0.10 | uniqueness 0.15
 
 import { isPeakSoon } from "@/lib/bloomForecast";
+import { isBloomSeason } from "@/lib/bloomStatus";
 import { isClosedAllDay } from "@/lib/openingHours";
 import type { LocationTag } from "@/lib/types";
 import type { LocationCandidate, Need, PlannerProfile, ScoredLocation, Vibe } from "./types";
@@ -16,7 +17,13 @@ export function isCandidate(loc: LocationCandidate, date: Date = new Date()): bo
   if ((loc.tags ?? []).includes("playground")) return false;
   // Horeca/attractie die vandaag de hele dag dicht is
   if (isClosedAllDay(loc.opening_hours, date)) return false;
+  if (isOutOfSeason(loc, date)) return false;
   return true;
+}
+
+/** Voorjaarsplek (Keukenhof, Corso, pluktuinen) buiten februari t/m mei. */
+export function isOutOfSeason(loc: LocationCandidate, date: Date = new Date()): boolean {
+  return (loc.tags ?? []).includes("spring_only") && !isBloomSeason(date);
 }
 
 /**

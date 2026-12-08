@@ -4,7 +4,7 @@
 import { distanceKm } from "@/lib/geo";
 import { isClosedAllDay } from "@/lib/openingHours";
 import { DETOUR_FACTOR, travelMinutes } from "./routeOptimizer";
-import { meetsNeeds, PACE_VISIT_FACTOR } from "./scoring";
+import { isOutOfSeason, meetsNeeds, PACE_VISIT_FACTOR } from "./scoring";
 import type { DayPlan, LocationCandidate, PlannedStop } from "./types";
 
 /** Pauze na de eerste stop die eindigt op of na zoveel minuten. */
@@ -70,7 +70,7 @@ export function suggestPause(
     if (!tags.includes("kids") || inRoute.has(loc.id)) continue;
     // Een must-see (Keukenhof, de Bloemencorso) is een bestemming of evenement, geen korte pauze
     if (tags.includes("iconic")) continue;
-    if (!meetsNeeds(loc, needs) || isClosedAllDay(loc.opening_hours, date)) continue;
+    if (!meetsNeeds(loc, needs) || isClosedAllDay(loc.opening_hours, date) || isOutOfSeason(loc, date)) continue;
     const here = { lat: loc.latitude, lng: loc.longitude };
     const detourMin = travelMinutes(point(prev), here, profile.transport)
       + travelMinutes(here, point(next), profile.transport) - direct;

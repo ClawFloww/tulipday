@@ -212,6 +212,13 @@ describe("isCandidate", () => {
   it("houdt plekken zonder openingstijden", () => {
     expect(isCandidate(loc("attraction", 52.25, 4.55), monday)).toBe(true);
   });
+
+  it("laat voorjaarsplekken buiten februari t/m mei weg", () => {
+    const keukenhof = loc("attraction", 52.27, 4.55, { tags: ["iconic", "spring_only"] });
+    expect(isCandidate(keukenhof, monday)).toBe(false);              // december
+    expect(isCandidate(keukenhof, new Date(2026, 3, 15))).toBe(true); // april
+    expect(isCandidate(keukenhof, new Date(2026, 5, 1))).toBe(false); // juni
+  });
 });
 
 describe("stopgegevens en fotoscore", () => {
