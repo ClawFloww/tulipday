@@ -1124,8 +1124,8 @@ export default function MapView() {
         </div>
       )}
 
-      {/* ── Routes browser handle ── */}
-      <button
+      {/* ── Routes browser handle (op de telefoon weg zolang de sheet open is) ── */}
+      {!(narrow && routePanelOpen) && <button
         onClick={() => {
           setRoutePanelOpen((p) => {
             if (!p) dismissHint();
@@ -1144,7 +1144,7 @@ export default function MapView() {
             {onMapRouteIds.length}
           </span>
         )}
-      </button>
+      </button>}
 
       {/* ── Onboarding tooltip ── */}
       {showRouteHint && !routePanelOpen && (
