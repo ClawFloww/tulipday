@@ -58,7 +58,11 @@ export default function PremiumPage() {
   useEffect(() => {
     setPremium(isPremium());
     refreshPremium().then(setPremium);
-    fetchActiveSeason(supabase).then(setSeason);
+    fetchActiveSeason(supabase).then((s) => {
+      setSeason(s);
+      // Vanaf de dagpas-knop op home (?pass=day): dagpas voorselecteren als die te koop is
+      if (s && isWithinSeason(s) && new URLSearchParams(window.location.search).get("pass") === "day") setPass("day");
+    });
   }, []);
 
   const year = season?.year ?? CURRENT_SEASON_YEAR;
