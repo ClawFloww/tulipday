@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
+import { isCandidate, isOffSeason, meetsNeeds, scoreLocation } from "@/lib/planner/scoring";
 import { buildOptimalRoute, buildRouteVariants, travelMinutes, DETOUR_FACTOR, PARKING_MIN, TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import type { LocationCandidate, PlannerProfile, Vibe } from "@/lib/planner/types";
 
@@ -356,5 +356,61 @@ describe("locatielabels", () => {
     const voorjaar = loc("attraction", 52.2, 4.5, { tags: ["spring_only"] });
     expect(scoreLocation(voorjaar, profile({}), true).score)
       .toBeLessThan(scoreLocation(voorjaar, profile({}), false).score);
+  });
+});
+
+describe("wensen (Houd rekening met)", () => {
+  const field    = loc("flower_field", 52.25, 4.55, { access_type: "roadside_only", tags: ["free"] });
+  const pluktuin = loc("flower_field", 52.25, 4.55, { access_type: "public_access", tags: ["kids", "no_dogs"] });
+  const museum   = loc("attraction", 52.25, 4.55, { tags: ["culture", "no_dogs"] });
+  const molen    = loc("photo_spot", 52.25, 4.55, { tags: ["free", "step_free"] });
+  const lunch    = loc("food", 52.25, 4.55);
+
+  it("laat zonder wensen alles door", () => {
+    for (const l of [field, pluktuin, museum, molen, lunch]) expect(meetsNeeds(l)).toBe(true);
+    expect(meetsNeeds(museum, [])).toBe(true);
+    expect(meetsNeeds(museum, ["kids"])).toBe(true);
+  });
+
+  it("gratis: alleen gratis plekken, horeca mag", () => {
+    expect([field, pluktuin, museum, molen, lunch].map((l) => meetsNeeds(l, ["free"])))
+      .toEqual([true, false, false, true, true]);
+  });
+
+  it("hond: alleen plekken met no_dogs vallen weg, vanaf de weg kan altijd", () => {
+    expect([field, pluktuin, museum, molen, lunch].map((l) => meetsNeeds(l, ["dog"])))
+      .toEqual([true, false, false, true, true]);
+    const wegVeld = loc("flower_field", 52.25, 4.55, { access_type: "roadside_only", tags: ["no_dogs"] });
+    expect(meetsNeeds(wegVeld, ["dog"])).toBe(true);
+  });
+
+  it("buggy/rolstoel: vanaf de weg of drempelvrij", () => {
+    expect([field, pluktuin, museum, molen, lunch].map((l) => meetsNeeds(l, ["accessible"])))
+      .toEqual([true, false, false, true, false]);
+  });
+
+  it("combineert wensen", () => {
+    expect(meetsNeeds(molen, ["free", "dog", "accessible"])).toBe(true);
+    expect(meetsNeeds(lunch, ["free", "dog", "accessible"])).toBe(false);
+  });
+
+  it("neemt een speeltuin nooit als gewone stop", () => {
+    expect(isCandidate(loc("attraction", 52.25, 4.55, { tags: ["kids", "playground", "free"] }))).toBe(false);
+  });
+
+  it("meldt het als de wensen te weinig plekken overlaten", () => {
+    const profile: PlannerProfile = {
+      group: "family", time: "full", transport: "cycling", vibes: ["bloemen"], pace: "normal", needs: ["accessible"],
+    };
+    const few = [field, molen].map((l) => scoreLocation(l, profile));
+    expect(buildOptimalRoute(few, profile).notices).toContainEqual({ key: "needs_few" });
+    const without = { ...profile, needs: [] };
+    expect(buildOptimalRoute(few.map((l) => ({ ...l })), without).notices).not.toContainEqual({ key: "needs_few" });
+  });
+
+  it("geeft geen melding als er genoeg overblijft", () => {
+    const { result } = plan({ needs: ["dog"] });
+    expect(result.stops.length).toBeGreaterThanOrEqual(3);
+    expect(result.notices).not.toContainEqual({ key: "needs_few" });
   });
 });

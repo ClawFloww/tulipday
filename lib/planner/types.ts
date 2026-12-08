@@ -9,6 +9,8 @@ export type TimeBudget  = "2h" | "half" | "full";
 export type Transport   = "walking" | "cycling" | "car";
 export type Vibe        = "bloemen" | "fotografie" | "cultuur" | "eten" | "natuur";
 export type Pace        = "relaxed" | "normal" | "active";
+/** "Houd rekening met" in stap 1; label planner.need.<need> */
+export type Need        = "kids" | "accessible" | "dog" | "free";
 
 export interface PlannerProfile {
   group:      GroupType;
@@ -16,6 +18,8 @@ export interface PlannerProfile {
   transport:  Transport;
   vibes:      Vibe[];
   pace:       Pace;
+  /** Ontbreekt in profielen van vóór 2026-12-08: geldt dan als []. */
+  needs?:     Need[];
 }
 
 // A raw Supabase location row (fields we fetch for scoring)
@@ -62,7 +66,7 @@ export interface PlannedStop {
 }
 
 // Uitleg bij de uitkomst; vertaalsleutel plan_results.notice_<key>
-export type PlanNoticeKey = "off_season" | "few_bloom" | "vibe_no_time" | "vibe_unavailable";
+export type PlanNoticeKey = "off_season" | "few_bloom" | "vibe_no_time" | "vibe_unavailable" | "needs_few";
 
 export interface PlanNotice {
   key:    PlanNoticeKey;

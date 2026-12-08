@@ -14,7 +14,7 @@ import { success } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
-import { isCandidate, isOffSeason, scoreLocation } from "@/lib/planner/scoring";
+import { isCandidate, isOffSeason, meetsNeeds, scoreLocation } from "@/lib/planner/scoring";
 import { buildRouteVariants } from "@/lib/planner/routeOptimizer";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
@@ -90,6 +90,9 @@ export default function PlanResultsPage() {
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(false);
   const [saved,   setSaved]   = useState(false);
+  // Wensen uit "Houd rekening met"; "Zoek zonder deze wensen" rekent opnieuw
+  const [hasNeeds,  setHasNeeds]  = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function compute() {
@@ -108,6 +111,8 @@ export default function PlanResultsPage() {
       const raw = localStorage.getItem(PLANNER_PROFILE_KEY);
       if (!raw) { router.replace(`/${locale}/plan`); return; }
       const profile: PlannerProfile = JSON.parse(raw);
+      const needs = profile.needs ?? [];
+      setHasNeeds(needs.length > 0);
 
       const { data: locations, error: dbError } = await supabase
         .from("locations")
@@ -124,7 +129,7 @@ export default function PlanResultsPage() {
 
       const forecasts = isBloomSeason() ? await fetchBloomForecasts() : new Map();
       const candidates = (locations as LocationCandidate[])
-        .filter((l) => isCandidate(l))
+        .filter((l) => isCandidate(l) && meetsNeeds(l, needs))
         .map((l) => ({ ...l, forecast: forecasts.get(l.id) ?? null }));
       const offSeason = isOffSeason(candidates);
       const scored  = candidates.map((loc) => scoreLocation(loc, profile, offSeason));
@@ -136,7 +141,7 @@ export default function PlanResultsPage() {
       setError(true);
       setLoading(false);
     });
-  }, [locale, router]);
+  }, [locale, router, reloadKey]);
 
   const plan: DayPlan | null =
     (variants.find((v) => v.id === variantId) ?? variants[0])?.plan ?? null;
@@ -162,6 +167,16 @@ export default function PlanResultsPage() {
     if (!next || next.plan === plan) return;
     setVariantId(next.id);
     setSaved(false);
+  }
+
+  function searchWithoutNeeds() {
+    const raw = localStorage.getItem(PLANNER_PROFILE_KEY);
+    if (!raw) return;
+    localStorage.setItem(PLANNER_PROFILE_KEY, JSON.stringify({ ...JSON.parse(raw), needs: [] }));
+    setVariantId("recommended");
+    setSaved(false);
+    setLoading(true);
+    setReloadKey((k) => k + 1);
   }
 
   // Terug naar de vragen, met de keuzes van deze route ingevuld
@@ -223,8 +238,8 @@ export default function PlanResultsPage() {
           tone={error ? "error" : "neutral"}
           icon={<MapPinOff size={28} />}
           title={error ? t("common.load_error") : t("plan_results.no_stops")}
-          actionLabel={t("plan_results.replan")}
-          onAction={() => router.replace(`/${locale}/plan`)}
+          actionLabel={!error && hasNeeds ? t("plan_results.search_without_needs") : t("plan_results.replan")}
+          onAction={!error && hasNeeds ? searchWithoutNeeds : () => router.replace(`/${locale}/plan`)}
         />
       </div>
     );
@@ -345,6 +360,11 @@ export default function PlanResultsPage() {
               </span>
             </p>
           ))}
+          {plan.notices.some((n) => n.key === "needs_few") && !saved && (
+            <Button variant="secondary" size="sm" onClick={searchWithoutNeeds}>
+              {t("plan_results.search_without_needs")}
+            </Button>
+          )}
         </div>
       )}
 

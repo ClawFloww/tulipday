@@ -6,12 +6,13 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, UserRound, Baby, Smile, Clock, Bike, Car, Footprints, Flower2, Camera, Landmark, UtensilsCrossed, Trees, Gauge, ChevronRight, Bookmark, Check } from "lucide-react";
+import { Users, UserRound, Baby, Smile, Clock, Bike, Car, Footprints, Flower2, Camera, Landmark, UtensilsCrossed, Trees, Gauge, ChevronRight, Bookmark, Check, Accessibility, Dog, Euro } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { tap } from "@/lib/haptics";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Button } from "@/components/ui/Button";
-import type { GroupType, TimeBudget, Transport, Vibe, Pace, PlannerProfile } from "@/lib/planner/types";
+import { Chip } from "@/components/ui/Chip";
+import type { GroupType, TimeBudget, Transport, Vibe, Pace, Need, PlannerProfile } from "@/lib/planner/types";
 
 // ── Stap-definitie ────────────────────────────────────────────────────────────
 
@@ -62,6 +63,14 @@ const PACE_DEFS: OptionDef<Pace>[] = [
   { value: "active",  labelKey: "planner.pace.active",  subKey: "planner.pace.active_sub",  icon: <Gauge size={26} /> },
 ];
 
+// "Houd rekening met" onder stap 1; meerdere tegelijk
+const NEED_DEFS: { value: Need; labelKey: string; icon: React.ReactNode }[] = [
+  { value: "kids",       labelKey: "planner.need.kids",       icon: <Baby          size={16} aria-hidden /> },
+  { value: "accessible", labelKey: "planner.need.accessible", icon: <Accessibility size={16} aria-hidden /> },
+  { value: "dog",        labelKey: "planner.need.dog",        icon: <Dog           size={16} aria-hidden /> },
+  { value: "free",       labelKey: "planner.need.free",       icon: <Euro          size={16} aria-hidden /> },
+];
+
 function defsToOptions<T>(defs: OptionDef<T>[], t: (k: string) => string): Option<T>[] {
   return defs.map(d => ({ value: d.value, label: t(d.labelKey), sub: t(d.subKey), icon: d.icon }));
 }
@@ -89,6 +98,7 @@ function StepCard<T>({
   total,
   nextLabel,
   nextDisabled,
+  footer,
 }: {
   title:        string;
   sub?:         string;
@@ -102,6 +112,8 @@ function StepCard<T>({
   total:        number;
   nextLabel?:   string;
   nextDisabled?: boolean;
+  /** Extra inhoud onder de opties (bijv. de wensen in stap 1) */
+  footer?:      React.ReactNode;
 }) {
   const { t } = useT();
   const displayNextLabel = nextLabel ?? t("common.next");
@@ -171,6 +183,7 @@ function StepCard<T>({
             </button>
           );
         })}
+        {footer}
       </div>
 
       {/* Navigatie */}
@@ -216,6 +229,9 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
   const [transport, setTransport] = useState<Transport | null>(null);
   const [vibes,     setVibes]     = useState<Vibe[]>([]);
   const [pace,      setPace]      = useState<Pace | null>(null);
+  const [needs,     setNeeds]     = useState<Need[]>([]);
+  // Zolang de gebruiker de wensen niet zelf aanraakt, volgt "Kinderen" de groep Familie
+  const [needsTouched, setNeedsTouched] = useState(false);
 
   const TOTAL = 5;
 
@@ -232,6 +248,10 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
         if (ok(TRANSPORT_DEFS, p.transport)) setTransport(p.transport);
         if (Array.isArray(p.vibes))          setVibes(p.vibes.filter((v): v is Vibe => ok(VIBE_DEFS, v)));
         if (ok(PACE_DEFS, p.pace))           setPace(p.pace);
+        if (Array.isArray(p.needs)) {
+          setNeeds(p.needs.filter((n): n is Need => NEED_DEFS.some((d) => d.value === n)));
+          setNeedsTouched(true);
+        }
       }
       setHasSaved(!onComplete && !!localStorage.getItem(PLANNER_RESULT_KEY));
     } catch { /* ongeldige opslag: gewoon leeg beginnen */ }
@@ -252,9 +272,19 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
     );
   }
 
+  function chooseGroup(g: GroupType) {
+    setGroup(g);
+    if (!needsTouched) setNeeds(g === "family" ? ["kids"] : []);
+  }
+
+  function toggleNeed(n: Need) {
+    setNeedsTouched(true);
+    setNeeds((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]));
+  }
+
   function finish(chosenPace: Pace | null = pace) {
     if (!group || !time || !transport || !chosenPace) return;
-    const profile: PlannerProfile = { group, time, transport, vibes, pace: chosenPace };
+    const profile: PlannerProfile = { group, time, transport, vibes, pace: chosenPace, needs };
     localStorage.setItem(PLANNER_PROFILE_KEY, JSON.stringify(profile));
     if (onComplete) {
       onComplete(profile);
@@ -304,11 +334,23 @@ export default function PlannerFlow({ onComplete }: PlannerFlowProps = {}) {
                 title={t("planner.step_group")}
                 options={GROUP_OPTIONS}
                 selected={group ?? ("" as GroupType)}
-                onSelect={(v) => { setGroup(v); goNext(); }}
+                onSelect={chooseGroup}
                 onNext={goNext}
                 step={step}
                 total={TOTAL}
                 nextDisabled={!group}
+                footer={
+                  <div className="pt-3">
+                    <p className="text-label font-medium text-ink-2 mb-2">{t("planner.needs_title")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {NEED_DEFS.map((d) => (
+                        <Chip key={d.value} icon={d.icon} selected={needs.includes(d.value)} onClick={() => toggleNeed(d.value)}>
+                          {t(d.labelKey)}
+                        </Chip>
+                      ))}
+                    </div>
+                  </div>
+                }
               />
             )}
             {step === 1 && (

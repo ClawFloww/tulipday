@@ -80,8 +80,10 @@ describe("PlannerFlow — vooraf invullen", () => {
     render(<PlannerFlow />);
 
     expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0);
-    // Groep kiezen gaat automatisch door; daarna staan de geldige keuzes klaar
+    // Groep kiezen gaat niet vanzelf door (de wensen staan eronder)
     fireEvent.click(option("planner.group.solo"));
+    expect(pressed(option("planner.group.solo"))).toBe(true);
+    next();
     expect(pressed(option("planner.time.half"))).toBe(true);
     next();
     next();
@@ -106,8 +108,51 @@ describe("PlannerFlow — vooraf invullen", () => {
     next(); next(); next(); next();
     fireEvent.click(option("planner.pace.active"));
 
-    expect(onComplete).toHaveBeenCalledWith({ ...PROFILE, pace: "active" });
-    expect(JSON.parse(localStorage.getItem(PLANNER_PROFILE_KEY)!)).toEqual({ ...PROFILE, pace: "active" });
+    expect(onComplete).toHaveBeenCalledWith({ ...PROFILE, pace: "active", needs: [] });
+    expect(JSON.parse(localStorage.getItem(PLANNER_PROFILE_KEY)!)).toEqual({ ...PROFILE, pace: "active", needs: [] });
+  });
+});
+
+describe("PlannerFlow — houd rekening met", () => {
+  const chip = (key: string) => screen.getByText(key).closest("button")!;
+  function finishWith(onComplete: ReturnType<typeof vi.fn>) {
+    next();
+    fireEvent.click(option("planner.time.half"));
+    fireEvent.click(option("planner.transport.cycling"));
+    next();
+    fireEvent.click(option("planner.pace.normal"));
+    return onComplete.mock.calls[0][0] as PlannerProfile;
+  }
+
+  it("zet Kinderen aan bij Familie en weer uit bij een andere groep", () => {
+    render(<PlannerFlow />);
+    fireEvent.click(option("planner.group.family"));
+    expect(pressed(chip("planner.need.kids"))).toBe(true);
+    fireEvent.click(option("planner.group.couple"));
+    expect(pressed(chip("planner.need.kids"))).toBe(false);
+  });
+
+  it("laat de wensen met rust zodra de gebruiker ze zelf kiest", () => {
+    render(<PlannerFlow />);
+    fireEvent.click(chip("planner.need.dog"));
+    fireEvent.click(option("planner.group.family"));
+    expect(pressed(chip("planner.need.kids"))).toBe(false);
+    expect(pressed(chip("planner.need.dog"))).toBe(true);
+  });
+
+  it("neemt de wensen mee in het profiel", () => {
+    const onComplete = vi.fn();
+    render(<PlannerFlow onComplete={onComplete} />);
+    fireEvent.click(option("planner.group.family"));
+    fireEvent.click(chip("planner.need.free"));
+    expect(finishWith(onComplete).needs).toEqual(["kids", "free"]);
+  });
+
+  it("vult opgeslagen wensen in en negeert onbekende", () => {
+    localStorage.setItem(PLANNER_PROFILE_KEY, JSON.stringify({ ...PROFILE, needs: ["dog", "vliegen"] }));
+    render(<PlannerFlow />);
+    expect(pressed(chip("planner.need.dog"))).toBe(true);
+    expect(pressed(chip("planner.need.kids"))).toBe(false);
   });
 });
 

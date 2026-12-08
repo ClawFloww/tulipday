@@ -719,6 +719,13 @@
       "normal_sub": "Gute Balance",
       "active": "Aktiv",
       "active_sub": "So viel wie möglich sehen"
+    },
+    "needs_title": "Bitte berücksichtigen",
+    "need": {
+      "kids": "Kinder",
+      "accessible": "Kinderwagen / Rollstuhl",
+      "dog": "Mit Hund",
+      "free": "Nur kostenlos"
     }
   },
   "search": {
@@ -853,7 +860,9 @@
     "variants_label": "Variante wählen",
     "variant_recommended": "Empfohlen",
     "variant_compact": "Weniger unterwegs",
-    "variant_quiet": "Am ruhigsten"
+    "variant_quiet": "Am ruhigsten",
+    "notice_needs_few": "Mit diesen Wünschen haben wir nur wenige Orte gefunden. Suche ohne sie für einen volleren Tag.",
+    "search_without_needs": "Ohne diese Wünsche suchen"
   },
   "shared_route": {
     "not_found_title": "Route nicht gefunden",

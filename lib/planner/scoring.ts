@@ -4,7 +4,7 @@
 import { isPeakSoon } from "@/lib/bloomForecast";
 import { isClosedAllDay } from "@/lib/openingHours";
 import type { LocationTag } from "@/lib/types";
-import type { LocationCandidate, PlannerProfile, ScoredLocation, Vibe } from "./types";
+import type { LocationCandidate, Need, PlannerProfile, ScoredLocation, Vibe } from "./types";
 
 // Geen bestemming op zich
 const EXCLUDED_CATEGORIES = ["parking", "bike_rental"];
@@ -12,8 +12,26 @@ const EXCLUDED_CATEGORIES = ["parking", "bike_rental"];
 /** Komt een locatie in aanmerking voor een dagroute op deze dag? */
 export function isCandidate(loc: LocationCandidate, date: Date = new Date()): boolean {
   if (EXCLUDED_CATEGORIES.includes(loc.category ?? "")) return false;
+  // Speeltuinen alleen als pauzevoorstel, nooit als gewone stop
+  if ((loc.tags ?? []).includes("playground")) return false;
   // Horeca/attractie die vandaag de hele dag dicht is
   if (isClosedAllDay(loc.opening_hours, date)) return false;
+  return true;
+}
+
+/**
+ * Past een locatie bij de wensen uit "Houd rekening met"? Harde filters.
+ * - free: gratis (horeca mag: je betaalt wat je eet, geen entree)
+ * - dog: alles behalve plekken met no_dogs; vanaf de weg kan altijd
+ * - accessible: vanaf de weg te zien, of drempelvrij gelabeld
+ * - kids: geen filter
+ */
+export function meetsNeeds(loc: LocationCandidate, needs: Need[] = []): boolean {
+  const tags = loc.tags ?? [];
+  const roadside = loc.access_type === "roadside_only";
+  if (needs.includes("free") && !tags.includes("free") && loc.category !== "food") return false;
+  if (needs.includes("dog") && tags.includes("no_dogs") && !roadside) return false;
+  if (needs.includes("accessible") && !roadside && !tags.includes("step_free")) return false;
   return true;
 }
 

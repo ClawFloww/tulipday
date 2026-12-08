@@ -719,6 +719,13 @@
       "normal_sub": "Goede balans",
       "active": "Actief",
       "active_sub": "Zoveel mogelijk zien"
+    },
+    "needs_title": "Houd rekening met",
+    "need": {
+      "kids": "Kinderen",
+      "accessible": "Buggy / rolstoel",
+      "dog": "Hond mee",
+      "free": "Alleen gratis"
     }
   },
   "search": {
@@ -853,7 +860,9 @@
     "variants_label": "Kies een variant",
     "variant_recommended": "Aanbevolen",
     "variant_compact": "Minder onderweg",
-    "variant_quiet": "Rustigst"
+    "variant_quiet": "Rustigst",
+    "notice_needs_few": "Met deze wensen vonden we maar weinig plekken. Zoek zonder de wensen voor een vollere dag.",
+    "search_without_needs": "Zoek zonder deze wensen"
   },
   "shared_route": {
     "not_found_title": "Route niet gevonden",

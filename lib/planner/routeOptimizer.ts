@@ -213,6 +213,9 @@ function buildNotices(
   if (noTime.length)      notices.push({ key: "vibe_no_time",     vibes: noTime });
   if (unavailable.length) notices.push({ key: "vibe_unavailable", vibes: unavailable });
 
+  // Wensen ("Houd rekening met") laten te weinig plekken over
+  if (profile.needs?.length && selected.length < MIN_STOPS) notices.push({ key: "needs_few" });
+
   return notices;
 }
 

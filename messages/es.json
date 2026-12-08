@@ -719,6 +719,13 @@
       "normal_sub": "Buen equilibrio",
       "active": "Activo",
       "active_sub": "Ver tanto como sea posible"
+    },
+    "needs_title": "Ten en cuenta",
+    "need": {
+      "kids": "Niños",
+      "accessible": "Carrito / silla de ruedas",
+      "dog": "Con perro",
+      "free": "Solo gratis"
     }
   },
   "search": {
@@ -853,7 +860,9 @@
     "variants_label": "Elige una variante",
     "variant_recommended": "Recomendada",
     "variant_compact": "Menos trayecto",
-    "variant_quiet": "La más tranquila"
+    "variant_quiet": "La más tranquila",
+    "notice_needs_few": "Con estos deseos encontramos pocos lugares. Busca sin ellos para un día más completo.",
+    "search_without_needs": "Buscar sin estos deseos"
   },
   "shared_route": {
     "not_found_title": "Ruta no encontrada",

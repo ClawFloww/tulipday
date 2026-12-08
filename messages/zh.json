@@ -719,6 +719,13 @@
       "normal_sub": "良好平衡",
       "active": "活跃",
       "active_sub": "尽可能多看"
+    },
+    "needs_title": "请考虑",
+    "need": {
+      "kids": "带孩子",
+      "accessible": "婴儿车 / 轮椅",
+      "dog": "带狗",
+      "free": "仅免费"
     }
   },
   "search": {
@@ -853,7 +860,9 @@
     "variants_label": "选择路线方案",
     "variant_recommended": "推荐",
     "variant_compact": "路程更短",
-    "variant_quiet": "最安静"
+    "variant_quiet": "最安静",
+    "notice_needs_few": "按这些要求只找到了少数地点。去掉这些要求再搜索，行程会更丰富。",
+    "search_without_needs": "不按这些要求搜索"
   },
   "shared_route": {
     "not_found_title": "未找到路线",

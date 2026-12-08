@@ -5,7 +5,9 @@ export type AccessType = "roadside_only" | "public_access" | "private_view_only"
 // Labels naast de categorie (migratie 20261206000002, CHECK houdt de lijst gelijk)
 export type LocationTag =
   | "nature" | "culture" | "history" | "photogenic" | "beach"
-  | "kids" | "dogs" | "free" | "indoor" | "spring_only" | "iconic";
+  | "kids" | "dogs" | "free" | "indoor" | "spring_only" | "iconic"
+  // Voor de planner (migratie 20261208000000): speeltuin, honden niet toegestaan, drempelvrij
+  | "playground" | "no_dogs" | "step_free";
 
 export type { OpeningHours } from "./openingHours";
 

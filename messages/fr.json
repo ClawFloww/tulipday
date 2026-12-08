@@ -719,6 +719,13 @@
       "normal_sub": "Bon équilibre",
       "active": "Actif",
       "active_sub": "Voir le plus possible"
+    },
+    "needs_title": "À prendre en compte",
+    "need": {
+      "kids": "Enfants",
+      "accessible": "Poussette / fauteuil roulant",
+      "dog": "Avec un chien",
+      "free": "Gratuit uniquement"
     }
   },
   "search": {
@@ -853,7 +860,9 @@
     "variants_label": "Choisir une variante",
     "variant_recommended": "Recommandé",
     "variant_compact": "Moins de trajet",
-    "variant_quiet": "Le plus calme"
+    "variant_quiet": "Le plus calme",
+    "notice_needs_few": "Avec ces souhaits, nous n'avons trouvé que peu de lieux. Cherchez sans eux pour une journée plus remplie.",
+    "search_without_needs": "Chercher sans ces souhaits"
   },
   "shared_route": {
     "not_found_title": "Itinéraire introuvable",

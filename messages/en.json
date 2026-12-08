@@ -719,6 +719,13 @@
       "normal_sub": "Good balance",
       "active": "Active",
       "active_sub": "See as much as possible"
+    },
+    "needs_title": "Keep in mind",
+    "need": {
+      "kids": "Children",
+      "accessible": "Pushchair / wheelchair",
+      "dog": "Bringing a dog",
+      "free": "Free only"
     }
   },
   "search": {
@@ -853,7 +860,9 @@
     "variants_label": "Choose a variant",
     "variant_recommended": "Recommended",
     "variant_compact": "Less travel",
-    "variant_quiet": "Quietest"
+    "variant_quiet": "Quietest",
+    "notice_needs_few": "With these wishes we found only a few places. Search without them for a fuller day.",
+    "search_without_needs": "Search without these wishes"
   },
   "shared_route": {
     "not_found_title": "Route not found",
