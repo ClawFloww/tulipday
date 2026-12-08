@@ -97,7 +97,11 @@ Nieuwe labels via een migratie (CHECK-regel én `LocationTag` bijwerken): `playg
 3. **`no_dogs`:** de plekken waar honden niet mogen (Keukenhof, musea, pluktuinen, …).
 4. **`step_free`:** attracties en horeca die zonder drempels/trappen bereikbaar zijn.
 
-De chips Hond en Buggy/rolstoel hebben pas zin als 3 en 4 gedaan zijn. Ze kunnen tot dan verborgen blijven.
+Alle vier de chips zijn meteen zichtbaar (besloten door de eigenaar, 2026-12-08). Gevolg tot 3 en 4 klaar zijn:
+- **Hond:** zonder `no_dogs`-labels valt er niets weg, en zou de Keukenhof gewoon in de route komen. Daarom zet de
+  migratie van fase 1 `no_dogs` al op de plekken die we zeker weten: Keukenhof, de musea en de pluktuinen.
+- **Buggy/rolstoel:** zonder `step_free` blijven alleen velden vanaf de weg over. De route wordt dan mager en de
+  melding `notice_needs_few` verschijnt vaker. Dat is geaccepteerd; de route wordt beter naarmate `step_free` wordt ingevuld.
 
 ## Teksten (6 talen)
 Nieuwe sleutels in `messages/*.json`, o.a. `planner.needs_title`, `planner.need.kids|accessible|dog|free`,
@@ -111,9 +115,9 @@ Willen we meten hoe vaak de chips worden gebruikt, dan eerst nagaan wat `lib/ana
 verstuurt het iets, dan privacypagina, `settings.privacy_*`, `PrivacyInfo.xcprivacy` en het App Store-label bijwerken.
 
 ## Bouwvolgorde
-1. Migratie labels + type, profiel `needs`, chips in stap 1, `meetsNeeds` met `free` (data is er al), melding bij te weinig stops.
+1. Migratie labels + type (met `no_dogs` op de bekende plekken), profiel `needs`, alle vier de chips in stap 1, `meetsNeeds`, melding bij te weinig stops.
 2. `suggestPause` + kaartje op de resultatenpagina (werkt met de 15 `kids`-plekken; wordt beter met de speeltuinen).
-3. Data: speeltuinen, `no_dogs`, `step_free`; daarna de chips Hond en Buggy/rolstoel zichtbaar maken.
+3. Data: speeltuinen, `no_dogs` aanvullen, `step_free` invullen.
 
 ## Testen
 - Vitest: `meetsNeeds` per need; `suggestPause` (plaats na ≥ 60 min, omweg ≤ 10 min, twee soorten,
@@ -124,5 +128,6 @@ verstuurt het iets, dan privacypagina, `settings.privacy_*`, `PrivacyInfo.xcpriv
 ## Open vragen voor de eigenaar
 - ~~Mag een toegevoegde pauze de dag langer maken dan het budget?~~ Besloten: ja, met de nieuwe eindtijd.
 
-1. Hond en Buggy/rolstoel verbergen tot de data er is, of meteen tonen met de melding als er te weinig over is?
-2. Speeltuinen zelf uitzoeken, of eerst een lijst uit OSM halen waar jullie uit kiezen?
+- ~~Hond en Buggy/rolstoel verbergen tot de data er is?~~ Besloten: meteen tonen.
+
+1. Speeltuinen zelf uitzoeken, of eerst een lijst uit OSM halen waar jullie uit kiezen?
