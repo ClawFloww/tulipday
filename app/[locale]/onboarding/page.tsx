@@ -1,12 +1,13 @@
 "use client";
 
-// Onboarding flow — Scherm 0: Juridisch · Scherm 1: Welkom · daarna PlannerFlow
+// Onboarding flow — Scherm 0: Juridisch · Scherm 1: Welkom met kernfuncties · daarna PlannerFlow of Home
 // PlannerFlow vervangt de oude activiteit/duur/locatie/laad/resultaat-schermen.
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { CalendarDays, Map, Navigation, type LucideIcon } from "lucide-react";
 import { tap } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
 import { TERMS_VERSION, TERMS_DATE, getLegalDocs } from "@/constants/legal";
@@ -20,6 +21,13 @@ import type { PlannerProfile } from "@/lib/planner/types";
 
 const STORAGE_KEY      = "tulipday_onboarding";
 const PREF_STORAGE_KEY = "tulipday_preferences";
+
+// Welkomstscherm: de drie dingen die TulipDay voor je doet
+const FEATURES: { key: string; Icon: LucideIcon }[] = [
+  { key: "bloom", Icon: Map          },
+  { key: "plan",  Icon: CalendarDays },
+  { key: "nav",   Icon: Navigation   },
+];
 
 // ── Animaties ─────────────────────────────────────────────────────────────────
 
@@ -145,6 +153,17 @@ export default function OnboardingPage() {
     window.location.reload();
   }
 
+  // "Eerst rondkijken": onboarding klaar zonder plannerprofiel
+  function handleBrowse() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completedAt: new Date().toISOString(),
+        intent:      "blooming_fields",
+      }));
+    } catch {}
+    router.push(`/${locale}/home`);
+  }
+
   // Opslaan na voltooien PlannerFlow
   function handlePlannerComplete(profile: PlannerProfile) {
     // Sla plannerprofield op (gebruikt door /plan/results)
@@ -264,37 +283,61 @@ export default function OnboardingPage() {
         );
       }
 
-      // ── Scherm 1: Welkom ──────────────────────────────────────────────────
+      // ── Scherm 1: Welkom + de drie kernfuncties ───────────────────────────
       case 1:
         return (
-          <div className="flex flex-col items-center justify-between min-h-screen px-6 pt-safe pb-safe bg-surface">
-            <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <div className="flex flex-col min-h-screen px-6 pt-safe pb-safe bg-surface">
+            <div className="flex-1 flex flex-col justify-center py-6">
               <motion.div
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
-                className="mb-6"
+                className="flex justify-center mb-4"
               >
-                <Image src="/logo.png" alt="TulipDay" width={300} height={200} className="object-contain" priority />
+                <Image src="/logo.png" alt="TulipDay" width={180} height={120} className="object-contain" priority />
               </motion.div>
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.4 }}
+                transition={{ delay: 0.15, duration: 0.4 }}
+                className="text-center mb-8"
               >
-                <h1 className="text-display text-ink mb-3">{t("onboarding.welcome_title")}</h1>
-                <p className="text-body leading-relaxed max-w-xs text-ink-3">{t("onboarding.welcome_body")}</p>
+                <h1 className="text-display text-ink mb-2">{t("onboarding.welcome_title")}</h1>
+                <p className="text-body leading-relaxed text-ink-3">{t("onboarding.welcome_body")}</p>
               </motion.div>
+
+              <ul className="space-y-5">
+                {FEATURES.map(({ key, Icon }, i) => (
+                  <motion.li
+                    key={key}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.25 + i * 0.08, duration: 0.4 }}
+                    className="flex items-start gap-4"
+                  >
+                    <div aria-hidden className="w-11 h-11 rounded-xl bg-primary-subtle text-primary flex items-center justify-center flex-shrink-0">
+                      <Icon size={22} />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-headline text-ink">{t(`onboarding.feature_${key}_title`)}</h2>
+                      <p className="text-label font-normal leading-snug text-ink-3">{t(`onboarding.feature_${key}_body`)}</p>
+                    </div>
+                  </motion.li>
+                ))}
+              </ul>
             </div>
 
             <motion.div
               className="w-full space-y-2 pb-6"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.4 }}
+              transition={{ delay: 0.5, duration: 0.4 }}
             >
               <Button size="lg" fullWidth onClick={() => setPlannerActive(true)}>
                 {t("onboarding.start")}
+              </Button>
+              <Button variant="secondary" size="lg" fullWidth onClick={handleBrowse}>
+                {t("onboarding.browse")}
               </Button>
               <Button variant="ghost" fullWidth onClick={() => router.push(`/${locale}/account`)}>
                 {t("onboarding.have_account")}

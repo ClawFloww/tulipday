@@ -33,9 +33,16 @@
   },
   "onboarding": {
     "welcome_title": "欢迎来到 TulipDay",
-    "welcome_body": "探索球茎花田区最美的花田",
-    "start": "开始",
+    "welcome_body": "在球茎花田区的花海中度过你的一天",
+    "start": "规划我的一天",
     "have_account": "已有账户？登录",
+    "browse": "先随便看看",
+    "feature_bloom_title": "看看哪里花开",
+    "feature_bloom_body": "地图上的实时花期，以及花田何时最美",
+    "feature_plan_title": "为你规划的一天",
+    "feature_plan_body": "含午餐的路线，按你的需求定制，带孩子也合适",
+    "feature_nav_title": "一路导航陪伴",
+    "feature_nav_body": "语音导航，并讲述沿途风景的小知识",
     "step_of": "{n} / {total}",
     "intent": {
       "question": "今天您想寻找什么？",
@@ -512,17 +519,17 @@
     "photo_n": "照片 {n}"
   },
   "tour": {
-    "step1_title": "首页",
-    "step1_body": "在一个地方找到推荐的花田、路线和当前天气。",
-    "step2_title": "地图",
-    "step2_body": "在地图上查看所有地点。彩色圆点显示花期状态。餐饮处:绿色表示营业,红色表示关闭。",
-    "step3_title": "路线",
-    "step3_body": "选择现成的路线或在地图上自己绘制。然后通过链接分享。",
-    "step4_title": "收藏",
-    "step4_body": "通过爱心图标收藏您喜爱的地点和路线。一切都整齐地放在这里。",
-    "step5_title": "收藏与设置",
-    "step5_body": "保存您喜爱的地点和路线。在「设置」中更改语言和其他偏好。",
-    "done": "完成!"
+    "map_title": "地图",
+    "map_body": "所有花田的花期状态，以及预计何时最美。",
+    "plan_title": "计划",
+    "plan_body": "回答五个问题，即可获得含午餐的一日路线。选择一个方案，并告诉我们需要注意什么。",
+    "home_title": "首页",
+    "home_body": "当下开得最好的花田和今天的天气。用相机扫描一朵花，并报告花田的情况。",
+    "routes_title": "路线",
+    "routes_body": "现成的步行、骑行和驾车路线。开始导航即可获得语音指引。",
+    "profile_title": "我的",
+    "profile_body": "你收藏的地点和路线、你的花卉收藏、语言和显示设置。",
+    "done": "开始吧"
   },
   "active_route": {
     "arrived": "您已到达!",
@@ -1050,6 +1057,7 @@
     "limit": "你今天已经扫描了10朵花。明天再来吧！",
     "error": "扫描失败，请重试。",
     "invalid_image": "无法读取这张照片，请选择另一张。",
+    "hint": "这是什么花？在这里扫描",
     "bulb": {
       "tulip": {
         "latin": "Tulipa",

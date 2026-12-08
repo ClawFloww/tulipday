@@ -33,9 +33,16 @@
   },
   "onboarding": {
     "welcome_title": "Bienvenue sur TulipDay",
-    "welcome_body": "Découvre les plus beaux champs de fleurs de la Bollenstreek",
-    "start": "Commencer",
+    "welcome_body": "Ta journée au milieu des fleurs de la Bollenstreek",
+    "start": "Planifier ma journée",
     "have_account": "Déjà un compte ? Se connecter",
+    "browse": "D'abord explorer",
+    "feature_bloom_title": "Vois ce qui fleurit",
+    "feature_bloom_body": "L'état de floraison en direct sur la carte, et quand un champ est au plus beau",
+    "feature_plan_title": "Ta journée, planifiée",
+    "feature_plan_body": "Un itinéraire avec déjeuner, selon tes envies, même avec des enfants",
+    "feature_nav_title": "Guidé en chemin",
+    "feature_nav_body": "Instructions vocales et anecdotes sur ce que tu croises",
     "step_of": "{n} / {total}",
     "intent": {
       "question": "Que recherchez-vous aujourd'hui ?",
@@ -512,17 +519,17 @@
     "photo_n": "Photo {n}"
   },
   "tour": {
-    "step1_title": "Accueil",
-    "step1_body": "Retrouvez les champs recommandés, les itinéraires et la météo actuelle au même endroit.",
-    "step2_title": "Carte",
-    "step2_body": "Voyez tous les lieux sur la carte. Les points colorés montrent l'état de floraison. Pour les restaurants : vert = ouvert, rouge = fermé.",
-    "step3_title": "Itinéraires",
-    "step3_body": "Choisissez un itinéraire prêt à l'emploi ou dessinez le vôtre sur la carte. Partagez-le ensuite via un lien.",
-    "step4_title": "Enregistré",
-    "step4_body": "Enregistrez vos lieux et itinéraires favoris avec le cœur. Tout est rassemblé ici de façon ordonnée.",
-    "step5_title": "Enregistré & Paramètres",
-    "step5_body": "Enregistrez vos lieux et itinéraires favoris. Changez la langue et d'autres préférences dans Paramètres.",
-    "done": "Terminé !"
+    "map_title": "Carte",
+    "map_body": "Tous les champs avec leur état de floraison et le moment où ils devraient être au plus beau.",
+    "plan_title": "Plan",
+    "plan_body": "Cinq questions et tu as un itinéraire pour la journée avec déjeuner. Choisis une variante et dis-nous de quoi tenir compte.",
+    "home_title": "Accueil",
+    "home_body": "Ce qui fleurit le mieux en ce moment et la météo du jour. Scanne une fleur avec ton appareil photo et signale l'état du champ.",
+    "routes_title": "Itinéraires",
+    "routes_body": "Des itinéraires prêts à pied, à vélo ou en voiture. Lance la navigation pour des instructions vocales.",
+    "profile_title": "Profil",
+    "profile_body": "Tes lieux et itinéraires enregistrés, ta collection de fleurs, la langue et l'affichage.",
+    "done": "C'est parti"
   },
   "active_route": {
     "arrived": "Vous y êtes !",
@@ -1050,6 +1057,7 @@
     "limit": "Vous avez déjà scanné 10 fleurs aujourd'hui. À demain !",
     "error": "Le scan n'a pas fonctionné. Veuillez réessayer.",
     "invalid_image": "Impossible de lire cette photo. Choisissez-en une autre.",
+    "hint": "Quelle est cette fleur ? Scannez-la ici",
     "bulb": {
       "tulip": {
         "latin": "Tulipa",

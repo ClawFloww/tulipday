@@ -7,7 +7,8 @@ import { useT } from "@/lib/i18n-context";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 
-const TOUR_KEY = "tulipday_feature_tour_v1";
+// v2: nieuwe stappen, dus wie de oude rondleiding zag krijgt deze één keer
+export const TOUR_KEY = "tulipday_feature_tour_v2";
 
 interface Step {
   selector: string;
@@ -16,11 +17,13 @@ interface Step {
   position: "above" | "below";
 }
 
+// Volgt de navigatiebalk van links naar rechts
 const STEP_DEFS: { selector: string; titleKey: string; bodyKey: string; position: "above" | "below" }[] = [
-  { selector: "[data-tour='nav-fields']",  titleKey: "tour.step1_title", bodyKey: "tour.step1_body", position: "above" },
-  { selector: "[data-tour='nav-map']",     titleKey: "tour.step2_title", bodyKey: "tour.step2_body", position: "above" },
-  { selector: "[data-tour='nav-routes']",  titleKey: "tour.step3_title", bodyKey: "tour.step3_body", position: "above" },
-  { selector: "[data-tour='nav-profile']", titleKey: "tour.step5_title", bodyKey: "tour.step5_body", position: "above" },
+  { selector: "[data-tour='nav-map']",     titleKey: "tour.map_title",     bodyKey: "tour.map_body",     position: "above" },
+  { selector: "[data-tour='nav-plan']",    titleKey: "tour.plan_title",    bodyKey: "tour.plan_body",    position: "above" },
+  { selector: "[data-tour='nav-fields']",  titleKey: "tour.home_title",    bodyKey: "tour.home_body",    position: "above" },
+  { selector: "[data-tour='nav-routes']",  titleKey: "tour.routes_title",  bodyKey: "tour.routes_body",  position: "above" },
+  { selector: "[data-tour='nav-profile']", titleKey: "tour.profile_title", bodyKey: "tour.profile_body", position: "above" },
 ];
 
 interface Rect { top: number; left: number; width: number; height: number; }

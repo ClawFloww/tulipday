@@ -33,9 +33,16 @@
   },
   "onboarding": {
     "welcome_title": "Willkommen bei TulipDay",
-    "welcome_body": "Entdecke die schönsten Blumenfelder der Bollenstreek",
-    "start": "Los geht's",
+    "welcome_body": "Dein Tag zwischen den Blumen der Bollenstreek",
+    "start": "Meinen Tag planen",
     "have_account": "Schon ein Konto? Anmelden",
+    "browse": "Erst umschauen",
+    "feature_bloom_title": "Sieh, was blüht",
+    "feature_bloom_body": "Live-Blühstatus auf der Karte und wann ein Feld am schönsten ist",
+    "feature_plan_title": "Dein Tag, geplant",
+    "feature_plan_body": "Eine Route mit Mittagessen, nach deinen Wünschen, auch mit Kindern",
+    "feature_nav_title": "Unterwegs begleitet",
+    "feature_nav_body": "Gesprochene Anweisungen und Wissenswertes über das, was du passierst",
     "step_of": "{n} / {total}",
     "intent": {
       "question": "Was suchen Sie heute?",
@@ -512,17 +519,17 @@
     "photo_n": "Foto {n}"
   },
   "tour": {
-    "step1_title": "Startseite",
-    "step1_body": "Hier finden Sie empfohlene Tulpenfelder, Routen und das aktuelle Wetter auf einen Blick.",
-    "step2_title": "Karte",
-    "step2_body": "Sehen Sie alle Orte auf der Karte. Farbige Punkte zeigen den Blütestatus. Bei Gastronomie ist grün geöffnet, rot geschlossen.",
-    "step3_title": "Routen",
-    "step3_body": "Wählen Sie eine fertige Route oder zeichnen Sie selbst eine Route auf der Karte. Teilen Sie sie per Link.",
-    "step4_title": "Gespeichert",
-    "step4_body": "Speichern Sie Ihre Lieblings-Orte und -Routen mit dem Herz-Symbol. Alles ist hier übersichtlich zusammen.",
-    "step5_title": "Gespeichert & Einstellungen",
-    "step5_body": "Speichern Sie Ihre Lieblings-Orte und -Routen. Sprache und andere Einstellungen ändern Sie unter Einstellungen.",
-    "done": "Fertig!"
+    "map_title": "Karte",
+    "map_body": "Alle Felder mit ihrem Blühstatus und wann sie voraussichtlich am schönsten sind.",
+    "plan_title": "Plan",
+    "plan_body": "Fünf Fragen und du hast eine Tagesroute mit Mittagessen. Wähle eine Variante und sag uns, worauf wir achten sollen.",
+    "home_title": "Startseite",
+    "home_body": "Was gerade am schönsten blüht und das Wetter von heute. Scanne eine Blume mit der Kamera und melde, wie das Feld aussieht.",
+    "routes_title": "Routen",
+    "routes_body": "Fertige Routen zu Fuß, mit dem Rad oder mit dem Auto. Starte die Navigation für gesprochene Anweisungen.",
+    "profile_title": "Profil",
+    "profile_body": "Deine gespeicherten Orte und Routen, deine Blumensammlung, Sprache und Darstellung.",
+    "done": "Los geht's"
   },
   "active_route": {
     "arrived": "Sie sind da!",
@@ -1050,6 +1057,7 @@
     "limit": "Du hast heute schon 10 Blumen gescannt. Morgen wieder!",
     "error": "Scannen hat nicht geklappt. Bitte versuche es erneut.",
     "invalid_image": "Dieses Foto können wir nicht lesen. Wähle bitte ein anderes.",
+    "hint": "Welche Blume ist das? Hier scannen",
     "bulb": {
       "tulip": {
         "latin": "Tulipa",

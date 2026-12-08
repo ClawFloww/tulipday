@@ -33,9 +33,16 @@
   },
   "onboarding": {
     "welcome_title": "Welcome to TulipDay",
-    "welcome_body": "Discover the most beautiful flower fields of the Bollenstreek",
-    "start": "Start",
+    "welcome_body": "Your day among the flowers of the Bollenstreek",
+    "start": "Plan my day",
     "have_account": "Already have an account? Sign in",
+    "browse": "Look around first",
+    "feature_bloom_title": "See what's blooming",
+    "feature_bloom_body": "Live bloom status on the map, and when a field is at its best",
+    "feature_plan_title": "Your day, planned",
+    "feature_plan_body": "A route with lunch, tailored to your wishes, kids included",
+    "feature_nav_title": "Guided along the way",
+    "feature_nav_body": "Spoken directions and fun facts about what you pass",
     "step_of": "{n} / {total}",
     "intent": {
       "question": "What are you looking for today?",
@@ -512,17 +519,17 @@
     "photo_n": "Photo {n}"
   },
   "tour": {
-    "step1_title": "Home",
-    "step1_body": "Find recommended fields, routes and the current weather all in one place.",
-    "step2_title": "Map",
-    "step2_body": "See all locations on the map. Coloured dots show bloom status. For dining, green means open and red means closed.",
-    "step3_title": "Routes",
-    "step3_body": "Pick a ready-made route or draw your own on the map. Share it with a link.",
-    "step4_title": "Saved",
-    "step4_body": "Save your favourite locations and routes with the heart icon. Everything stays neatly together here.",
-    "step5_title": "Saved & Settings",
-    "step5_body": "Save your favourite locations and routes. Change language and other preferences in Settings.",
-    "done": "Done!"
+    "map_title": "Map",
+    "map_body": "Every field with its bloom status and when it's expected to be at its best.",
+    "plan_title": "Plan",
+    "plan_body": "Five questions and you have a day route with lunch. Pick a variant and tell us what to keep in mind.",
+    "home_title": "Home",
+    "home_body": "What's blooming best right now and today's weather. Scan a flower with your camera and report how the field looks.",
+    "routes_title": "Routes",
+    "routes_body": "Ready-made routes on foot, by bike or by car. Start navigation for spoken directions.",
+    "profile_title": "Profile",
+    "profile_body": "Your saved places and routes, your flower collection, language and display.",
+    "done": "Let's go"
   },
   "active_route": {
     "arrived": "You're here!",
@@ -1050,6 +1057,7 @@
     "limit": "You've already scanned 10 flowers today. Try again tomorrow!",
     "error": "Scanning didn't work. Please try again.",
     "invalid_image": "We can't read this photo. Please choose another one.",
+    "hint": "Which flower is this? Scan it here",
     "bulb": {
       "tulip": {
         "latin": "Tulipa",

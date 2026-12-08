@@ -33,9 +33,16 @@
   },
   "onboarding": {
     "welcome_title": "Welkom bij TulipDay",
-    "welcome_body": "Ontdek de mooiste bloemenvelden van de Bollenstreek",
-    "start": "Start",
+    "welcome_body": "Jouw dag tussen de bloemen van de Bollenstreek",
+    "start": "Plan mijn dag",
     "have_account": "Al een account? Inloggen",
+    "browse": "Eerst rondkijken",
+    "feature_bloom_title": "Zie wat er bloeit",
+    "feature_bloom_body": "Live bloeistatus op de kaart, en wanneer een veld op z'n mooist is",
+    "feature_plan_title": "Jouw dag, gepland",
+    "feature_plan_body": "Een route met lunch, op maat van je wensen, ook met kinderen",
+    "feature_nav_title": "Onderweg begeleid",
+    "feature_nav_body": "Gesproken aanwijzingen en weetjes over wat je onderweg passeert",
     "step_of": "{n} / {total}",
     "intent": {
       "question": "Wat zoek jij vandaag?",
@@ -512,17 +519,17 @@
     "photo_n": "Foto {n}"
   },
   "tour": {
-    "step1_title": "Startpagina",
-    "step1_body": "Hier vind je aanbevolen bloemenvelden, routes en het actuele weer op één plek.",
-    "step2_title": "Kaart",
-    "step2_body": "Bekijk alle locaties op de kaart. Gekleurde stippen tonen de bloei-status. Bij horeca zie je groen (open) of rood (gesloten).",
-    "step3_title": "Routes",
-    "step3_body": "Kies een kant-en-klare route of teken zelf een route op de kaart. Deel hem daarna via een link.",
-    "step4_title": "Opgeslagen",
-    "step4_body": "Sla je favoriete locaties en routes op via het hartje. Alles staat hier overzichtelijk bij elkaar.",
-    "step5_title": "Opgeslagen & Instellingen",
-    "step5_body": "Sla je favoriete locaties en routes op. Pas taal en andere voorkeuren aan via Instellingen.",
-    "done": "Klaar!"
+    "map_title": "Kaart",
+    "map_body": "Alle velden met hun bloeistatus en wanneer ze naar verwachting op hun mooist zijn.",
+    "plan_title": "Plan",
+    "plan_body": "Vijf vragen en je hebt een dagroute met lunch. Kies een variant en geef aan waar we rekening mee houden.",
+    "home_title": "Home",
+    "home_body": "Wat nu het mooist bloeit en het weer van vandaag. Scan een bloem met je camera en meld hoe het veld erbij staat.",
+    "routes_title": "Routes",
+    "routes_body": "Kant-en-klare routes te voet, op de fiets of met de auto. Start de navigatie voor gesproken aanwijzingen.",
+    "profile_title": "Profiel",
+    "profile_body": "Je opgeslagen plekken en routes, je verzameling bloemen, taal en weergave.",
+    "done": "Aan de slag"
   },
   "active_route": {
     "arrived": "Je bent er!",
@@ -1050,6 +1057,7 @@
     "limit": "Je hebt vandaag al 10 bloemen gescand. Morgen weer!",
     "error": "Scannen lukte niet. Probeer het opnieuw.",
     "invalid_image": "Deze foto kunnen we niet lezen. Kies een andere foto.",
+    "hint": "Welke bloem is dit? Scan hem hier",
     "bulb": {
       "tulip": {
         "latin": "Tulipa",

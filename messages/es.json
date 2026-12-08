@@ -33,9 +33,16 @@
   },
   "onboarding": {
     "welcome_title": "Bienvenido a TulipDay",
-    "welcome_body": "Descubre los campos de flores más bonitos de la Bollenstreek",
-    "start": "Empezar",
+    "welcome_body": "Tu día entre las flores de la Bollenstreek",
+    "start": "Planificar mi día",
     "have_account": "¿Ya tienes cuenta? Inicia sesión",
+    "browse": "Echar un vistazo primero",
+    "feature_bloom_title": "Mira qué está en flor",
+    "feature_bloom_body": "Estado de floración en directo en el mapa, y cuándo un campo está en su mejor momento",
+    "feature_plan_title": "Tu día, planificado",
+    "feature_plan_body": "Una ruta con almuerzo, a tu medida, también con niños",
+    "feature_nav_title": "Guiado por el camino",
+    "feature_nav_body": "Indicaciones habladas y curiosidades sobre lo que vas pasando",
     "step_of": "{n} / {total}",
     "intent": {
       "question": "¿Qué estás buscando hoy?",
@@ -512,17 +519,17 @@
     "photo_n": "Foto {n}"
   },
   "tour": {
-    "step1_title": "Inicio",
-    "step1_body": "Encuentra campos recomendados, rutas y el clima actual en un solo lugar.",
-    "step2_title": "Mapa",
-    "step2_body": "Ve todos los lugares en el mapa. Los puntos de colores muestran el estado de floración. En restaurantes: verde abierto, rojo cerrado.",
-    "step3_title": "Rutas",
-    "step3_body": "Elige una ruta ya preparada o dibuja tu propia ruta en el mapa. Compártela con un enlace.",
-    "step4_title": "Guardado",
-    "step4_body": "Guarda tus lugares y rutas favoritas con el corazón. Todo está aquí ordenado.",
-    "step5_title": "Guardado y Ajustes",
-    "step5_body": "Guarda tus lugares y rutas favoritas. Cambia el idioma y otras preferencias en Ajustes.",
-    "done": "¡Listo!"
+    "map_title": "Mapa",
+    "map_body": "Todos los campos con su estado de floración y cuándo se espera que estén en su mejor momento.",
+    "plan_title": "Plan",
+    "plan_body": "Cinco preguntas y tienes una ruta de día con almuerzo. Elige una variante e indica qué debemos tener en cuenta.",
+    "home_title": "Inicio",
+    "home_body": "Lo que mejor florece ahora y el tiempo de hoy. Escanea una flor con la cámara e informa de cómo está el campo.",
+    "routes_title": "Rutas",
+    "routes_body": "Rutas listas a pie, en bici o en coche. Inicia la navegación para recibir indicaciones habladas.",
+    "profile_title": "Perfil",
+    "profile_body": "Tus lugares y rutas guardados, tu colección de flores, idioma y apariencia.",
+    "done": "Empezar"
   },
   "active_route": {
     "arrived": "¡Has llegado!",
@@ -1050,6 +1057,7 @@
     "limit": "Hoy ya has escaneado 10 flores. ¡Mañana más!",
     "error": "No se ha podido escanear. Inténtalo de nuevo.",
     "invalid_image": "No podemos leer esta foto. Elige otra.",
+    "hint": "¿Qué flor es esta? Escanéala aquí",
     "bulb": {
       "tulip": {
         "latin": "Tulipa",
