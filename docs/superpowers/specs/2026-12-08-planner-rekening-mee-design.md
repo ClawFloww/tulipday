@@ -130,4 +130,4 @@ verstuurt het iets, dan privacypagina, `settings.privacy_*`, `PrivacyInfo.xcpriv
 
 - ~~Hond en Buggy/rolstoel verbergen tot de data er is?~~ Besloten: meteen tonen.
 
-1. Speeltuinen zelf uitzoeken, of eerst een lijst uit OSM halen waar jullie uit kiezen?
+- ~~Speeltuinen zelf uitzoeken of eerst een OSM-lijst?~~ Besloten: eerst een OSM-lijst, zie `docs/speelplekken-kandidaten.md`.
