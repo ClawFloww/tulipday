@@ -97,6 +97,16 @@ describe("suggestPause", () => {
     expect(suggestPause(plan({ needs: ["kids", "dog"] }), [geenHonden])).toBeNull();
   });
 
+  it("niets als de stop ervoor of erna al een kinderplek is", () => {
+    const boerderijStop = place(52.250, 4.520, ["kids"], { id: "b" });
+    expect(suggestPause(plan(), [...LOCATIONS, boerderijStop])).toBeNull();
+    const volgende = place(52.270, 4.520, ["kids"], { id: "c" });
+    expect(suggestPause(plan(), [...LOCATIONS, volgende])).toBeNull();
+    // Een kinderplek verderop in de route telt niet
+    const eerste = place(52.230, 4.520, ["kids"], { id: "a" });
+    expect(suggestPause(plan(), [...LOCATIONS, eerste])).not.toBeNull();
+  });
+
   it("stelt geen must-see als pauze voor (Keukenhof, Bloemencorso)", () => {
     const corso = place(52.258, 4.523, ["kids", "iconic", "free", "spring_only"]);
     expect(suggestPause(plan(), [corso])).toBeNull();

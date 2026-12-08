@@ -39,7 +39,8 @@ const point = (s: { lat: number; lng: number }) => ({ lat: s.lat, lng: s.lng });
 
 /**
  * Stelt een pauze voor kinderen voor, of null: alleen met de wens "kids", een dag
- * langer dan PAUSE_MIN_DAY_MIN en een kinderplek binnen PAUSE_MAX_DETOUR_MIN omweg.
+ * langer dan PAUSE_MIN_DAY_MIN, geen kinderplek als stop direct ervoor of erna,
+ * en een kinderplek binnen PAUSE_MAX_DETOUR_MIN omweg.
  * Per soort (speeltuin / belevenis) de plek met de kleinste omweg.
  */
 export function suggestPause(
@@ -56,6 +57,9 @@ export function suggestPause(
   if (afterIndex < 0 || afterIndex >= stops.length - 1) return null;
   const prev = stops[afterIndex];
   const next = stops[afterIndex + 1];
+  // Is de stop ervoor of erna al een kinderplek, dan is een extra pauze dubbelop
+  const kidsIds = new Set(locations.filter((l) => (l.tags ?? []).includes("kids")).map((l) => l.id));
+  if (kidsIds.has(prev.id) || kidsIds.has(next.id)) return null;
   const direct = travelMinutes(point(prev), point(next), profile.transport);
   const durationMin = Math.max(5, Math.round((PAUSE_VISIT_MIN * PACE_VISIT_FACTOR[profile.pace]) / 5) * 5);
 
