@@ -7,15 +7,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { ArrowLeft, Bike, Bookmark, BookmarkCheck, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
+import { ArrowLeft, Baby, Bike, Bookmark, BookmarkCheck, Camera, Car, Check, Clock, Flower2, Footprints, Info, MapPin, MapPinOff, Play, Route, Users } from "lucide-react";
 import { fetchBloomForecasts } from "@/lib/bloomForecast";
 import { isBloomSeason, isBloomStatus } from "@/lib/bloomStatus";
-import { success } from "@/lib/haptics";
+import { success, tap } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
 import { isCandidate, isOffSeason, meetsNeeds, scoreLocation } from "@/lib/planner/scoring";
 import { buildRouteVariants } from "@/lib/planner/routeOptimizer";
+import { insertPause, suggestPause } from "@/lib/planner/pause";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
@@ -27,6 +28,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import type { RouteLine } from "@/lib/mapLayers";
+import type { PauseOption } from "@/lib/planner/pause";
 import type { PlannerProfile, DayPlan, LocationCandidate, RouteVariant, RouteVariantId, Vibe } from "@/lib/planner/types";
 
 // MapLibre alleen in de browser
@@ -93,6 +95,10 @@ export default function PlanResultsPage() {
   // Wensen uit "Houd rekening met"; "Zoek zonder deze wensen" rekent opnieuw
   const [hasNeeds,  setHasNeeds]  = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  // Pauzevoorstel voor kinderen: kinderplekken (ook speeltuinen) en wat de gebruiker koos per variant
+  const [kidsPlaces,  setKidsPlaces]  = useState<LocationCandidate[]>([]);
+  const [viewingSaved, setViewingSaved] = useState(false);
+  const [pauseChoice, setPauseChoice] = useState<Partial<Record<RouteVariantId, { added: boolean; index: number }>>>({});
 
   useEffect(() => {
     async function compute() {
@@ -103,6 +109,7 @@ export default function PlanResultsPage() {
         if (savedPlan?.stops?.length) {
           setVariants([{ id: "recommended", plan: savedPlan }]);
           setSaved(true);
+          setViewingSaved(true);
           setLoading(false);
           return;
         }
@@ -131,6 +138,8 @@ export default function PlanResultsPage() {
       const candidates = (locations as LocationCandidate[])
         .filter((l) => isCandidate(l) && meetsNeeds(l, needs))
         .map((l) => ({ ...l, forecast: forecasts.get(l.id) ?? null }));
+      setKidsPlaces((locations as LocationCandidate[]).filter((l) => (l.tags ?? []).includes("kids")));
+      setPauseChoice({});
       const offSeason = isOffSeason(candidates);
       const scored  = candidates.map((loc) => scoreLocation(loc, profile, offSeason));
       setVariants(buildRouteVariants(scored, profile));
@@ -143,8 +152,13 @@ export default function PlanResultsPage() {
     });
   }, [locale, router, reloadKey]);
 
-  const plan: DayPlan | null =
-    (variants.find((v) => v.id === variantId) ?? variants[0])?.plan ?? null;
+  const current = variants.find((v) => v.id === variantId) ?? variants[0] ?? null;
+  const plan: DayPlan | null = current?.plan ?? null;
+
+  const pause = useMemo(
+    () => (plan && current && !viewingSaved && !pauseChoice[current.id] ? suggestPause(plan, kidsPlaces) : null),
+    [plan, current, viewingSaved, pauseChoice, kidsPlaces],
+  );
 
   // Alle varianten op de kaart, de gekozen in merkrood ([lng, lat])
   const mapLines: RouteLine[] = useMemo(
@@ -167,6 +181,20 @@ export default function PlanResultsPage() {
     if (!next || next.plan === plan) return;
     setVariantId(next.id);
     setSaved(false);
+  }
+
+  function addPause(option: PauseOption) {
+    if (!plan || !current || !pause) return;
+    tap();
+    const next = insertPause(plan, pause.afterIndex, option);
+    setVariants((vs) => vs.map((v) => (v.id === current.id ? { ...v, plan: next } : v)));
+    setPauseChoice((c) => ({ ...c, [current.id]: { added: true, index: pause.afterIndex + 1 } }));
+    setSaved(false);
+  }
+
+  function skipPause() {
+    if (!current) return;
+    setPauseChoice((c) => ({ ...c, [current.id]: { added: false, index: -1 } }));
   }
 
   function searchWithoutNeeds() {
@@ -452,6 +480,14 @@ export default function PlanResultsPage() {
                 </div>
               </div>
 
+              {/* Pauze toegevoegd: nieuwe eindtijd */}
+              {current && pauseChoice[current.id]?.added && pauseChoice[current.id]?.index === idx && (
+                <p role="status" className="flex items-center gap-2 pt-2 pl-[56px] text-caption font-medium text-ink-2">
+                  <Clock size={12} aria-hidden />
+                  {t("plan_results.pause_day_ends", { time: formatTime(endMin) })}
+                </p>
+              )}
+
               {/* Reisverbinding naar volgende stop */}
               {!isLast && travelMin !== null && (
                 <div className="flex items-center gap-2 py-2 pl-[56px]">
@@ -463,6 +499,35 @@ export default function PlanResultsPage() {
                   <span className="text-caption font-medium text-ink-3">
                     {t("plan_results.travel", { min: travelMin })}
                   </span>
+                </div>
+              )}
+
+              {/* Pauzevoorstel voor kinderen */}
+              {pause?.afterIndex === idx && (
+                <div role="group" aria-labelledby="pause-title" className="mb-2 rounded-2xl border border-line bg-surface-2 p-4">
+                  <p id="pause-title" className="flex items-center gap-2 text-headline text-ink">
+                    <Baby size={20} className="text-primary" aria-hidden />
+                    {t("plan_results.pause_title")}
+                  </p>
+                  <p className="mt-0.5 text-caption text-ink-3">{t("plan_results.pause_sub")}</p>
+                  <div className="mt-3 flex flex-col gap-2">
+                    {pause.options.map((o) => (
+                      <Button key={o.kind} variant="secondary" fullWidth className="py-2" onClick={() => addPause(o)}>
+                        <span className="flex w-full items-center justify-between gap-3 text-left">
+                          <span className="min-w-0">
+                            <span className="block">{t(`plan_results.pause_${o.kind}`)}</span>
+                            <span className="block truncate text-caption font-medium text-ink-3">{o.location.title}</span>
+                          </span>
+                          <span className="flex-shrink-0 font-mono text-caption">
+                            {t("plan_results.pause_extra", { min: o.extraMin })}
+                          </span>
+                        </span>
+                      </Button>
+                    ))}
+                    <Button variant="ghost" size="sm" onClick={skipPause}>
+                      {t("plan_results.pause_skip")}
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>

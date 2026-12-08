@@ -862,7 +862,14 @@
     "variant_compact": "Menos trayecto",
     "variant_quiet": "La más tranquila",
     "notice_needs_few": "Con estos deseos encontramos pocos lugares. Busca sin ellos para un día más completo.",
-    "search_without_needs": "Buscar sin estos deseos"
+    "search_without_needs": "Buscar sin estos deseos",
+    "pause_title": "¿Un rato para los niños?",
+    "pause_sub": "Una pausa justo en tu ruta. Elige lo que más os guste.",
+    "pause_play": "A correr",
+    "pause_experience": "Experiencia",
+    "pause_extra": "+{min} min",
+    "pause_skip": "No, gracias",
+    "pause_day_ends": "Pausa añadida. Tu día termina ahora a las {time}."
   },
   "shared_route": {
     "not_found_title": "Ruta no encontrada",

@@ -862,7 +862,14 @@
     "variant_compact": "Less travel",
     "variant_quiet": "Quietest",
     "notice_needs_few": "With these wishes we found only a few places. Search without them for a fuller day.",
-    "search_without_needs": "Search without these wishes"
+    "search_without_needs": "Search without these wishes",
+    "pause_title": "Time for the kids?",
+    "pause_sub": "A break right along your route. Pick what you'll enjoy.",
+    "pause_play": "Run around",
+    "pause_experience": "Experience",
+    "pause_extra": "+{min} min",
+    "pause_skip": "No, thanks",
+    "pause_day_ends": "Break added. Your day now ends at {time}."
   },
   "shared_route": {
     "not_found_title": "Route not found",

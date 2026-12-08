@@ -862,7 +862,14 @@
     "variant_compact": "路程更短",
     "variant_quiet": "最安静",
     "notice_needs_few": "按这些要求只找到了少数地点。去掉这些要求再搜索，行程会更丰富。",
-    "search_without_needs": "不按这些要求搜索"
+    "search_without_needs": "不按这些要求搜索",
+    "pause_title": "给孩子们留点时间？",
+    "pause_sub": "就在路线旁边休息一下，选你们喜欢的。",
+    "pause_play": "尽情玩耍",
+    "pause_experience": "亲子体验",
+    "pause_extra": "+{min} 分钟",
+    "pause_skip": "不用了，谢谢",
+    "pause_day_ends": "已添加休息。你的行程现在于 {time} 结束。"
   },
   "shared_route": {
     "not_found_title": "未找到路线",

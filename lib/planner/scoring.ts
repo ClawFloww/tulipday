@@ -67,7 +67,7 @@ const SHORT_VISIT_MINUTES: Record<string, number> = {
 };
 
 // Tempo: rustig blijft langer op een plek, actief korter
-const PACE_VISIT_FACTOR: Record<PlannerProfile["pace"], number> = {
+export const PACE_VISIT_FACTOR: Record<PlannerProfile["pace"], number> = {
   relaxed: 1.25,
   normal:  1,
   active:  0.8,

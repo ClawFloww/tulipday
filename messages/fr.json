@@ -862,7 +862,14 @@
     "variant_compact": "Moins de trajet",
     "variant_quiet": "Le plus calme",
     "notice_needs_few": "Avec ces souhaits, nous n'avons trouvé que peu de lieux. Cherchez sans eux pour une journée plus remplie.",
-    "search_without_needs": "Chercher sans ces souhaits"
+    "search_without_needs": "Chercher sans ces souhaits",
+    "pause_title": "Une pause pour les enfants ?",
+    "pause_sub": "Une pause juste le long de votre itinéraire. Choisissez ce qui vous plaît.",
+    "pause_play": "Se défouler",
+    "pause_experience": "Découverte",
+    "pause_extra": "+{min} min",
+    "pause_skip": "Non, merci",
+    "pause_day_ends": "Pause ajoutée. Votre journée se termine maintenant à {time}."
   },
   "shared_route": {
     "not_found_title": "Itinéraire introuvable",
