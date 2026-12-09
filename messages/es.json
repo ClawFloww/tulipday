@@ -191,6 +191,7 @@
     "filter_horeca": "Restaurantes",
     "view_details": "Ver detalles",
     "draw_route": "Ruta",
+    "draw_route_hint": "Dibuja tu propia ruta en el mapa",
     "stop_drawing": "Detener",
     "draw_first_point": "Toca el mapa para añadir un punto",
     "draw_more_points": "Añade otro punto para ver tiempos de viaje",

@@ -33,6 +33,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { FlowerScanSheet } from "@/components/scan/FlowerScanSheet";
 import { ScanFlowerIcon } from "@/components/scan/ScanFlowerIcon";
 import { ScanHint, markScanHintDone } from "@/components/scan/ScanHint";
+import { HintBubble, markHintDone } from "@/components/ui/HintBubble";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 
@@ -41,6 +42,7 @@ import { toast } from "@/components/ui/Toast";
 const BOLLENSTREEK_CENTER: [number, number] = [4.56, 52.27];
 const SOURCE_ID        = "locations";
 const DRAW_SOURCE_ID   = "draw-route";
+const DRAW_HINT_KEY    = "tulipday_draw_hint_count";
 const ROUTES_SOURCE_ID = "map-routes";
 const HALO_LAYER_ID    = "selected-halo";
 
@@ -1198,16 +1200,26 @@ export default function MapView() {
       <div ref={mapDivRef} className="relative flex-1 w-full" />
 
       {/* ── Route draw toggle ── */}
-      <button
-        onClick={toggleDrawMode}
-        aria-pressed={drawMode}
-        className={`absolute bottom-44 left-4 z-20 flex h-11 items-center gap-2 rounded-full border px-4 text-label shadow-lg
-                   transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
-                   ${drawMode ? "border-primary bg-primary text-on-primary" : "border-line bg-surface-2 text-ink"}`}
-      >
-        <PenLine size={16} aria-hidden />
-        {drawMode ? t("map.stop_drawing") : t("map.draw_route")}
-      </button>
+      <div className="absolute bottom-44 left-4 z-20">
+        <button
+          onClick={() => { markHintDone(DRAW_HINT_KEY); toggleDrawMode(); }}
+          aria-pressed={drawMode}
+          className={`flex h-11 items-center gap-2 rounded-full border px-4 text-label shadow-lg
+                     transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
+                     ${drawMode ? "border-primary bg-primary text-on-primary" : "border-line bg-surface-2 text-ink"}`}
+        >
+          <PenLine size={16} aria-hidden />
+          {drawMode ? t("map.stop_drawing") : t("map.draw_route")}
+        </button>
+        <HintBubble
+          storageKey={DRAW_HINT_KEY}
+          text={t("map.draw_route_hint")}
+          side="right"
+          hidden={drawMode || scanOpen}
+          delayMs={2500}
+          onOpen={toggleDrawMode}
+        />
+      </div>
 
       {/* ── Bloem scannen ── */}
       <div className="absolute bottom-[14.5rem] left-4 z-20">

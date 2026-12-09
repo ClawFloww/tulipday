@@ -191,6 +191,7 @@
     "filter_horeca": "餐饮",
     "view_details": "查看详情",
     "draw_route": "路线",
+    "draw_route_hint": "在地图上绘制你自己的路线",
     "stop_drawing": "停止",
     "draw_first_point": "点击地图添加一个点",
     "draw_more_points": "再添加一个点以查看行程时间",

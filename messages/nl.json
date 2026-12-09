@@ -191,6 +191,7 @@
     "filter_horeca": "Horeca",
     "view_details": "Bekijk details",
     "draw_route": "Route",
+    "draw_route_hint": "Teken je eigen route op de kaart",
     "stop_drawing": "Stoppen",
     "draw_first_point": "Tik op de kaart om een punt toe te voegen",
     "draw_more_points": "Voeg nog een punt toe voor reistijden",

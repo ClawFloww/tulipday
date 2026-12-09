@@ -191,6 +191,7 @@
     "filter_horeca": "Gastronomie",
     "view_details": "Details ansehen",
     "draw_route": "Route",
+    "draw_route_hint": "Zeichne deine Route auf der Karte",
     "stop_drawing": "Stopp",
     "draw_first_point": "Tippen Sie auf die Karte, um einen Punkt hinzuzufügen",
     "draw_more_points": "Weiteren Punkt hinzufügen für Reisezeiten",

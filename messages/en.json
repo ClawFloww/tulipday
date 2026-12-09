@@ -191,6 +191,7 @@
     "filter_horeca": "Dining",
     "view_details": "View details",
     "draw_route": "Route",
+    "draw_route_hint": "Draw your own route on the map",
     "stop_drawing": "Stop",
     "draw_first_point": "Tap the map to add a point",
     "draw_more_points": "Add another point to see travel times",
