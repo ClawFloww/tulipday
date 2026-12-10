@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Car, Bike, Footprints, Camera, Users, Clock, ArrowLeft, ChevronRight,
-  Mountain, Zap, Map, SlidersHorizontal, Star, WifiOff,
+  Mountain, Zap, Map, SlidersHorizontal, Star, WifiOff, Navigation,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Route, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
 import { formatDuration } from "@/lib/routeLabels";
+import { distanceM } from "@/lib/geo";
 import { routePath } from "@/lib/links";
 import { isPremium, refreshPremium, FREE_ROUTE_LIMIT } from "@/lib/premium";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
@@ -24,6 +25,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { toast } from "@/components/ui/Toast";
 
 // ─── Filter state ─────────────────────────────────────────────────────────────
 
@@ -121,6 +123,19 @@ function matchesFilters(route: Route, f: FilterState): boolean {
     if (!f.themes.some((t) => th.includes(t))) return false;
   }
   return true;
+}
+
+/** Route waarvan het startpunt (eerste lijnpunt, [lat, lng]) het dichtst bij ligt. */
+function nearestRoute(routes: Route[], lat: number, lng: number): Route | null {
+  let best: Route | null = null;
+  let bestDist = Infinity;
+  for (const r of routes) {
+    const start = r.geometry_points?.[0];
+    if (!start || (r.geometry_points?.length ?? 0) < 2) continue;
+    const d = distanceM(lat, lng, start[0], start[1]);
+    if (d < bestDist) { bestDist = d; best = r; }
+  }
+  return best;
 }
 
 // ─── Card helpers ─────────────────────────────────────────────────────────────
@@ -312,6 +327,7 @@ export default function RoutesPage() {
   const [premium,   setPremium]   = useState(true);
   const [filters,   setFilters]   = useState<FilterState>(DEFAULT_FILTERS);
   const [showSheet, setShowSheet] = useState(false);
+  const [locating,  setLocating]  = useState(false);
 
   useEffect(() => { setPremium(isPremium()); refreshPremium().then(setPremium); }, []);
 
@@ -331,6 +347,31 @@ export default function RoutesPage() {
 
   const filtered       = routes.filter((r) => matchesFilters(r, filters));
   const secondaryCount = countSecondary(filters);
+  // Zonder pas alleen kiezen uit de vrije routes
+  const startable      = premium ? filtered : filtered.slice(0, FREE_ROUTE_LIMIT);
+  const canStartNearest = startable.some((r) => (r.geometry_points?.length ?? 0) > 1);
+
+  function startNearest() {
+    if (locating) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error(t("routes.nearest_no_location"));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const route = nearestRoute(startable, pos.coords.latitude, pos.coords.longitude);
+        setLocating(false);
+        if (!route) { toast.error(t("routes.nearest_none")); return; }
+        router.push(`/${locale}/navigate?slug=${route.slug}`);
+      },
+      () => {
+        setLocating(false);
+        toast.error(t("routes.nearest_no_location"));
+      },
+      { timeout: 10_000, maximumAge: 60_000, enableHighAccuracy: false },
+    );
+  }
 
   return (
     <div className="min-h-screen bg-surface pb-28">
@@ -431,6 +472,11 @@ export default function RoutesPage() {
                       onAction={() => setFilters(DEFAULT_FILTERS)} />
         ) : (
           <>
+            {canStartNearest && (
+              <Button fullWidth size="lg" loading={locating} icon={<Navigation size={18} />} onClick={startNearest}>
+                {t("routes.start_nearest")}
+              </Button>
+            )}
             {filtered.slice(0, FREE_ROUTE_LIMIT).map((route) => (
               <RouteListCard key={route.id} route={route} onClick={() => router.push(routePath(locale, route.slug))} />
             ))}
