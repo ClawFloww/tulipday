@@ -216,7 +216,8 @@
     "badge_new": "新",
     "feed_empty": "这里暂时没有内容",
     "feed_empty_hint": "换个村镇或减少筛选条件。",
-    "show_more": "显示更多（{count}）"
+    "show_more": "显示更多（{count}）",
+    "weather_open": "今日天气，查看预报"
   },
   "map": {
     "filter_peak": "盛开期",

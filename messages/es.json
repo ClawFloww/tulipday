@@ -216,7 +216,8 @@
     "badge_new": "Nuevo",
     "feed_empty": "Aún no hay nada aquí",
     "feed_empty_hint": "Elige otro pueblo o menos filtros.",
-    "show_more": "Ver más ({count})"
+    "show_more": "Ver más ({count})",
+    "weather_open": "El tiempo de hoy, ver la previsión"
   },
   "map": {
     "filter_peak": "Plena floración",

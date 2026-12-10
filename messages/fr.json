@@ -216,7 +216,8 @@
     "badge_new": "Nouveau",
     "feed_empty": "Rien ici pour l'instant",
     "feed_empty_hint": "Choisis un autre village ou moins de filtres.",
-    "show_more": "Voir plus ({count})"
+    "show_more": "Voir plus ({count})",
+    "weather_open": "Météo du jour, voir les prévisions"
   },
   "map": {
     "filter_peak": "Pleine floraison",

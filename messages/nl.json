@@ -216,7 +216,8 @@
     "badge_new": "Nieuw",
     "feed_empty": "Hier is nog niets te vinden",
     "feed_empty_hint": "Kies een ander dorp of minder filters.",
-    "show_more": "Meer tonen ({count})"
+    "show_more": "Meer tonen ({count})",
+    "weather_open": "Weer van vandaag, bekijk de verwachting"
   },
   "map": {
     "filter_peak": "Volle bloei",

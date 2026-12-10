@@ -216,7 +216,8 @@
     "badge_new": "New",
     "feed_empty": "Nothing here yet",
     "feed_empty_hint": "Pick another village or fewer filters.",
-    "show_more": "Show more ({count})"
+    "show_more": "Show more ({count})",
+    "weather_open": "Today's weather, see the forecast"
   },
   "map": {
     "filter_peak": "Peak bloom",

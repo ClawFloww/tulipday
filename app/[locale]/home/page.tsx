@@ -18,6 +18,7 @@ import { useCollagePhotos } from "@/hooks/useCollagePhotos";
 import { useHomeData } from "@/hooks/useHomeData";
 import { useLocationStatuses } from "@/hooks/useLocationStatuses";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import { useWeather } from "@/hooks/useWeather";
 import { CategoryGrid, type HomeShortcut } from "@/components/home/CategoryGrid";
 import { HomeFeed } from "@/components/home/HomeFeed";
 import { HomeHeader } from "@/components/home/HomeHeader";
@@ -28,7 +29,9 @@ import { FlowerScanSheet } from "@/components/scan/FlowerScanSheet";
 import { markScanHintDone } from "@/components/scan/ScanHint";
 import { AppTour, TOUR_KEY } from "@/components/ui/AppTour";
 import { PremiumPromoBanner } from "@/components/ui/PremiumPromoBanner";
+import { Skeleton } from "@/components/ui/Skeleton";
 import LocationPermissionCard from "@/components/weather/LocationPermissionCard";
+import WeatherCompact from "@/components/weather/WeatherCompact";
 
 // Handmatige dorpkeuze geldt voor deze sessie; daarna weer je huidige locatie
 const VILLAGE_KEY = "tulipday_home_village";
@@ -72,6 +75,7 @@ export default function HomePage() {
   const [favoritesCount,  setFavoritesCount]  = useState(0);
 
   const location = useUserLocation();
+  const weather  = useWeather(location.coords);
   const { locations, loading, error, reload, searchResults } = useHomeData({ searchQuery: debouncedSearch });
   const listings = usePartnerListings();
 
@@ -190,8 +194,28 @@ export default function HomePage() {
 
       <FlowerScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
 
+      {/* Compact weer van vandaag; tik voor de weerpagina */}
       {!searchResults && (
-        <div className="mt-6">
+        <div className="px-5 mt-6">
+          {weather.current ? (
+            <button
+              type="button"
+              onClick={() => router.push(`/${locale}/weather`)}
+              aria-label={t("home.weather_open")}
+              className="block w-full overflow-hidden rounded-2xl border border-line text-left shadow-sm
+                         active:scale-[0.99] transition-transform duration-fast
+                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <WeatherCompact current={weather.current} locationLabel={location.locationLabel} className="!border-b-0" />
+            </button>
+          ) : weather.isLoading ? (
+            <Skeleton className="h-11 w-full !rounded-2xl" />
+          ) : null}
+        </div>
+      )}
+
+      {!searchResults && (
+        <div className="mt-4">
           <AnimatePresence>
             {location.permissionStatus === "prompt" && (
               <LocationPermissionCard

@@ -216,7 +216,8 @@
     "badge_new": "Neu",
     "feed_empty": "Hier gibt es noch nichts",
     "feed_empty_hint": "Wähle einen anderen Ort oder weniger Filter.",
-    "show_more": "Mehr zeigen ({count})"
+    "show_more": "Mehr zeigen ({count})",
+    "weather_open": "Wetter heute, Vorhersage ansehen"
   },
   "map": {
     "filter_peak": "Volle Blüte",
