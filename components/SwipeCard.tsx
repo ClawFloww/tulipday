@@ -177,16 +177,6 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
             <X size={24} strokeWidth={2.6} />
           </IconButton>
           <IconButton
-            aria-label={t(saved ? "discover_page.unsave" : "discover_page.save")}
-            aria-pressed={saved}
-            onPointerDown={stopDrag}
-            onClick={() => onSave(location.id)}
-            className="border-2 border-primary text-primary"
-            tabIndex={isTop ? 0 : -1}
-          >
-            <Heart size={20} fill={saved ? "currentColor" : "none"} />
-          </IconButton>
-          <IconButton
             variant="primary"
             aria-label={t("discover_page.visit")}
             onPointerDown={stopDrag}
@@ -195,6 +185,16 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
             tabIndex={isTop ? 0 : -1}
           >
             <Navigation size={22} />
+          </IconButton>
+          <IconButton
+            aria-label={t(saved ? "discover_page.unsave" : "discover_page.save")}
+            aria-pressed={saved}
+            onPointerDown={stopDrag}
+            onClick={() => onSave(location.id)}
+            className="border-2 border-primary text-primary"
+            tabIndex={isTop ? 0 : -1}
+          >
+            <Heart size={20} fill={saved ? "currentColor" : "none"} />
           </IconButton>
         </div>
       </article>
