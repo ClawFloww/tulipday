@@ -46,6 +46,8 @@ describe("buildHomeFeed", () => {
     expect(buildHomeFeed(all, { category: "food", village: null, filters: [] }).map((l) => l.id)).toEqual(["c"]);
     expect(buildHomeFeed(all, { category: "popular", village: null, filters: ["free", "kids"] }).map((l) => l.id)).toEqual(["e"]);
     expect(buildHomeFeed(all, { category: "popular", village: null, filters: ["in_bloom"] }).map((l) => l.id)).toEqual(["b", "a"]);
+    const parked = loc({ id: "p", parking_info: "Parkeerplaats aan de Heereweg" });
+    expect(buildHomeFeed([...all, parked], { category: "popular", village: null, filters: ["parking"] }).map((l) => l.id)).toEqual(["p"]);
   });
 
   it("zet Premium-partners bovenaan bij horeca", () => {

@@ -11,8 +11,8 @@ import type { Category, Location } from "@/lib/types";
 /** Tegels die de feed filteren (de overige tegels zijn links). */
 export type FeedCategory = "popular" | Extract<Category, "flower_field" | "photo_spot" | "food" | "attraction" | "bike_rental">;
 
-export type FeedFilter = "in_bloom" | "open_now" | "free" | "kids";
-export const FEED_FILTERS: readonly FeedFilter[] = ["in_bloom", "open_now", "free", "kids"];
+export type FeedFilter = "in_bloom" | "open_now" | "free" | "kids" | "parking";
+export const FEED_FILTERS: readonly FeedFilter[] = ["in_bloom", "open_now", "free", "kids", "parking"];
 
 /** Parkeren hoort niet in een ontdekfeed. */
 const HIDDEN_CATEGORIES: readonly Category[] = ["parking"];
@@ -40,6 +40,7 @@ function matchesFilter(loc: Location, filter: FeedFilter): boolean {
     case "open_now": return isCurrentlyOpen(loc.opening_hours) === true;
     case "free":     return !!loc.tags?.includes("free");
     case "kids":     return !!loc.tags?.includes("kids");
+    case "parking":  return !!loc.parking_info;
   }
 }
 
