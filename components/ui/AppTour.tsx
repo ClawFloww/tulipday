@@ -19,9 +19,9 @@ interface Step {
 
 // Volgt de navigatiebalk van links naar rechts
 const STEP_DEFS: { selector: string; titleKey: string; bodyKey: string; position: "above" | "below" }[] = [
+  { selector: "[data-tour='nav-fields']",  titleKey: "tour.home_title",    bodyKey: "tour.home_body",    position: "above" },
   { selector: "[data-tour='nav-map']",     titleKey: "tour.map_title",     bodyKey: "tour.map_body",     position: "above" },
   { selector: "[data-tour='nav-plan']",    titleKey: "tour.plan_title",    bodyKey: "tour.plan_body",    position: "above" },
-  { selector: "[data-tour='nav-fields']",  titleKey: "tour.home_title",    bodyKey: "tour.home_body",    position: "above" },
   { selector: "[data-tour='nav-routes']",  titleKey: "tour.routes_title",  bodyKey: "tour.routes_body",  position: "above" },
   { selector: "[data-tour='nav-profile']", titleKey: "tour.profile_title", bodyKey: "tour.profile_body", position: "above" },
 ];

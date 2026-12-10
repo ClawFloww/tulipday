@@ -72,6 +72,8 @@ function getRecommendedRoutes(all: Route[], prefs: OnboardingPrefs | null): Rout
 // ── Hook ──────────────────────────────────────────────────────────────────────
 
 interface UseHomeDataResult {
+  /** Alle actieve locaties (feed op de homepagina) */
+  locations:         Location[];
   bestBlooms:        Location[];
   recommended:       Location[];
   recommendedRoutes: Route[];
@@ -254,6 +256,7 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
   }, [searchQuery, allLocations]);
 
   return {
+    locations: allLocations,
     bestBlooms,
     recommended,
     recommendedRoutes: getRecommendedRoutes(allRoutes, prefs),
