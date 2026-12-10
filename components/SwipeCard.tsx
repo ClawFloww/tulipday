@@ -191,10 +191,10 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
             aria-pressed={saved}
             onPointerDown={stopDrag}
             onClick={() => onSave(location.id)}
-            className="border-2 border-primary text-primary"
+            className="h-14 w-14 border-2 border-primary text-primary"
             tabIndex={isTop ? 0 : -1}
           >
-            <Heart size={20} fill={saved ? "currentColor" : "none"} />
+            <Heart size={24} fill={saved ? "currentColor" : "none"} />
           </IconButton>
         </div>
       </article>
