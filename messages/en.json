@@ -814,7 +814,9 @@
     "choose_pass": "Choose your pass",
     "day_pass_label": "Day Pass",
     "day_pass_valid": "Valid today until 23:59",
-    "activate_day_cta": "Activate day pass"
+    "activate_day_cta": "Activate day pass",
+    "gate_show_season": "Prefer the season pass? {price}",
+    "gate_show_day": "Rather have the day pass?"
   },
   "partner_status": {
     "open": "Open",

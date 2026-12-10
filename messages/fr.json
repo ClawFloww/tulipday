@@ -814,7 +814,9 @@
     "choose_pass": "Choisis ton pass",
     "day_pass_label": "Pass Journée",
     "day_pass_valid": "Valable aujourd'hui jusqu'à 23h59",
-    "activate_day_cta": "Activer le pass journée"
+    "activate_day_cta": "Activer le pass journée",
+    "gate_show_season": "Plutôt le pass saison ? {price}",
+    "gate_show_day": "Plutôt le pass journée ?"
   },
   "partner_status": {
     "open": "Ouvert",

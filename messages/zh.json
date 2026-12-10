@@ -814,7 +814,9 @@
     "choose_pass": "选择通行证",
     "day_pass_label": "日票",
     "day_pass_valid": "今日有效至 23:59",
-    "activate_day_cta": "激活日票"
+    "activate_day_cta": "激活日票",
+    "gate_show_season": "想要季票？{price}",
+    "gate_show_day": "还是选日票？"
   },
   "partner_status": {
     "open": "营业中",

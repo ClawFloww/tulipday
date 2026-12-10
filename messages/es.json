@@ -814,7 +814,9 @@
     "choose_pass": "Elige tu pase",
     "day_pass_label": "Pase de Día",
     "day_pass_valid": "Válido hoy hasta las 23:59",
-    "activate_day_cta": "Activar pase de día"
+    "activate_day_cta": "Activar pase de día",
+    "gate_show_season": "¿Prefieres el pase de temporada? {price}",
+    "gate_show_day": "¿Mejor el pase de día?"
   },
   "partner_status": {
     "open": "Abierto",

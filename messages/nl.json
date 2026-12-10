@@ -814,7 +814,9 @@
     "choose_pass": "Kies je pas",
     "day_pass_label": "Dagpas",
     "day_pass_valid": "Geldig vandaag tot 23:59",
-    "activate_day_cta": "Activeer dagpas"
+    "activate_day_cta": "Activeer dagpas",
+    "gate_show_season": "Liever de seizoenspas? {price}",
+    "gate_show_day": "Toch liever de dagpas?"
   },
   "partner_status": {
     "open": "Open",

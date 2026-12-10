@@ -814,7 +814,9 @@
     "choose_pass": "Wähle deinen Pass",
     "day_pass_label": "Tagespass",
     "day_pass_valid": "Heute gültig bis 23:59 Uhr",
-    "activate_day_cta": "Tagespass aktivieren"
+    "activate_day_cta": "Tagespass aktivieren",
+    "gate_show_season": "Lieber den Saisonpass? {price}",
+    "gate_show_day": "Doch lieber den Tagespass?"
   },
   "partner_status": {
     "open": "Geöffnet",
