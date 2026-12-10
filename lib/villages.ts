@@ -1,5 +1,6 @@
 // De zeven kerndorpen van TulipDay. Locaties hebben geen dorp-kolom: een plek
-// hoort bij het dichtstbijzijnde dorpsmiddelpunt.
+// hoort bij het dorp uit zijn adres of titel, anders bij het dichtstbijzijnde
+// dorpsmiddelpunt.
 
 import { distanceM } from "@/lib/geo";
 
@@ -37,4 +38,13 @@ export function nearestVillage(lat: number, lng: number): VillageId {
     if (d < bestDist) { bestDist = d; best = v; }
   }
   return best.id;
+}
+
+// Hele woorden, zodat "Noordwijk" niet in "Noordwijkerhout" wordt gevonden
+const VILLAGE_PATTERNS = VILLAGES.map((v) => ({ id: v.id, re: new RegExp(`(^|[^\\p{L}])${v.name}(?![\\p{L}])`, "iu") }));
+
+/** Kerndorp dat in een tekst (adres, titel) genoemd wordt, of null. */
+export function villageInText(text: string | null | undefined): VillageId | null {
+  if (!text) return null;
+  return VILLAGE_PATTERNS.find((p) => p.re.test(text))?.id ?? null;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildHomeFeed, isNewLocation } from "@/lib/homeFeed";
-import { nearestVillage } from "@/lib/villages";
+import { nearestVillage, villageInText } from "@/lib/villages";
+import { villageOf } from "@/lib/homeFeed";
 import type { Location } from "@/lib/types";
 
 function loc(over: Partial<Location>): Location {
@@ -19,6 +20,25 @@ describe("nearestVillage", () => {
     expect(nearestVillage(52.2553, 4.5573)).toBe("lisse");
     expect(nearestVillage(52.2990, 4.5360)).toBe("de_zilk");
     expect(nearestVillage(52.2620, 4.4930)).toBe("noordwijkerhout");
+  });
+});
+
+describe("villageOf", () => {
+  it("haalt het dorp uit adres of titel, ook als een ander dorp dichterbij ligt", () => {
+    // Bij Noordwijkerhout, maar volgens de titel in Noordwijk
+    const field = loc({ title: "Kraaierslaan, Noordwijk · veld 2", latitude: 52.2617, longitude: 4.4931 });
+    expect(villageOf(field)).toBe("noordwijk");
+    expect(villageOf(loc({ address: "Zilkerduinweg 3, De Zilk" }))).toBe("de_zilk");
+  });
+
+  it("verwart Noordwijk niet met Noordwijkerhout", () => {
+    expect(villageInText("Leeweg, Noordwijkerhout")).toBe("noordwijkerhout");
+    expect(villageInText("Hoofdstraat 1, Noordwijk")).toBe("noordwijk");
+    expect(villageInText("Heereweg 9")).toBeNull();
+  });
+
+  it("valt terug op het dichtstbijzijnde dorp", () => {
+    expect(villageOf(loc({ title: "Veld", latitude: 52.2917, longitude: 4.5783 }))).toBe("hillegom");
   });
 });
 

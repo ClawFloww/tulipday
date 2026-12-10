@@ -5,7 +5,7 @@ import { BLOOM_RANK } from "@/lib/bloomStatus";
 import { distanceM } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { premiumFirst, type PackageTier } from "@/lib/partnerPackages";
-import { nearestVillage, type VillageId } from "@/lib/villages";
+import { nearestVillage, villageInText, type VillageId } from "@/lib/villages";
 import type { Category, Location } from "@/lib/types";
 
 /** Tegels die de feed filteren (de overige tegels zijn links). */
@@ -29,7 +29,10 @@ export function isInBloom(loc: Location): boolean {
   return loc.bloom_status === "peak" || loc.bloom_status === "blooming";
 }
 
+/** Dorp uit het adres, dan uit de titel, anders het dichtstbijzijnde kerndorp. */
 export function villageOf(loc: Location): VillageId | null {
+  const named = villageInText(loc.address) ?? villageInText(loc.title);
+  if (named) return named;
   if (loc.latitude == null || loc.longitude == null) return null;
   return nearestVillage(loc.latitude, loc.longitude);
 }
