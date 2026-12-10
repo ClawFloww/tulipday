@@ -43,6 +43,7 @@ const CATEGORY_TONE: Record<Category, "primary" | "info" | "warning" | "neutral"
   food:         "warning",
   parking:      "neutral",
   bike_rental:  "success",
+  heritage:     "warning",
 };
 
 const CROWD_KEYS = ["crowd_very_quiet", "crowd_quiet", "crowd_moderate", "crowd_busy", "crowd_very_busy"];
@@ -439,7 +440,7 @@ export default function LocationDetailPage() {
           </button>
         </div>
 
-        {(location.category === "flower_field" || location.category === "attraction" || location.category === "photo_spot") && (
+        {(location.category === "flower_field" || location.category === "attraction" || location.category === "photo_spot" || location.category === "heritage") && (
           <div className="rounded-2xl p-4 bg-primary-subtle">
             <div className="flex items-center gap-2 mb-4">
               <ShieldCheck size={16} className="text-primary" />

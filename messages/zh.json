@@ -119,7 +119,8 @@
     "attraction": "景点",
     "food": "餐饮",
     "parking": "停车场",
-    "bike_rental": "自行车租赁"
+    "bike_rental": "自行车租赁",
+    "heritage": "历史遗迹"
   },
   "route_type": {
     "bike": "骑行",
@@ -227,6 +228,7 @@
     "filter_family": "家庭",
     "filter_free": "免费",
     "filter_horeca": "餐饮",
+    "filter_heritage": "历史",
     "view_details": "查看详情",
     "draw_route": "路线",
     "draw_route_hint": "在地图上绘制你自己的路线",

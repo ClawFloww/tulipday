@@ -119,7 +119,8 @@
     "attraction": "Attraction",
     "food": "Food & drink",
     "parking": "Parking",
-    "bike_rental": "Bike rental"
+    "bike_rental": "Bike rental",
+    "heritage": "Historic site"
   },
   "route_type": {
     "bike": "Cycling",
@@ -227,6 +228,7 @@
     "filter_family": "Family",
     "filter_free": "Free",
     "filter_horeca": "Dining",
+    "filter_heritage": "History",
     "view_details": "View details",
     "draw_route": "Route",
     "draw_route_hint": "Draw your own route on the map",

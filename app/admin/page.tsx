@@ -3,7 +3,7 @@
 import { useState, useEffect, useTransition, useCallback, useMemo } from "react";
 import {
   LogOut, Plus, Pencil, Trash2, Save, X, ChevronUp, ChevronDown,
-  Loader2, MapPin, RefreshCw, Check, AlertCircle, Flower2, Utensils, Landmark, Camera,
+  Loader2, MapPin, RefreshCw, Check, AlertCircle, Flower2, Utensils, Landmark, Castle, Camera,
   SquareParking, Bike, Map, Star, Images, Handshake, BadgeEuro, BarChart3, Info, Home, Inbox, ImageOff, LayoutList,
   type LucideIcon,
 } from "lucide-react";
@@ -32,7 +32,7 @@ type Tab = "locations" | "routes" | "home" | "photos" | "images" | "bloom" | "pa
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Rec = Record<string, any>;
 
-const CATEGORIES  = ["flower_field","photo_spot","attraction","food","parking","bike_rental"];
+const CATEGORIES  = ["flower_field","photo_spot","attraction","heritage","food","parking","bike_rental"];
 const BLOOM_OPTS  = ["early","blooming","peak","ending"];
 const ACCESS_OPTS = ["roadside_only","public_access","private_view_only"];
 const ROUTE_TYPES = ["car","bike","walk","family","photo"];
@@ -306,8 +306,9 @@ function LocationsSection({ toast }: { toast: (msg: string, type?: "ok" | "err")
     photo_spot:   { icon: Camera, label: "Fotoplekken",     color: "bg-blue-50 text-blue-700 border-blue-200"     },
     parking:      { icon: SquareParking, label: "Parkeren",       color: "bg-gray-50 text-gray-600 border-gray-200"     },
     bike_rental:  { icon: Bike, label: "Fietsverhuur",    color: "bg-violet-50 text-violet-700 border-violet-200" },
+    heritage:     { icon: Castle, label: "Historische plekken", color: "bg-amber-50 text-amber-800 border-amber-200" },
   };
-  const CAT_ORDER = ["flower_field", "food", "attraction", "photo_spot", "parking", "bike_rental"];
+  const CAT_ORDER = ["flower_field", "food", "attraction", "heritage", "photo_spot", "parking", "bike_rental"];
 
   const filtered = locations.filter((l) =>
     l.title?.toLowerCase().includes(search.toLowerCase()) ||

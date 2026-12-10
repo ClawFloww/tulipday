@@ -63,6 +63,7 @@ const AVG_VISIT_MINUTES: Record<string, number> = {
   flower_field: 25,
   photo_spot:   20,
   attraction:   45,
+  heritage:     35,
   food:         50,
   bike_rental:  10,
 };
@@ -73,6 +74,7 @@ const SHORT_VISIT_MINUTES: Record<string, number> = {
   flower_field: 15,
   photo_spot:   10,
   attraction:   30,
+  heritage:     20,
   food:         30,
   bike_rental:  10,
 };
@@ -89,6 +91,7 @@ const CATEGORY_VIBE_TAGS: Record<string, Vibe[]> = {
   flower_field: ["bloemen", "natuur", "fotografie"],
   photo_spot:   ["fotografie", "natuur"],
   attraction:   ["cultuur"],
+  heritage:     ["cultuur"],
   food:         ["eten"],
   bike_rental:  [],
 };

@@ -42,6 +42,7 @@ const GROUP_LABELS: Record<string, string> = {
   food:         "Horeca",
   parking:      "Parkeren",
   bike_rental:  "Fietsverhuur",
+  heritage:     "Historische plek",
 };
 
 function groupLabel(g: string) {

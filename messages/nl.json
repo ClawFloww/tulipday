@@ -119,7 +119,8 @@
     "attraction": "Attractie",
     "food": "Eten & drinken",
     "parking": "Parkeren",
-    "bike_rental": "Fietsverhuur"
+    "bike_rental": "Fietsverhuur",
+    "heritage": "Historische plek"
   },
   "route_type": {
     "bike": "Fiets",
@@ -227,6 +228,7 @@
     "filter_family": "Familie",
     "filter_free": "Gratis",
     "filter_horeca": "Horeca",
+    "filter_heritage": "Historie",
     "view_details": "Bekijk details",
     "draw_route": "Route",
     "draw_route_hint": "Teken je eigen route op de kaart",

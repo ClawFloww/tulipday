@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import type { Location, LocationTag } from "@/lib/types";
 import {
   X, MapPin, Locate, PenLine, Trash2, BookmarkPlus, Check, Loader2, List, Bike, Footprints, Mountain, Zap,
-  CalendarClock, Car, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
+  CalendarClock, Car, Castle, Flower2, Leaf, Camera, Users, Eye, Utensils, Plus, Minus, Navigation, WifiOff, Image as ImageIcon, type LucideIcon,
 } from "lucide-react";
 import { fetchBloomForecasts, isBestThisWeek, type BloomForecast } from "@/lib/bloomForecast";
 import { isBloomSeason } from "@/lib/bloomStatus";
@@ -84,7 +84,7 @@ type MapLocation = Pick<Location,
   "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours" | "tags"
 > & { forecast?: BloomForecast };
 
-type FilterId = "peak" | "best_week" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca";
+type FilterId = "peak" | "best_week" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca" | "heritage";
 
 const FILTER_IDS: { id: FilterId; Icon: LucideIcon }[] = [
   { id: "peak",   Icon: Flower2 },
@@ -95,6 +95,7 @@ const FILTER_IDS: { id: FilterId; Icon: LucideIcon }[] = [
   { id: "family", Icon: Users },
   { id: "free",   Icon: Eye },
   { id: "horeca", Icon: Utensils },
+  { id: "heritage", Icon: Castle },
 ];
 
 // ─── Route drawing types ──────────────────────────────────────────────────────
@@ -160,6 +161,7 @@ function matchesFilter(loc: MapLocation, filter: FilterId, userCoords: { lat: nu
     case "family": return hasTag(loc, "kids");
     case "free":   return hasTag(loc, "free");
     case "horeca": return loc.category === "food";
+    case "heritage": return loc.category === "heritage";
     case "nearby":
       if (!userCoords || loc.latitude == null || loc.longitude == null) return false;
       return distanceKm(userCoords.lat, userCoords.lng, loc.latitude, loc.longitude) <= 20;

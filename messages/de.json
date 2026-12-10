@@ -119,7 +119,8 @@
     "attraction": "Attraktion",
     "food": "Essen & Trinken",
     "parking": "Parkplatz",
-    "bike_rental": "Fahrradverleih"
+    "bike_rental": "Fahrradverleih",
+    "heritage": "Historischer Ort"
   },
   "route_type": {
     "bike": "Radfahren",
@@ -227,6 +228,7 @@
     "filter_family": "Familie",
     "filter_free": "Kostenlos",
     "filter_horeca": "Gastronomie",
+    "filter_heritage": "Geschichte",
     "view_details": "Details ansehen",
     "draw_route": "Route",
     "draw_route_hint": "Zeichne deine Route auf der Karte",

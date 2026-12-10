@@ -119,7 +119,8 @@
     "attraction": "Attraction",
     "food": "Nourriture & boissons",
     "parking": "Parking",
-    "bike_rental": "Location de vélos"
+    "bike_rental": "Location de vélos",
+    "heritage": "Site historique"
   },
   "route_type": {
     "bike": "Cyclisme",
@@ -227,6 +228,7 @@
     "filter_family": "Famille",
     "filter_free": "Gratuit",
     "filter_horeca": "Restaurants",
+    "filter_heritage": "Histoire",
     "view_details": "Voir les détails",
     "draw_route": "Itinéraire",
     "draw_route_hint": "Tracez votre itinéraire sur la carte",

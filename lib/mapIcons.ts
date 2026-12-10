@@ -5,7 +5,7 @@
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Bike, Camera, Flag, Flower2, SquareParking, Ticket, Utensils, type LucideIcon } from "lucide-react";
+import { Bike, Camera, Castle, Flag, Flower2, SquareParking, Ticket, Utensils, type LucideIcon } from "lucide-react";
 import type maplibregl from "maplibre-gl";
 import type { Category } from "@/lib/types";
 
@@ -20,6 +20,7 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   food:         "#2D7D46",
   parking:      "#5C5C58",
   bike_rental:  "#7C3AED",
+  heritage:     "#8A5A2B",
 };
 
 const CATEGORY_ICON: Record<Category, LucideIcon> = {
@@ -29,6 +30,7 @@ const CATEGORY_ICON: Record<Category, LucideIcon> = {
   food:         Utensils,
   parking:      SquareParking,
   bike_rental:  Bike,
+  heritage:     Castle,
 };
 
 export const categoryIconId = (category: Category) => `pin-${category}`;
