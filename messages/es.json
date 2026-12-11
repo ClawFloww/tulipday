@@ -203,6 +203,7 @@
     "cat_routes": "Rutas en bici",
     "cat_discover": "Desliza campos",
     "cat_events": "Eventos",
+    "cat_deals": "Ofertas",
     "cat_weather": "Tiempo",
     "popular_title": "Popular en la región de los bulbos",
     "filters": "Filtros",
@@ -1244,5 +1245,13 @@
   "partner": {
     "label": "Socio",
     "offer_title": "Oferta"
+  },
+  "deals": {
+    "page_title": "Ofertas",
+    "page_subtitle": "Ofertas de socios en la Bollenstreek",
+    "empty_title": "Aún no hay ofertas",
+    "empty_text": "En cuanto los socios tengan una oferta, la encontrarás aquí.",
+    "error_title": "No se pudieron cargar las ofertas",
+    "error_text": "Comprueba tu conexión e inténtalo de nuevo."
   }
 }

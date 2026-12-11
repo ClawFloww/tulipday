@@ -203,6 +203,7 @@
     "cat_routes": "Radrouten",
     "cat_discover": "Felder wischen",
     "cat_events": "Events",
+    "cat_deals": "Angebote",
     "cat_weather": "Wetter",
     "popular_title": "Beliebt in der Bollenstreek",
     "filters": "Filter",
@@ -1244,5 +1245,13 @@
   "partner": {
     "label": "Partner",
     "offer_title": "Angebot"
+  },
+  "deals": {
+    "page_title": "Angebote",
+    "page_subtitle": "Angebote von Partnern in der Bollenstreek",
+    "empty_title": "Noch keine Angebote",
+    "empty_text": "Sobald Partner ein Angebot haben, findest du es hier.",
+    "error_title": "Angebote konnten nicht geladen werden",
+    "error_text": "Prüfe deine Verbindung und versuche es erneut."
   }
 }

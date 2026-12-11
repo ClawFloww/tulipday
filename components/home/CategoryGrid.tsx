@@ -5,13 +5,13 @@
 
 import {
   Bike, Camera, CloudSun, FerrisWheel, Flower2, GalleryHorizontalEnd, Heart, Route, Sparkles, Star,
-  UtensilsCrossed, type LucideIcon,
+  TicketPercent, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 import { tap } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
 import type { FeedCategory } from "@/lib/homeFeed";
 
-export type HomeShortcut = "favorites" | "routes" | "discover" | "events" | "weather";
+export type HomeShortcut = "favorites" | "routes" | "discover" | "events" | "deals" | "weather";
 
 const FILTER_TILES: { id: FeedCategory; labelKey: string; Icon: LucideIcon }[] = [
   { id: "popular",      labelKey: "home.cat_popular",    Icon: Star },
@@ -27,6 +27,7 @@ const SHORTCUT_TILES: { id: HomeShortcut; labelKey: string; Icon: LucideIcon; co
   { id: "routes",    labelKey: "home.cat_routes",    Icon: Route },
   { id: "discover",  labelKey: "home.cat_discover",  Icon: GalleryHorizontalEnd },
   { id: "events",    labelKey: "home.cat_events",    Icon: Sparkles, corso: true },
+  { id: "deals",     labelKey: "home.cat_deals",     Icon: TicketPercent },
   { id: "weather",   labelKey: "home.cat_weather",   Icon: CloudSun },
 ];
 

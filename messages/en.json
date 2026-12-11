@@ -203,6 +203,7 @@
     "cat_routes": "Cycling routes",
     "cat_discover": "Swipe fields",
     "cat_events": "Events",
+    "cat_deals": "Deals",
     "cat_weather": "Weather",
     "popular_title": "Popular in the Bulb Region",
     "filters": "Filters",
@@ -1244,5 +1245,13 @@
   "partner": {
     "label": "Partner",
     "offer_title": "Offer"
+  },
+  "deals": {
+    "page_title": "Deals",
+    "page_subtitle": "Offers from partners in the Bulb Region",
+    "empty_title": "No deals yet",
+    "empty_text": "As soon as partners have an offer, you'll find it here.",
+    "error_title": "Couldn't load deals",
+    "error_text": "Check your connection and try again."
   }
 }

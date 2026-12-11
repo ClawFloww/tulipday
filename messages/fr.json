@@ -203,6 +203,7 @@
     "cat_routes": "Itinéraires vélo",
     "cat_discover": "Balayer les champs",
     "cat_events": "Événements",
+    "cat_deals": "Bons plans",
     "cat_weather": "Météo",
     "popular_title": "Populaire dans la région des bulbes",
     "filters": "Filtres",
@@ -1244,5 +1245,13 @@
   "partner": {
     "label": "Partenaire",
     "offer_title": "Offre"
+  },
+  "deals": {
+    "page_title": "Bons plans",
+    "page_subtitle": "Offres des partenaires de la Bollenstreek",
+    "empty_title": "Pas encore de bons plans",
+    "empty_text": "Dès que des partenaires proposent une offre, vous la trouverez ici.",
+    "error_title": "Impossible de charger les bons plans",
+    "error_text": "Vérifiez votre connexion et réessayez."
   }
 }

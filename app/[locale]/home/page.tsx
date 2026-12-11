@@ -150,7 +150,7 @@ export default function HomePage() {
 
   function openShortcut(s: HomeShortcut) {
     const paths: Record<HomeShortcut, string> = {
-      favorites: "saved", routes: "routes", discover: "discover", events: "corso", weather: "weather",
+      favorites: "saved", routes: "routes", discover: "discover", events: "corso", deals: "deals", weather: "weather",
     };
     router.push(`/${locale}/${paths[s]}`);
   }

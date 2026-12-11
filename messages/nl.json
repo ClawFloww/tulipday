@@ -203,6 +203,7 @@
     "cat_routes": "Fietsroutes",
     "cat_discover": "Velden vegen",
     "cat_events": "Evenementen",
+    "cat_deals": "Deals",
     "cat_weather": "Weer",
     "popular_title": "Populair in de Bollenstreek",
     "filters": "Filters",
@@ -1244,5 +1245,13 @@
   "partner": {
     "label": "Partner",
     "offer_title": "Aanbieding"
+  },
+  "deals": {
+    "page_title": "Deals",
+    "page_subtitle": "Aanbiedingen van partners in de Bollenstreek",
+    "empty_title": "Nog geen deals",
+    "empty_text": "Zodra partners een aanbieding hebben, vind je die hier.",
+    "error_title": "Deals laden lukt niet",
+    "error_text": "Controleer je verbinding en probeer het opnieuw."
   }
 }
