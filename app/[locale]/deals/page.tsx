@@ -10,8 +10,10 @@ import Image from "next/image";
 import { ArrowLeft, ChevronRight, Tag, TicketPercent, WifiOff } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
+import { isCurrentlyOpen } from "@/lib/openingHours";
 import { loadPartnerListings } from "@/lib/partnerListings";
 import { supabase } from "@/lib/supabase";
+import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,7 +22,7 @@ import { PartnerBadge } from "@/components/ui/PartnerBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Location } from "@/lib/types";
 
-type DealLocation = Pick<Location, "id" | "slug" | "title" | "category" | "image_url" | "bloom_status">;
+type DealLocation = Pick<Location, "id" | "slug" | "title" | "category" | "image_url" | "bloom_status" | "opening_hours">;
 type Deal = { location: DealLocation; offer: string };
 
 export default function DealsPage() {
@@ -40,7 +42,7 @@ export default function DealsPage() {
 
     const { data, error } = await supabase
       .from("locations")
-      .select("id, slug, title, category, image_url, bloom_status")
+      .select("id, slug, title, category, image_url, bloom_status, opening_hours")
       .eq("is_active", true)
       .in("id", Array.from(offers.keys()));
     if (error) { setFailed(true); return; }
@@ -77,7 +79,11 @@ export default function DealsPage() {
         ) : deals.length === 0 ? (
           <EmptyState icon={<TicketPercent size={28} />} title={t("deals.empty_title")} description={t("deals.empty_text")} />
         ) : (
-          deals.map(({ location, offer }) => (
+          deals.map(({ location, offer }) => {
+            // Bloemvelden: bloeistatus; horeca, fietsverhuur enz.: nu open of gesloten
+            const isField = location.category === "flower_field";
+            const isOpen  = isField ? null : isCurrentlyOpen(location.opening_hours);
+            return (
             <Card key={location.id} padding="none" onClick={() => router.push(locationPath(locale, location.slug))}
                   aria-label={location.title}>
               <div className="flex gap-3 p-3">
@@ -94,7 +100,10 @@ export default function DealsPage() {
                     <PartnerBadge />
                   </div>
                   <h2 className="text-body font-bold leading-tight text-ink line-clamp-2">{location.title}</h2>
-                  {location.bloom_status && <BloomBadge status={location.bloom_status} />}
+                  {isField && location.bloom_status && <BloomBadge status={location.bloom_status} />}
+                  {isOpen !== null && (
+                    <Badge tone={isOpen ? "success" : "danger"}>{t(isOpen ? "map.open_now" : "map.closed_now")}</Badge>
+                  )}
                 </div>
                 <ChevronRight size={18} className="mt-1 flex-shrink-0 self-center text-ink-3" aria-hidden />
               </div>
@@ -103,7 +112,8 @@ export default function DealsPage() {
                 <span>{offer}</span>
               </p>
             </Card>
-          ))
+            );
+          })
         )}
       </div>
     </div>
