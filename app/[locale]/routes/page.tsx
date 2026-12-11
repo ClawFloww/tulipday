@@ -125,17 +125,26 @@ function matchesFilters(route: Route, f: FilterState): boolean {
   return true;
 }
 
-/** Route waarvan het startpunt (eerste lijnpunt, [lat, lng]) het dichtst bij ligt. */
-function nearestRoute(routes: Route[], lat: number, lng: number): Route | null {
-  let best: Route | null = null;
-  let bestDist = Infinity;
-  for (const r of routes) {
-    const start = r.geometry_points?.[0];
-    if (!start || (r.geometry_points?.length ?? 0) < 2) continue;
-    const d = distanceM(lat, lng, start[0], start[1]);
-    if (d < bestDist) { bestDist = d; best = r; }
-  }
-  return best;
+const NEARBY_COUNT = 5;
+
+type NearbyRoute = { route: Route; distM: number };
+
+/** Routes gesorteerd op afstand tot hun startpunt (eerste lijnpunt, [lat, lng]). */
+function nearbyRoutes(routes: Route[], lat: number, lng: number): NearbyRoute[] {
+  return routes
+    .filter((r) => (r.geometry_points?.length ?? 0) > 1)
+    .map((r) => {
+      const [sLat, sLng] = r.geometry_points![0];
+      return { route: r, distM: distanceM(lat, lng, sLat, sLng) };
+    })
+    .sort((a, b) => a.distM - b.distM)
+    .slice(0, NEARBY_COUNT);
+}
+
+/** "350 m" of "2,4 km", per taal */
+function formatMeters(m: number, locale: string): string {
+  if (m < 1000) return `${Math.round(m / 10) * 10} m`;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: m < 10_000 ? 1 : 0 }).format(m / 1000)} km`;
 }
 
 // ─── Card helpers ─────────────────────────────────────────────────────────────
@@ -313,6 +322,47 @@ function FilterSheet({ open, routes, filters, filteredCount, onClose, onChange }
   );
 }
 
+// ─── Keuze dichtstbijzijnde routes ────────────────────────────────────────────
+
+function NearbySheet({ items, onClose, onPick }: {
+  items: NearbyRoute[] | null;
+  onClose: () => void;
+  onPick: (route: Route) => void;
+}) {
+  const { t, locale } = useT();
+  return (
+    <BottomSheet open={items !== null} onClose={onClose} title={t("routes.nearby_title")} showClose>
+      <p className="text-body text-ink-2 mb-4">{t("routes.nearby_desc")}</p>
+      <ul className="space-y-2">
+        {(items ?? []).map(({ route, distM }) => {
+          const type = route.route_type as RouteType | undefined;
+          return (
+            <li key={route.id}>
+              <button
+                onClick={() => onPick(route)}
+                className="w-full min-h-touch flex items-center gap-3 rounded-2xl bg-surface-3 px-4 py-3 text-left active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+                  {type ? ROUTE_ICON[type] : <Bike size={13} />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-label font-bold text-ink truncate">{route.title}</span>
+                  <span className="block text-caption text-ink-3">
+                    {t("routes.nearby_start_at", { distance: formatMeters(distM, locale) })}
+                    {route.distance_km != null && <> · <span className="font-mono">{route.distance_km} km</span></>}
+                    {route.duration_minutes != null && <> · {formatDuration(route.duration_minutes, t)}</>}
+                  </span>
+                </span>
+                <Navigation size={18} className="flex-shrink-0 text-primary" aria-hidden />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </BottomSheet>
+  );
+}
+
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function RoutesPage() {
@@ -328,6 +378,7 @@ export default function RoutesPage() {
   const [filters,   setFilters]   = useState<FilterState>(DEFAULT_FILTERS);
   const [showSheet, setShowSheet] = useState(false);
   const [locating,  setLocating]  = useState(false);
+  const [nearby,    setNearby]    = useState<NearbyRoute[] | null>(null);
 
   useEffect(() => { setPremium(isPremium()); refreshPremium().then(setPremium); }, []);
 
@@ -360,10 +411,10 @@ export default function RoutesPage() {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const route = nearestRoute(startable, pos.coords.latitude, pos.coords.longitude);
+        const list = nearbyRoutes(startable, pos.coords.latitude, pos.coords.longitude);
         setLocating(false);
-        if (!route) { toast.error(t("routes.nearest_none")); return; }
-        router.push(`/${locale}/navigate?slug=${route.slug}`);
+        if (list.length === 0) { toast.error(t("routes.nearest_none")); return; }
+        setNearby(list);
       },
       () => {
         setLocating(false);
@@ -499,6 +550,12 @@ export default function RoutesPage() {
           <WeatherForecast daily={weather.daily} />
         </div>
       )}
+
+      <NearbySheet
+        items={nearby}
+        onClose={() => setNearby(null)}
+        onPick={(route) => router.push(`/${locale}/navigate?slug=${route.slug}`)}
+      />
 
       <FilterSheet
         open={showSheet}
