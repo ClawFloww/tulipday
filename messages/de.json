@@ -1080,7 +1080,10 @@
       "hillegom": "Verlässt die Bollenstreek gegen 17:30",
       "haarlem": "Festlicher Abendeinzug im Zentrum",
       "lichtjes": "Beleuchteter Korso am Freitagabend — tausende Lichter auf den Prunkwagen"
-    }
+    },
+    "archive_title": "Fotos {year}",
+    "archive_subtitle": "Prunkwagen bei der Ausstellung in Haarlem",
+    "archive_alt": "Prunkwagen vom Blumenkorso {year}, Foto {n}"
   },
   "difficulty": {
     "easy": "Leicht",

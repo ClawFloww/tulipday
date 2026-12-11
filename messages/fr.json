@@ -1080,7 +1080,10 @@
       "hillegom": "Quitte la région des bulbes vers 17:30",
       "haarlem": "Arrivée festive en soirée dans le centre",
       "lichtjes": "Corso illuminé le vendredi soir — des milliers de lumières sur les chars"
-    }
+    },
+    "archive_title": "Photos {year}",
+    "archive_subtitle": "Chars exposés à Haarlem",
+    "archive_alt": "Char du corso fleuri {year}, photo {n}"
   },
   "difficulty": {
     "easy": "Facile",

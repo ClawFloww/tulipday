@@ -1080,7 +1080,10 @@
       "hillegom": "Sale de la región de los bulbos hacia las 17:30",
       "haarlem": "Llegada festiva por la noche al centro",
       "lichtjes": "Desfile iluminado el viernes por la noche — miles de luces en las carrozas"
-    }
+    },
+    "archive_title": "Fotos {year}",
+    "archive_subtitle": "Carrozas en la exposición de Haarlem",
+    "archive_alt": "Carroza del desfile de flores {year}, foto {n}"
   },
   "difficulty": {
     "easy": "Fácil",

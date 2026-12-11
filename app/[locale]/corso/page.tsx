@@ -6,6 +6,7 @@ import { ArrowLeft, Map, ImageIcon, Plus } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { IconButton }       from "@/components/ui/IconButton";
 import { CorsoRouteMap }    from "@/components/corso/CorsoRouteMap";
+import { CorsoArchive }     from "@/components/corso/CorsoArchive";
 import { CorsoFeed }        from "@/components/corso/CorsoFeed";
 import { CorsoUploadSheet } from "@/components/corso/CorsoUploadSheet";
 
@@ -58,7 +59,12 @@ export default function CorsoPage() {
 
       {/* Content */}
       {tab === "route" && <CorsoRouteMap />}
-      {tab === "feed"  && <CorsoFeed />}
+      {tab === "feed"  && (
+        <>
+          <CorsoArchive />
+          <CorsoFeed />
+        </>
+      )}
 
       {/* Upload FAB — alleen zichtbaar op feed tab */}
       {tab === "feed" && (

@@ -1080,7 +1080,10 @@
       "hillegom": "Verlaat de Bollenstreek rond 17:30",
       "haarlem": "Feestelijke avondintocht in het centrum",
       "lichtjes": "Vrijdagavond verlicht corso — duizenden lampjes op de praalwagens"
-    }
+    },
+    "archive_title": "Foto's {year}",
+    "archive_subtitle": "Praalwagens op de expo in Haarlem",
+    "archive_alt": "Praalwagen van de Bloemencorso {year}, foto {n}"
   },
   "difficulty": {
     "easy": "Makkelijk",

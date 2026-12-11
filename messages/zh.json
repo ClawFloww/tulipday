@@ -1080,7 +1080,10 @@
       "hillegom": "约 17:30 离开球茎花区",
       "haarlem": "晚间在市中心隆重入城",
       "lichtjes": "周五晚上的灯光巡游 — 花车上有成千上万盏灯"
-    }
+    },
+    "archive_title": "{year} 年照片",
+    "archive_subtitle": "哈勒姆展览上的花车",
+    "archive_alt": "{year} 年花车巡游的花车，照片 {n}"
   },
   "difficulty": {
     "easy": "简单",

@@ -1080,7 +1080,10 @@
       "hillegom": "Leaves the bulb region around 17:30",
       "haarlem": "Festive evening arrival in the city centre",
       "lichtjes": "Friday evening illuminated parade — thousands of lights on the floats"
-    }
+    },
+    "archive_title": "Photos {year}",
+    "archive_subtitle": "Floats at the expo in Haarlem",
+    "archive_alt": "Float from the {year} flower parade, photo {n}"
   },
   "difficulty": {
     "easy": "Easy",
