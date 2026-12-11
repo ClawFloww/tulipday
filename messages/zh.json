@@ -344,6 +344,7 @@
     "nearby_title": "你附近的路线",
     "nearby_desc": "选择一条路线。导航会先带你到起点。",
     "nearby_start_at": "起点距你 {distance}",
+    "nearby_locked": "需通行证",
     "filters": "筛选",
     "open_filters": "打开筛选",
     "clear_filters": "清除筛选",

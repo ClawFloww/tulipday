@@ -344,6 +344,7 @@
     "nearby_title": "Routes near you",
     "nearby_desc": "Pick a route. Navigation takes you to the starting point first.",
     "nearby_start_at": "Starts {distance} away",
+    "nearby_locked": "With pass",
     "filters": "Filters",
     "open_filters": "Open filters",
     "clear_filters": "Clear filters",

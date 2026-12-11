@@ -344,6 +344,7 @@
     "nearby_title": "Itinéraires près de toi",
     "nearby_desc": "Choisis un itinéraire. La navigation t'emmène d'abord au point de départ.",
     "nearby_start_at": "Départ à {distance}",
+    "nearby_locked": "Avec pass",
     "filters": "Filtres",
     "open_filters": "Ouvrir les filtres",
     "clear_filters": "Effacer les filtres",

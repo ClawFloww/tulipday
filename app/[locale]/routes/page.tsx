@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Car, Bike, Footprints, Camera, Users, Clock, ArrowLeft, ChevronRight,
-  Mountain, Zap, Map, SlidersHorizontal, Star, WifiOff, Navigation,
+  Mountain, Zap, Map, SlidersHorizontal, Star, WifiOff, Navigation, Lock,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Route, RouteType } from "@/lib/types";
@@ -13,7 +13,7 @@ import { useT } from "@/lib/i18n-context";
 import { formatDuration } from "@/lib/routeLabels";
 import { distanceM } from "@/lib/geo";
 import { routePath } from "@/lib/links";
-import { isPremium, refreshPremium, FREE_ROUTE_LIMIT } from "@/lib/premium";
+import { isPremium, refreshPremium, FREE_ROUTE_LIMIT, CAN_BUY_PREMIUM } from "@/lib/premium";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { PremiumGate } from "@/components/ui/PremiumGate";
 import { useWeather } from "@/hooks/useWeather";
@@ -127,18 +127,22 @@ function matchesFilters(route: Route, f: FilterState): boolean {
 
 const NEARBY_COUNT = 5;
 
-type NearbyRoute = { route: Route; distM: number };
+type NearbyRoute = { route: Route; distM: number; locked: boolean };
 
 /** Routes gesorteerd op afstand tot hun startpunt (eerste lijnpunt, [lat, lng]). */
-function nearbyRoutes(routes: Route[], lat: number, lng: number): NearbyRoute[] {
-  return routes
+function nearbyRoutes(routes: Route[], lockedIds: Set<string>, lat: number, lng: number): NearbyRoute[] {
+  const sorted = routes
     .filter((r) => (r.geometry_points?.length ?? 0) > 1)
     .map((r) => {
       const [sLat, sLng] = r.geometry_points![0];
-      return { route: r, distM: distanceM(lat, lng, sLat, sLng) };
+      return { route: r, distM: distanceM(lat, lng, sLat, sLng), locked: lockedIds.has(r.id) };
     })
-    .sort((a, b) => a.distM - b.distM)
-    .slice(0, NEARBY_COUNT);
+    .sort((a, b) => a.distM - b.distM);
+  const top = sorted.slice(0, NEARBY_COUNT);
+  // Altijd minstens één route die je meteen kunt starten
+  const firstOpen = sorted.find((n) => !n.locked);
+  if (firstOpen && !top.some((n) => !n.locked)) top.push(firstOpen);
+  return top;
 }
 
 /** "350 m" of "2,4 km", per taal */
@@ -327,33 +331,40 @@ function FilterSheet({ open, routes, filters, filteredCount, onClose, onChange }
 function NearbySheet({ items, onClose, onPick }: {
   items: NearbyRoute[] | null;
   onClose: () => void;
-  onPick: (route: Route) => void;
+  onPick: (item: NearbyRoute) => void;
 }) {
   const { t, locale } = useT();
   return (
     <BottomSheet open={items !== null} onClose={onClose} title={t("routes.nearby_title")} showClose>
       <p className="text-body text-ink-2 mb-4">{t("routes.nearby_desc")}</p>
       <ul className="space-y-2">
-        {(items ?? []).map(({ route, distM }) => {
+        {(items ?? []).map((item) => {
+          const { route, distM, locked } = item;
           const type = route.route_type as RouteType | undefined;
           return (
             <li key={route.id}>
               <button
-                onClick={() => onPick(route)}
+                onClick={() => onPick(item)}
                 className="w-full min-h-touch flex items-center gap-3 rounded-2xl bg-surface-3 px-4 py-3 text-left active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary">
+                <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${locked ? "bg-surface-2 text-ink-3" : "bg-primary-subtle text-primary"}`}>
                   {type ? ROUTE_ICON[type] : <Bike size={13} />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-label font-bold text-ink truncate">{route.title}</span>
+                  <span className={`block text-label font-bold truncate ${locked ? "text-ink-2" : "text-ink"}`}>{route.title}</span>
                   <span className="block text-caption text-ink-3">
                     {t("routes.nearby_start_at", { distance: formatMeters(distM, locale) })}
                     {route.distance_km != null && <> · <span className="font-mono">{route.distance_km} km</span></>}
                     {route.duration_minutes != null && <> · {formatDuration(route.duration_minutes, t)}</>}
                   </span>
                 </span>
-                <Navigation size={18} className="flex-shrink-0 text-primary" aria-hidden />
+                {locked ? (
+                  <span className="flex flex-shrink-0 items-center gap-1 text-caption font-semibold text-ink-3">
+                    <Lock size={14} aria-hidden /> {t("routes.nearby_locked")}
+                  </span>
+                ) : (
+                  <Navigation size={18} className="flex-shrink-0 text-primary" aria-hidden />
+                )}
               </button>
             </li>
           );
@@ -398,8 +409,10 @@ export default function RoutesPage() {
 
   const filtered       = routes.filter((r) => matchesFilters(r, filters));
   const secondaryCount = countSecondary(filters);
-  // Zonder pas alleen kiezen uit de vrije routes
-  const startable      = premium ? filtered : filtered.slice(0, FREE_ROUTE_LIMIT);
+  // Zonder pas: de vrije routes, plus (alleen op de website) de rest met een slot.
+  // In de app geen slot of kooproute (zie CAN_BUY_PREMIUM).
+  const startable       = premium || CAN_BUY_PREMIUM ? filtered : filtered.slice(0, FREE_ROUTE_LIMIT);
+  const lockedIds       = new Set(premium ? [] : filtered.slice(FREE_ROUTE_LIMIT).map((r) => r.id));
   const canStartNearest = startable.some((r) => (r.geometry_points?.length ?? 0) > 1);
 
   function startNearest() {
@@ -411,7 +424,7 @@ export default function RoutesPage() {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const list = nearbyRoutes(startable, pos.coords.latitude, pos.coords.longitude);
+        const list = nearbyRoutes(startable, lockedIds, pos.coords.latitude, pos.coords.longitude);
         setLocating(false);
         if (list.length === 0) { toast.error(t("routes.nearest_none")); return; }
         setNearby(list);
@@ -554,7 +567,9 @@ export default function RoutesPage() {
       <NearbySheet
         items={nearby}
         onClose={() => setNearby(null)}
-        onPick={(route) => router.push(`/${locale}/navigate?slug=${route.slug}`)}
+        onPick={({ route, locked }) => router.push(locked
+          ? `/${locale}/premium?pass=day`
+          : `/${locale}/navigate?slug=${route.slug}`)}
       />
 
       <FilterSheet

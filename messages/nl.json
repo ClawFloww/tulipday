@@ -344,6 +344,7 @@
     "nearby_title": "Routes bij jou in de buurt",
     "nearby_desc": "Kies een route. De navigatie brengt je eerst naar het startpunt.",
     "nearby_start_at": "Start op {distance}",
+    "nearby_locked": "Met pas",
     "filters": "Filters",
     "open_filters": "Filters openen",
     "clear_filters": "Wis filters",
