@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voorbeeld: bloeiend veld tijdens navigeren</title>
+<!-- Los voorbeeld, geen onderdeel van de app. Route is echt, bloeistatus en veldvorm zijn verzonnen. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.21.1/dist/maplibre-gl.css">
+<style>
+:root{--primary:#E8102A;--surface:#fff;--line:#E4E3DD;--ink:#1A1A18;--ink2:#5C5C58;--ok:#2D7D46}
+*{box-sizing:border-box}
+body{margin:0;background:#EFEEE8;color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;display:flex;justify-content:center}
+main{position:relative;width:100%;max-width:430px;height:100dvh;max-height:932px;overflow:hidden;background:#FAFAF7}
+#map{position:absolute;inset:0}
+.top{position:absolute;inset:12px 12px auto;background:var(--primary);color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 20px #0003}
+.top svg{flex:none}.top b{display:block;font-size:22px;line-height:1.15}.top span{font-size:15px}
+.sheet{position:absolute;inset:auto 0 0;background:var(--surface);border-radius:22px 22px 0 0;padding:16px 16px 20px;box-shadow:0 -6px 24px #0002}
+.row{display:flex;align-items:center;gap:12px}
+.name{flex:1;min-width:0}.name b{display:block}.name span{font-size:14px;color:var(--ink2)}
+#dist{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--primary)}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;padding:0 12px;cursor:pointer}
+#play{background:var(--primary);border-color:var(--primary);color:#fff;width:92px}
+.seg{margin-top:4px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button[aria-pressed=true]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);color:#C20D23}
+:focus-visible{outline:3px solid #1D6AFF;outline-offset:2px}
+.note{margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.puck{width:24px;height:24px;border-radius:50%;background:#1D6AFF;border:3px solid #fff;box-shadow:0 2px 8px #0006}
+.maplibregl-ctrl-bottom-right{bottom:225px}
+</style>
+</head>
+<body>
+<main>
+  <div id="map"></div>
+  <div class="top">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
+    <div><b id="head">Rechtdoor</b><span id="sub">Volg de route</span></div>
+  </div>
+  <div class="sheet">
+    <div class="row"><div class="name"><b>Stationsweg, Lisse</b><span id="state"></span></div><div id="dist"></div></div>
+    <div class="row"><button id="play">Pauze</button><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Plek langs de route"></div>
+    <div class="seg" id="seg"></div>
+    <p class="note">Voorbeeld, versneld afgespeeld. Bloeistatus en veldvorm zijn verzonnen.</p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.21.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const DATA = {"field":[4.5486667,52.2650556],"route":[[4.554041,52.26096],[4.553766,52.261048],[4.55363,52.261112],[4.553513,52.261187],[4.553386,52.261295],[4.55334,52.261346],[4.552738,52.262015],[4.552623,52.262138],[4.552353,52.262426],[4.552341,52.262439],[4.552096,52.262716],[4.551737,52.263128],[4.551603,52.263264],[4.551573,52.263299],[4.551527,52.263352],[4.551517,52.263389],[4.551509,52.263422],[4.551537,52.263476],[4.551593,52.263515],[4.551417,52.26361],[4.551278,52.263651],[4.551147,52.2637],[4.551136,52.263743],[4.551159,52.263802],[4.551201,52.263856],[4.551298,52.263924],[4.551345,52.263995],[4.551335,52.264072],[4.551289,52.264072],[4.551232,52.264085],[4.551196,52.264093],[4.55114,52.264108],[4.551114,52.264117],[4.551083,52.264129],[4.551076,52.264154],[4.551047,52.264169],[4.551014,52.264176],[4.55098,52.264183],[4.550851,52.264192],[4.550777,52.264272],[4.550698,52.264302],[4.55066,52.264311],[4.550091,52.264354],[4.549925,52.264381],[4.549756,52.264423],[4.549587,52.264482],[4.549353,52.264598],[4.548462,52.265062],[4.547614,52.265507],[4.547565,52.265533],[4.547511,52.265542],[4.547371,52.265607],[4.547288,52.265645],[4.547187,52.265744],[4.547091,52.265801],[4.546675,52.266004],[4.544961,52.266902],[4.5446,52.267096],[4.544349,52.267243],[4.543501,52.26769],[4.543381,52.267752]]};
+const $ = id => document.getElementById(id);
+
+// ── Instellingen om mee te spelen ─────────────────────────────────────────
+const SEE_FROM = 400;  // m: vanaf hier wordt het veld zichtbaar
+const FULL_AT  = 40;   // m: vanaf hier is het volledig zichtbaar
+const FADE_OUT = 160;  // m na het veld: weer vervaagd
+const SPEED    = 22;   // m/s in het voorbeeld (echt fietsen is ± 4)
+// Hoeveel van het veld in bloei staat per status
+const STATUS = { peak:["Volle bloei",1], blooming:["Begint te bloeien",.45], none:["Niet in bloei",0] };
+const COLORS = ["#E8102A","#F6B819","#7C3AED","#F26A1B"];
+
+// ── Rekenen in meters rond het veld ───────────────────────────────────────
+const O = DATA.field, KX = 111320*Math.cos(O[1]*Math.PI/180), KY = 111320;
+const toM = p => [(p[0]-O[0])*KX,(p[1]-O[1])*KY], toLL = p => [O[0]+p[0]/KX,O[1]+p[1]/KY];
+const L = DATA.route.map(toM), cum=[0];
+for (let i=1;i<L.length;i++) cum.push(cum[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));
+const LEN = cum.at(-1);
+const at = d => { d=Math.max(0,Math.min(LEN,d)); let i=1; while(i<L.length-1&&cum[i]<d)i++;
+  const t=(d-cum[i-1])/((cum[i]-cum[i-1])||1); return [L[i-1][0]+(L[i][0]-L[i-1][0])*t,L[i-1][1]+(L[i][1]-L[i-1][1])*t]; };
+let fieldAt=0, best=1e9;
+for (let d=0;d<LEN;d+=2){const p=at(d),q=Math.hypot(...p); if(q<best){best=q;fieldAt=d}}
+
+// ── Bloembedden en tulpen, evenwijdig aan de weg ──────────────────────────
+const a=at(fieldAt-70), b=at(fieldAt+70), n0=Math.hypot(b[0]-a[0],b[1]-a[1]);
+const u=[(b[0]-a[0])/n0,(b[1]-a[1])/n0], c=at(fieldAt);
+let n=[-u[1],u[0]]; if (n[0]*-c[0]+n[1]*-c[1]<0) n=[-n[0],-n[1]];
+const pt=(x,y)=>toLL([c[0]+u[0]*x+n[0]*y,c[1]+u[1]*x+n[1]*y]);
+const poly=(x1,x2,y1,y2)=>({type:"Polygon",coordinates:[[pt(x1,y1),pt(x2,y1),pt(x2,y2),pt(x1,y2),pt(x1,y1)]]});
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const beds=[], tulips=[], HALF=85, NEAR=14, ROWS=15, STEP=6;
+for (let r=0;r<ROWS;r++){
+  const y=NEAR+r*STEP, col=Math.floor(r/4)%COLORS.length;
+  beds.push({type:"Feature",properties:{color:COLORS[col]},geometry:poly(-HALF,HALF,y,y+4.2)});
+  for (let x=-HALF+2+(r%2)*4.5;x<HALF-1;x+=9)
+    tulips.push({type:"Feature",properties:{icon:"tulip-"+col,rank:rnd()*.8},geometry:{type:"Point",coordinates:pt(x+rnd()*2,y+2.1)}});
+}
+const edge=fieldAt-HALF; // afstand telt tot de rand van het veld, niet tot het midden
+const fc=f=>({type:"FeatureCollection",features:f});
+const whole={type:"Feature",properties:{},geometry:poly(-HALF-4,HALF+4,NEAR-4,NEAR+ROWS*STEP+2)};
+
+const tulipSvg=c=>`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="84" viewBox="0 0 24 42"><path d="M12 18V41" stroke="#2D7D46" stroke-width="2.4"/><path d="M12 38C5 36 3 29 4 24c5 2 8 7 8 14ZM12 38c7-2 9-8 8-13-5 2-8 7-8 13Z" fill="#3E9A58"/><path d="M3 4c3 1 4 3 5 4 1-3 2-5 4-7 2 2 3 4 4 7 1-1 2-3 5-4 1 9-1 17-9 17S2 13 3 4Z" fill="${c}"/><path d="M12 1c2 2 3 4 4 7 0 5-1 9-4 13-3-4-4-8-4-13 1-3 2-5 4-7Z" fill="#fff" opacity=".22"/></svg>`;
+const img=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src="data:image/svg+xml,"+encodeURIComponent(s)});
+
+// ── Kaart, met dezelfde kijkhoek als de navigatie ─────────────────────────
+const bearingAt=d=>{const p=at(d-8),q=at(d+14);return Math.atan2(q[0]-p[0],q[1]-p[1])*180/Math.PI};
+const map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/positron",center:DATA.route[0],zoom:17.1,pitch:55,interactive:false,attributionControl:false});
+map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
+const el=document.createElement("div"); el.className="puck";
+const puck=new maplibregl.Marker({element:el,pitchAlignment:"map"}).setLngLat(DATA.route[0]).addTo(map);
+
+const START=Math.max(0,edge-450), END=Math.min(LEN,fieldAt+HALF+150);
+let pos=START, status="peak", ready=false, bearing=bearingAt(pos);
+let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** 0 = onzichtbaar, 1 = volledig; loopt op met de afstand langs de route. */
+function strength(ahead){
+  const t = ahead>=0 ? (SEE_FROM-ahead)/(SEE_FROM-FULL_AT) : 1+(ahead+2*HALF)/FADE_OUT;
+  const x=Math.max(0,Math.min(1,t)); return x*x*(3-2*x);
+}
+
+function draw(){
+  const ahead=edge-pos, [label,bloom]=STATUS[status], k=bloom?strength(ahead):0, m=Math.max(0,Math.round(ahead/10)*10);
+  const diff=((bearingAt(pos)-bearing+540)%360)-180; bearing+=diff*(playing?.08:1);
+  const p=toLL(at(pos)); puck.setLngLat(p);
+  const h=$("map").clientHeight;
+  map.jumpTo({center:p,bearing,pitch:55,zoom:17.1,padding:{top:h*.42,bottom:210,left:0,right:0}});
+  if(ready){
+    map.setPaintProperty("field-glow","line-opacity",k*.35);
+    map.setPaintProperty("field-ground","fill-opacity",k*.9);
+    map.setPaintProperty("field-beds","fill-extrusion-opacity",Math.min(1,k*1.1)*(.35+.65*bloom));
+    map.setPaintProperty("field-beds","fill-extrusion-height",.1+k*.9);
+    // Elke tulp heeft een eigen drempel: het veld loopt vol naarmate je dichterbij komt
+    const grow=Math.max(0,(k-.25)/.75)*bloom;
+    map.setPaintProperty("field-tulips","icon-opacity",["max",0,["min",1,["*",6,["-",grow,["get","rank"]]]]]);
+  }
+  $("state").textContent=label;
+  $("dist").textContent=ahead>15?`${m} m`:ahead>-2*HALF?"Nu naast je":"Voorbij";
+  const call=bloom&&ahead<=200&&ahead>15;
+  $("head").textContent=call?`Over ${m} meter`:bloom&&ahead<=15&&ahead>-2*HALF?"Kijk opzij":"Rechtdoor";
+  $("sub").textContent=call||(bloom&&ahead<=15&&ahead>-2*HALF)?"Bloemenveld Stationsweg, Lisse":"Volg de route";
+  $("pos").value=Math.round((pos-START)/(END-START)*1000);
+  $("play").textContent=playing?"Pauze":pos>=END?"Opnieuw":"Afspelen";
+}
+
+map.on("load",async()=>{
+  for(const l of map.getStyle().layers){
+    if(l.type==="background")map.setPaintProperty(l.id,"background-color","#FAFAF7");
+    else if(l.type==="fill"&&/water/.test(l.id))map.setPaintProperty(l.id,"fill-color","#CFE2EC");
+    else if(l.type==="fill"&&/park|wood|grass|forest/.test(l.id))map.setPaintProperty(l.id,"fill-color","#E2EDD8");
+  }
+  (await Promise.all(COLORS.map(c=>img(tulipSvg(c))))).forEach((im,i)=>map.addImage("tulip-"+i,im,{pixelRatio:2}));
+  map.addSource("whole",{type:"geojson",data:whole});
+  map.addSource("beds",{type:"geojson",data:fc(beds)});
+  map.addSource("tulips",{type:"geojson",data:fc(tulips)});
+  map.addSource("route",{type:"geojson",data:{type:"Feature",properties:{},geometry:{type:"LineString",coordinates:DATA.route}}});
+  map.addLayer({id:"field-glow",type:"line",source:"whole",paint:{"line-color":"#E8102A","line-width":26,"line-blur":24,"line-opacity":0}});
+  map.addLayer({id:"field-ground",type:"fill",source:"whole",paint:{"fill-color":"#BFD9AE","fill-opacity":0}});
+  map.addLayer({id:"field-beds",type:"fill-extrusion",source:"beds",paint:{"fill-extrusion-color":["get","color"],"fill-extrusion-opacity":0,"fill-extrusion-height":.1}});
+  const round={"line-cap":"round","line-join":"round"};
+  map.addLayer({id:"route-case",type:"line",source:"route",layout:round,paint:{"line-color":"#fff","line-width":13}});
+  map.addLayer({id:"route",type:"line",source:"route",layout:round,paint:{"line-color":"#E8102A","line-width":8}});
+  map.addLayer({id:"field-tulips",type:"symbol",source:"tulips",layout:{"icon-image":["get","icon"],"icon-size":.72,"icon-anchor":"bottom","icon-allow-overlap":true,"icon-ignore-placement":true,"symbol-z-order":"viewport-y"},paint:{"icon-opacity":0}});
+  ready=true; draw();
+});
+
+$("seg").innerHTML=Object.entries(STATUS).map(([k,[l]])=>`<button data-k="${k}" aria-pressed="${k===status}">${l}</button>`).join("");
+$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;status=b.dataset.k;for(const x of $("seg").children)x.setAttribute("aria-pressed",x===b);draw()};
+$("play").onclick=()=>{if(!playing&&pos>=END){pos=START;bearing=bearingAt(pos)}playing=!playing;draw()};
+$("pos").oninput=e=>{playing=false;pos=START+e.target.value/1000*(END-START);draw()};
+
+let last=0;
+const tick=now=>{requestAnimationFrame(tick);const dt=last?Math.min(100,now-last)/1000:0;last=now;
+  if(!playing||!ready)return; pos+=SPEED*dt; if(pos>=END){pos=END;playing=false} draw()};
+draw(); requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
