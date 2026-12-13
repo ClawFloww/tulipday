@@ -73,6 +73,18 @@ describe("placeBloomFields", () => {
   });
 });
 
+describe("schaal (auto is verder uitgezoomd)", () => {
+  it("maakt het veld groter met evenveel bedden en tulpen, nog steeds vrij van de route", () => {
+    const [a] = placeBloomFields([field("f", at(30, 500))], north);
+    const [b] = placeBloomFields([field("f", at(30, 500))], north, 1.6);
+    expect(b.radius / a.radius).toBeCloseTo(1.6, 1);
+    expect(b.beds.length).toBe(a.beds.length);
+    expect(b.tulips.length).toBe(a.tulips.length);
+    expect(b.scale).toBe(1.6);
+    for (const c of b.ground) expect(project(north, c)!.offset).toBeGreaterThan(5);
+  });
+});
+
 describe("bloomStrength", () => {
   const [f] = placeBloomFields([field("f", at(30, 500))], north);
 

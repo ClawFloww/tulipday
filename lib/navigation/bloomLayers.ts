@@ -33,7 +33,8 @@ export function addBloomLayers(map: maplibregl.Map, beforeId: string) {
     id: TULIPS_SRC, type: "symbol", source: TULIPS_SRC, minzoom: 14,
     layout: {
       "icon-image": ["get", "icon"],
-      "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 15, 0.2, 17, 0.65, 18, 1],
+      "icon-size": ["interpolate", ["exponential", 2], ["zoom"], 
+        15, ["*", 0.2, ["get", "scale"]], 17, ["*", 0.65, ["get", "scale"]], 18, ["*", 1, ["get", "scale"]]],
       "icon-anchor": "bottom",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
@@ -61,7 +62,7 @@ export function setBloomFields(map: maplibregl.Map, fields: BloomField[]) {
     geometry: { type: "Polygon", coordinates: [b.ring] },
   }))));
   set(TULIPS_SRC, fields.flatMap((f, id) => f.tulips.map((p): GeoJSON.Feature => ({
-    type: "Feature", id, properties: { icon: flowerIconId(p.color), rank: p.rank, density: f.density },
+    type: "Feature", id, properties: { icon: flowerIconId(p.color), rank: p.rank, density: f.density, scale: f.scale },
     geometry: { type: "Point", coordinates: p.point },
   }))));
 }

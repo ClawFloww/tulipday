@@ -21,6 +21,8 @@ export type BloomField = {
   center:  LngLat;
   /** Van het midden tot een hoek, in meters. */
   radius:  number;
+  /** Vergroting van veld en tulpen, zie placeBloomFields. */
+  scale:   number;
   /** Plek langs de hoofdroute waar je het veld passeert. */
   along:   number;
   /** Welk deel van de tulpen te zien is (0–1). */
@@ -59,7 +61,7 @@ function segmentDistance([px, py]: XY, [ax, ay]: XY, [bx, by]: XY): number {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 
-function placeField(field: BloomFieldInput, density: number, line: NavLine): BloomField | null {
+function placeField(field: BloomFieldInput, density: number, line: NavLine, scale: number): BloomField | null {
   const origin: LngLat = [field.lng, field.lat];
   const near = project(line, origin);
   if (!near || near.offset > BLOOM_FIELD_MARGIN_M) return null;
@@ -95,7 +97,9 @@ function placeField(field: BloomFieldInput, density: number, line: NavLine): Blo
     return true;
   });
 
-  for (const [along, depth] of SIZES) {
+  const bedStep = BED_STEP_M * scale, bedWidth = BED_WIDTH_M * scale, tulipStep = TULIP_STEP_M * scale;
+  for (const [baseAlong, baseDepth] of SIZES) {
+    const along = baseAlong * scale, depth = baseDepth * scale;
     const base = Math.max(MIN_GAP_M, near.offset - depth / 2);
     for (const extra of [0, 8, 16, 24]) {
       // Ligt het punt (bijna) op de weg, dan zegt de kant niets en mag de andere ook
@@ -112,19 +116,19 @@ function placeField(field: BloomFieldInput, density: number, line: NavLine): Blo
         const ring = (corners: XY[]) => [...corners, corners[0]].map(toLngLat);
         const beds: BloomField["beds"] = [];
         const tulips: BloomField["tulips"] = [];
-        const rows = Math.floor(depth / BED_STEP_M);
+        const rows = Math.floor(baseDepth / BED_STEP_M);
         for (let r = 0; r < rows; r++) {
-          const y = gap + r * BED_STEP_M + (BED_STEP_M - BED_WIDTH_M) / 2;
+          const y = gap + r * bedStep + (bedStep - bedWidth) / 2;
           const color = Math.floor(r / 2) % BLOOM_COLOR_COUNT;
-          beds.push({ color, ring: ring(rect(-half + 2, half - 2, y, y + BED_WIDTH_M)) });
-          for (let x = -half + 4 + (r % 2) * (TULIP_STEP_M / 2); x < half - 3; x += TULIP_STEP_M) {
+          beds.push({ color, ring: ring(rect(-half + 2 * scale, half - 2 * scale, y, y + bedWidth)) });
+          for (let x = -half + 4 * scale + (r % 2) * (tulipStep / 2); x < half - 3 * scale; x += tulipStep) {
             // Gulden snede: verspreid over het veld en elke keer hetzelfde
             const rank = (tulips.length * 0.618034) % 1;
-            tulips.push({ color, rank, point: toLngLat(at(x, y + BED_WIDTH_M / 2)) });
+            tulips.push({ color, rank, point: toLngLat(at(x, y + bedWidth / 2)) });
           }
         }
         return {
-          id: field.id, name: field.name, along: near.along, density,
+          id: field.id, name: field.name, along: near.along, density, scale,
           center: toLngLat(at(0, gap + depth / 2)),
           radius: Math.hypot(half, depth / 2),
           ground: ring(outline), beds, tulips,
@@ -135,16 +139,19 @@ function placeField(field: BloomFieldInput, density: number, line: NavLine): Blo
   return null; // nergens plek zonder de route te bedekken
 }
 
-/** Veldjes voor alle bloeiende velden langs de route; op dezelfde plek alleen de mooiste. */
-export function placeBloomFields(fields: BloomFieldInput[], line: NavLine): BloomField[] {
+/**
+ * Veldjes voor alle bloeiende velden langs de route; op dezelfde plek alleen de
+ * mooiste. `scale` vergroot veld en tulpen als de kaart verder uitgezoomd is.
+ */
+export function placeBloomFields(fields: BloomFieldInput[], line: NavLine, scale = 1): BloomField[] {
   if (line.coords.length < 2) return [];
   const blooming = fields
     .flatMap((f) => (f.status && DENSITY[f.status] ? [{ ...f, status: f.status }] : []))
     .sort((a, b) => BLOOM_RANK[a.status] - BLOOM_RANK[b.status]);
   const placed: BloomField[] = [];
   for (const f of blooming) {
-    const next = placeField(f, DENSITY[f.status]!, line);
-    if (next && placed.every((p) => distanceM(p.center, next.center) > DUPLICATE_M)) placed.push(next);
+    const next = placeField(f, DENSITY[f.status]!, line, scale);
+    if (next && placed.every((p) => distanceM(p.center, next.center) > DUPLICATE_M * scale)) placed.push(next);
   }
   return placed;
 }

@@ -92,10 +92,11 @@ type Progress = {
 // om een verkeerde afslag aan de richting te herkennen
 // historyAhead: zo ver vooruit langs de route verschijnt een weetje over een plek
 // bloomFrom: vanaf deze afstand wordt een bloeiend veld zichtbaar op de kaart
+// bloomScale: grotere veldjes waar de kaart verder uitgezoomd is
 const MODE = {
-  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150, bloomFrom: 250 },
-  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300, bloomFrom: 400 },
-  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500, bloomFrom: 600 },
+  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150, bloomFrom: 250, bloomScale: 1 },
+  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300, bloomFrom: 400, bloomScale: 1 },
+  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500, bloomFrom: 600, bloomScale: 1.6 },
 } as const;
 
 const ARRIVE_STOP_M    = 60;   // zo dichtbij een stop telt als aangekomen
@@ -286,8 +287,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   // Je eigen melding onderweg telt meteen mee
   const bloomFields = useMemo(() => {
     const reported = new Map(navRoute.stops.flatMap((s) => (bloomLocal[s.id] ? [[s.location_id ?? s.id, bloomLocal[s.id]] as const] : [])));
-    return placeBloomFields(flowerFields.map((f) => ({ ...f, status: reported.get(f.id) ?? f.status })), main);
-  }, [flowerFields, bloomLocal, navRoute.stops, main]);
+    return placeBloomFields(flowerFields.map((f) => ({ ...f, status: reported.get(f.id) ?? f.status })), main, cfg.bloomScale);
+  }, [flowerFields, bloomLocal, navRoute.stops, main, cfg.bloomScale]);
 
   useEffect(() => { historyOpen.current = historyFact !== null; }, [historyFact]);
 
