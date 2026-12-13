@@ -12,8 +12,10 @@ import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLE, MAP_STYLE_SATELLITE, MAP_STYLE_STREETS } from "@/lib/mapStyle";
-import { addRouteLayers, setRouteLines } from "@/lib/mapLayers";
+import { addRouteLayers, routeLayerIds, setRouteLines } from "@/lib/mapLayers";
 import { addMapIcons, CATEGORY_COLOR, categoryIconId, ICON_FINISH } from "@/lib/mapIcons";
+import { bloomStrength, type BloomField } from "@/lib/navigation/bloomFields";
+import { addBloomLayers, setBloomFields, setBloomStrength } from "@/lib/navigation/bloomLayers";
 import { angleDiff, bearingAt, distanceM, pointAt, type LngLat, type NavLine } from "@/lib/navigation/geometry";
 import type { Category } from "@/lib/types";
 
@@ -49,6 +51,7 @@ const MAX_PREDICT_S = 2;    // niet verder vooruit voorspellen dan dit na de laa
 const MAX_FIX_AGE_MS = 1500; // ouder dan dit bij binnenkomst: klok niet te vertrouwen
 const MIN_SPEED     = 0.5;  // langzamer = stilstaan, niet voorspellen
 const HOLD_BACK_M   = 15;   // kleine fout naar achteren: stip wacht in plaats van terug te schuiven
+const BLOOM_STEP  = 0.02;   // kleinere verandering van een veld is niet te zien
 const JUMP_M        = 250;  // grotere sprong langs de lijn: rechtstreeks glijden
 const ROUTES_SRC = "nav-routes";
 const STOPS_SRC  = "nav-stops";
@@ -64,6 +67,10 @@ interface Props {
   stops:         MapStop[];
   activeStopIdx: number;
   visitedStops:  Set<number>;
+  /** Bloeiende velden langs de route; duidelijker naarmate de stip dichterbij is. */
+  bloomFields:   BloomField[];
+  /** Vanaf deze afstand (m) wordt een bloeiend veld zichtbaar. */
+  bloomFrom:     number;
   fix:           PuckFix | null;
   zoom:          number;
   locked:        boolean;
@@ -91,6 +98,7 @@ function stopsGeoJSON(stops: MapStop[], active: number, visited: Set<number>): G
 
 function setupLayers(map: maplibregl.Map) {
   addRouteLayers(map, ROUTES_SRC);
+  addBloomLayers(map, routeLayerIds(ROUTES_SRC).casing);
   map.addSource(STOPS_SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   // Gekleurde cirkel als vangnet zolang de iconen nog laden
   map.addLayer({
@@ -161,19 +169,20 @@ type Target = PuckFix & {
 type Shown = { point: LngLat; along: number | null; line: NavLine | null; bearing: number };
 
 export default function NavigationMap({
-  route, leg, stops, activeStopIdx, visitedStops, fix, zoom, locked, onUserPan, mapStyle, insets,
+  route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, fix, zoom, locked, onUserPan, mapStyle, insets,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef       = useRef<maplibregl.Map | null>(null);
 
   // Laatste props voor de animatielus en voor herstel na een stijlwissel
-  const live = useRef({ route, leg, stops, activeStopIdx, visitedStops, zoom, locked, onUserPan, insets });
-  live.current = { route, leg, stops, activeStopIdx, visitedStops, zoom, locked, onUserPan, insets };
+  const live = useRef({ route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, zoom, locked, onUserPan, insets });
+  live.current = { route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, zoom, locked, onUserPan, insets };
 
   // Laatste fix (doel) en wat er nu getoond wordt
   const target     = useRef<Target | null>(null);
   const shown      = useRef<Shown | null>(null);
   const camZoom    = useRef(zoom);
+  const bloomK     = useRef<number[]>([]); // getoonde sterkte per bloeiend veld
   const freeUntil  = useRef(0); // camera even niet aansturen (tijdens hercentreren)
 
   const pushData = (map: maplibregl.Map) => {
@@ -184,6 +193,11 @@ export default function NavigationMap({
     ]);
     const src = map.getSource(STOPS_SRC) as maplibregl.GeoJSONSource | undefined;
     src?.setData(stopsGeoJSON(p.stops, p.activeStopIdx, p.visitedStops));
+  };
+
+  const pushBloom = (map: maplibregl.Map) => {
+    bloomK.current = []; // de animatielus zet de sterkte opnieuw
+    setBloomFields(map, live.current.bloomFields);
   };
 
   // ── Kaart (één keer) + animatielus ──────────────────────────────────────
@@ -203,6 +217,7 @@ export default function NavigationMap({
     map.on("style.load", () => {
       if (!map.getSource(ROUTES_SRC)) setupLayers(map);
       pushData(map);
+      pushBloom(map);
     });
 
     // Weigert MapTiler (key, domein of quotum), dan de gewone kaart; anders
@@ -284,6 +299,17 @@ export default function NavigationMap({
         puck.accuracy.style.width = puck.accuracy.style.height = `${size}px`;
       }
 
+      // Bloeiende velden: duidelijker naarmate de stip dichterbij komt
+      if (map.getSource(ROUTES_SRC)) {
+        p.bloomFields.forEach((f, i) => {
+          const k = bloomStrength(f, point, p.bloomFrom);
+          const prevK = bloomK.current[i] ?? 0;
+          if (k === prevK || (Math.abs(k - prevK) < BLOOM_STEP && k !== 0 && k !== 1)) return;
+          bloomK.current[i] = k;
+          setBloomStrength(map, i, k);
+        });
+      }
+
       // Camera volgt. Niet wachten op isStyleLoaded(): die is false zolang er
       // tegels laden, en onderweg laden er bijna altijd tegels
       if (p.locked && now > freeUntil.current) {
@@ -344,6 +370,12 @@ export default function NavigationMap({
     if (map?.getSource(ROUTES_SRC)) pushData(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, leg, stops, activeStopIdx, visitedStops]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map?.getSource(ROUTES_SRC)) pushBloom(map);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bloomFields]);
 
   // ── Ruimte voor banner en onderbalk: de stip staat in het onderste deel ─
   useEffect(() => {

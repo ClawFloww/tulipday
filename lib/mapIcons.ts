@@ -38,6 +38,10 @@ export const ICON_ARROW  = "route-arrow";
 export const ICON_START  = "route-start";
 export const ICON_FINISH = "route-finish";
 
+/** Bloemkleuren voor de bloeiende velden op de navigatiekaart. */
+export const FLOWER_COLORS = [MAP_PRIMARY, "#F6B819", "#7C3AED", "#F26A1B"] as const;
+export const flowerIconId = (color: number) => `flower-${color}`;
+
 const PIXEL_RATIO = 2;
 
 /** Rendert een lucide-icoon naar losse SVG-markup. */
@@ -71,6 +75,16 @@ function startSvg(): string {
   </svg>`;
 }
 
+/** Staande tulp met blad, onderkant op de grond. */
+function tulipSvg(color: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="42" viewBox="0 0 24 42">
+    <path d="M12 18V41" stroke="#2D7D46" stroke-width="2.4"/>
+    <path d="M12 38C5 36 3 29 4 24c5 2 8 7 8 14ZM12 38c7-2 9-8 8-13-5 2-8 7-8 13Z" fill="#3E9A58"/>
+    <path d="M3 4c3 1 4 3 5 4 1-3 2-5 4-7 2 2 3 4 4 7 1-1 2-3 5-4 1 9-1 17-9 17S2 13 3 4Z" fill="${color}"/>
+    <path d="M12 1c2 2 3 4 4 7 0 5-1 9-4 13-3-4-4-8-4-13 1-3 2-5 4-7Z" fill="#FFFFFF" opacity="0.22"/>
+  </svg>`;
+}
+
 function svgToImage(svg: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -94,6 +108,7 @@ function loadIcons(): Promise<Map<string, HTMLImageElement>> {
         categoryIconId(c),
         badgeSvg(CATEGORY_COLOR[c], 30, lucideMarkup(CATEGORY_ICON[c], 15), 15),
       ]),
+      ...FLOWER_COLORS.map((color, i): [string, string] => [flowerIconId(i), tulipSvg(color)]),
       [ICON_ARROW, ARROW_SVG],
       [ICON_START, startSvg()],
       [ICON_FINISH, badgeSvg("#1A1A18", 28, lucideMarkup(Flag, 13), 13)],

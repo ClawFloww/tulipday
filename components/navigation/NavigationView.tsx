@@ -23,6 +23,7 @@ import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
+import { BLOOM_FIELD_MARGIN_M, nextBloomField, placeBloomFields, type BloomFieldInput } from "@/lib/navigation/bloomFields";
 import { bearingAt, bearingDeg, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
 import { maneuverKey, nextManeuverIndex, roundDistance, type Maneuver, type ManeuverKind } from "@/lib/navigation/maneuvers";
 import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigation/osrm";
@@ -90,10 +91,11 @@ type Progress = {
 // courseSpeed: vanaf deze snelheid (m/s) is de GPS-koers betrouwbaar genoeg
 // om een verkeerde afslag aan de richting te herkennen
 // historyAhead: zo ver vooruit langs de route verschijnt een weetje over een plek
+// bloomFrom: vanaf deze afstand wordt een bloeiend veld zichtbaar op de kaart
 const MODE = {
-  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150 },
-  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300 },
-  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500 },
+  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150, bloomFrom: 250 },
+  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300, bloomFrom: 400 },
+  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500, bloomFrom: 600 },
 } as const;
 
 const ARRIVE_STOP_M    = 60;   // zo dichtbij een stop telt als aangekomen
@@ -112,6 +114,9 @@ const WEAK_ACCURACY_M  = 50;
 const SIGNAL_LOST_MS   = 15_000;
 // In de auto verschijnt een weetje pas als je (bijna) stilstaat: niet lezen tijdens het rijden
 const CAR_STILL_MPS    = 2;
+// Tussen twee meldingen van bloeiende velden die geen stop zijn: in volle bloei
+// ligt er soms elke paar honderd meter een
+const BLOOM_ALERT_COOLDOWN_MS = 2 * 60_000;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -175,6 +180,7 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const [mapStyle,        setMapStyle]        = useState<MapStyle>("streets");
   const [voiceEnabled,    setVoiceEnabled]    = useState(false);
   const [bloomLocal,      setBloomLocal]      = useState<Record<string, BloomStatus>>({});
+  const [flowerFields,    setFlowerFields]    = useState<BloomFieldInput[]>([]);
   const [historyFact,     setHistoryFact]     = useState<PickedFact | null>(null);
 
   // Refs voor de GPS-callback (die wordt één keer geregistreerd)
@@ -194,6 +200,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const legIds       = useRef(1);
   const alertedStops = useRef(new Set<number>());
   const spoken       = useRef(new Set<string>());
+  const alertedBloom = useRef(new Set<string>());
+  const lastBloomAt  = useRef(-Infinity);
   // Historische weetjes: geladen rond de route; getoond = id's die al voorbij kwamen
   const historyFacts   = useRef<HistoryFact[]>([]);
   const historyShown   = useRef(new Set<string>());
@@ -252,6 +260,35 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       .then(({ data }) => { if (!cancelled && data) historyFacts.current = data as HistoryFact[]; });
     return () => { cancelled = true; };
   }, [main]);
+
+  // ── Bloemenvelden rond de route laden ────────────────────────────────────
+  useEffect(() => {
+    if (main.coords.length === 0) return;
+    const b = lineBounds(main, BLOOM_FIELD_MARGIN_M);
+    let cancelled = false;
+    supabase
+      .from("locations")
+      .select("id, title, latitude, longitude, bloom_status")
+      .eq("is_active", true)
+      .eq("category", "flower_field")
+      .gte("latitude", b.minLat).lte("latitude", b.maxLat)
+      .gte("longitude", b.minLng).lte("longitude", b.maxLng)
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setFlowerFields(data.map((l) => ({
+          id: l.id, name: l.title, lat: l.latitude, lng: l.longitude,
+          status: isBloomStatus(l.bloom_status) ? l.bloom_status : null,
+        })));
+      });
+    return () => { cancelled = true; };
+  }, [main]);
+
+  // Je eigen melding onderweg telt meteen mee
+  const bloomFields = useMemo(() => {
+    const reported = new Map(navRoute.stops.flatMap((s) => (bloomLocal[s.id] ? [[s.location_id ?? s.id, bloomLocal[s.id]] as const] : [])));
+    return placeBloomFields(flowerFields.map((f) => ({ ...f, status: reported.get(f.id) ?? f.status })), main);
+  }, [flowerFields, bloomLocal, navRoute.stops, main]);
+
   useEffect(() => { historyOpen.current = historyFact !== null; }, [historyFact]);
 
   // Stabiel, zodat het kaartje zijn verdwijn-timer niet bij elke GPS-fix herstart
@@ -428,6 +465,22 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
         if (voiceRef.current) speak(msg, locale);
       }
     });
+
+    // Bloeiend veld vóór je dat geen stop is (stops hebben hun eigen melding)
+    if (res.onRoute && Date.now() - lastBloomAt.current > BLOOM_ALERT_COOLDOWN_MS) {
+      const field = nextBloomField(bloomFields, res.along, cfg.approachField, alertedBloom.current);
+      if (field) {
+        alertedBloom.current.add(field.id);
+        if (!navRoute.stops.some((s) => (s.location_id ?? s.id) === field.id)) {
+          lastBloomAt.current = Date.now();
+          tap();
+          const msg = t("navigation.approaching_field", { name: field.name, distance: spokenDistance(field.along - res.along) });
+          toast.info(msg);
+          if (voiceRef.current) speak(msg, locale);
+        }
+      }
+    }
+
     if (nextVisited.size !== visitedRef.current.size) {
       visitedRef.current = nextVisited;
       setVisited(nextVisited);
@@ -643,6 +696,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
           stops={navRoute.stops}
           activeStopIdx={currentStop}
           visitedStops={visited}
+          bloomFields={bloomFields}
+          bloomFrom={cfg.bloomFrom}
           fix={fix}
           zoom={zoom}
           locked={locked}
