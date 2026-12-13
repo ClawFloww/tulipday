@@ -142,7 +142,9 @@
     "public": "公共入场",
     "public_desc": "免费进入并四处参观。",
     "private": "私人土地",
-    "private_desc": "仅限从公共小径观赏——请勿进入。"
+    "private_desc": "仅限从公共小径观赏——请勿进入。",
+    "ticket": "需要门票",
+    "ticket_desc": "可提前在线购买或在入口处购买。"
   },
   "home": {
     "transport_bike": "骑行路线",

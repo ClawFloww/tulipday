@@ -142,7 +142,9 @@
     "public": "Public access",
     "public_desc": "Free to enter and walk around.",
     "private": "Private land",
-    "private_desc": "View only from public paths — do not enter."
+    "private_desc": "View only from public paths — do not enter.",
+    "ticket": "Ticket required",
+    "ticket_desc": "Buy online in advance or at the entrance."
   },
   "home": {
     "transport_bike": "Bike routes",

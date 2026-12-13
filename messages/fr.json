@@ -142,7 +142,9 @@
     "public": "Accès public",
     "public_desc": "Entrée libre et promenade gratuite.",
     "private": "Terrain privé",
-    "private_desc": "Vue uniquement depuis les chemins publics – ne pas entrer."
+    "private_desc": "Vue uniquement depuis les chemins publics – ne pas entrer.",
+    "ticket": "Billet requis",
+    "ticket_desc": "Achetez en ligne à l'avance ou à l'entrée."
   },
   "home": {
     "transport_bike": "Itinéraires à vélo",

@@ -142,7 +142,9 @@
     "public": "Öffentlicher Zugang",
     "public_desc": "Kostenlos betreten und herumgehen.",
     "private": "Privatgelände",
-    "private_desc": "Nur von öffentlichen Wegen aus – nicht betreten."
+    "private_desc": "Nur von öffentlichen Wegen aus – nicht betreten.",
+    "ticket": "Eintritt mit Ticket",
+    "ticket_desc": "Online im Voraus oder an der Kasse kaufen."
   },
   "home": {
     "transport_bike": "Radrouten",

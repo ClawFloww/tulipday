@@ -142,7 +142,9 @@
     "public": "Acceso público",
     "public_desc": "Entrada gratuita y libre circulación.",
     "private": "Terreno privado",
-    "private_desc": "Solo vista desde caminos públicos — no entrar."
+    "private_desc": "Solo vista desde caminos públicos — no entrar.",
+    "ticket": "Se necesita entrada",
+    "ticket_desc": "Cómprala en línea con antelación o en la taquilla."
   },
   "home": {
     "transport_bike": "Rutas en bici",

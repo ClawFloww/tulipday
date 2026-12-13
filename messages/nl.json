@@ -142,7 +142,9 @@
     "public": "Vrije toegang",
     "public_desc": "Vrij te betreden en rond te lopen.",
     "private": "Privéterrein",
-    "private_desc": "Alleen bekijken van openbare paden — niet betreden."
+    "private_desc": "Alleen bekijken van openbare paden — niet betreden.",
+    "ticket": "Toegang met kaartje",
+    "ticket_desc": "Koop vooraf online of aan de kassa."
   },
   "home": {
     "transport_bike": "Fietsroutes",

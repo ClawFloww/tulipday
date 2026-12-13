@@ -226,7 +226,11 @@ export default function LocationDetailPage() {
     public_access:     { label: t("access.public"),   desc: t("access.public_desc")   },
     private_view_only: { label: t("access.private"),  desc: t("access.private_desc")  },
   };
-  const access = location.access_type ? accessMap[location.access_type] : null;
+  // Vrij te betreden, maar met online kaartverkoop en zonder label "gratis": kaartje nodig
+  const needsTicket = location.access_type === "public_access" && !!location.ticket_url && !location.tags?.includes("free");
+  const access = needsTicket
+    ? { label: t("access.ticket"), desc: t("access.ticket_desc") }
+    : location.access_type ? accessMap[location.access_type] : null;
 
   const etiquetteRules = [
     { Icon: Flower2, rule: t("location.etiquette_rule1") },
