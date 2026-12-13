@@ -35,5 +35,5 @@ WHERE slug = '<slug>';
 Altijd vrij te bezoeken of een evenement: `bloemencorso-bollenstreek`, `bloemenmozaieken-de-zilk`, `voorhout-bloemendorp`, `kasteel-leeuwenhorst` (het kasteel bestaat niet meer; landgoed Nieuw Leeuwenhorst is een openbaar wandelgebied).
 
 ## Ook opgevallen
-- In admin verschijnt het veld voor openingstijden alleen bij horeca of als er al tijden staan (`app/admin/page.tsx`). Attracties zonder tijden kun je daar dus niet invullen.
+- Sinds 2026-12-13 verschijnt het veld voor openingstijden in admin ook bij attracties.
 - Migratie `20260425000001_attraction_opening_hours.sql` had al tijden voor o.a. Keukenhof, JUB en LAM, maar die stonden niet in de database.

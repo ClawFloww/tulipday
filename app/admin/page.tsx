@@ -193,7 +193,7 @@ function LocationForm({
       <Field label="Korte beschrijving"><Textarea value={d.short_description} onChange={set("short_description")} rows={2} /></Field>
       <Field label="Volledige beschrijving"><Textarea value={d.full_description} onChange={set("full_description")} rows={4} /></Field>
 
-      {(d.category === "food" || d.opening_hours) && (
+      {(d.category === "food" || d.category === "attraction" || d.opening_hours) && (
         <Field label='Openingstijden (JSON) — bijv. {"mon":["09:00","21:00"],"sun":null}'>
           <Textarea
             value={typeof d.opening_hours === "object" && d.opening_hours !== null
