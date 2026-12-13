@@ -22,6 +22,8 @@ type Props = {
   /** Rond label linksboven, bijv. "In bloei" of "Nieuw" */
   badge:      string | null;
   villageLabel: string | null;
+  /** Afstand vanaf de gebruiker ("2,3 km"), alleen met GPS */
+  distanceLabel?: string | null;
   status?:    LocationPartnerStatus;
   isPartner?: boolean;
   /** Eerste kaart: foto's direct laden */
@@ -37,7 +39,7 @@ function Photo({ src, alt, priority, sizes }: { src: string; alt: string; priori
   );
 }
 
-export function FeaturedCard({ location, photos, badge, villageLabel, status, isPartner = false, priority = false, onClick }: Props) {
+export function FeaturedCard({ location, photos, badge, villageLabel, distanceLabel = null, status, isPartner = false, priority = false, onClick }: Props) {
   const { t } = useT();
   const ref = useRef<HTMLButtonElement>(null);
   usePartnerImpression(ref, location.id, "list");
@@ -93,7 +95,7 @@ export function FeaturedCard({ location, photos, badge, villageLabel, status, is
           {location.bloom_status && <BloomBadge status={location.bloom_status} />}
           {isPartner && <PartnerBadge />}
           <span className="text-caption text-ink-3">
-            {t(`category.${location.category}`)}{villageLabel ? ` · ${villageLabel}` : ""}
+            {t(`category.${location.category}`)}{villageLabel ? ` · ${villageLabel}` : ""}{distanceLabel ? ` · ${distanceLabel}` : ""}
           </span>
         </div>
         {location.image_url && location.image_credit_name && location.image_credit_url && (

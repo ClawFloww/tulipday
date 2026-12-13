@@ -258,6 +258,7 @@ export default function HomePage() {
         photos={photos}
         statuses={statuses}
         listings={listings}
+        coords={coords}
         onOpen={(loc) => router.push(locationPath(locale, loc.slug))}
       />
 

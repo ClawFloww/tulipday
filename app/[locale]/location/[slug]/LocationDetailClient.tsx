@@ -28,6 +28,7 @@ import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { BloomForecastLine } from "@/components/ui/BloomForecastLine";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { GoogleReviews } from "@/components/ui/GoogleReviews";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
@@ -376,6 +377,8 @@ export default function LocationDetailPage() {
         {location.category === "food" && (
           <OpeningHoursCard hours={location.opening_hours} t={t} />
         )}
+
+        <GoogleReviews locationId={location.id} category={location.category} />
 
         {location.crowd_score != null && (
           <div className="bg-surface-2 rounded-2xl border border-line p-4 flex flex-col gap-2">

@@ -10,8 +10,8 @@ export const metadata = {
 // Bij elke wijziging in welke gegevens de app verstuurt: hier én de
 // samenvatting settings.privacy_* in messages/*.json bijwerken.
 
-const UPDATED_EN = "7 December 2026";
-const UPDATED_NL = "7 december 2026";
+const UPDATED_EN = "13 December 2026";
+const UPDATED_NL = "13 december 2026";
 const CONTACT = "hello@tulipday.online";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -138,6 +138,9 @@ export default function PrivacyPage() {
             <Li><strong>OpenFreeMap</strong> and <strong>MapTiler</strong> — map tiles</Li>
             <Li><strong>OpenStreetMap routing (FOSSGIS)</strong> — route calculation</Li>
             <Li><strong>Open-Meteo</strong> — weather forecasts</Li>
+            <Li><strong>Google</strong> (Google Maps) — ratings and reviews of attractions,
+                restaurants and cafés. Our server fetches them by place, without data about you;
+                in the app, reviewers&apos; profile photos load directly from Google</Li>
             <Li><strong>Anthropic</strong> (United States) — recognising flowers with the flower
                 scanner. The photo is only sent for recognition and is not stored by us. To limit
                 use to 10 scans a day we keep the time of each scan, without the photo, for 2 days</Li>
@@ -270,6 +273,9 @@ export default function PrivacyPage() {
             <Li><strong>OpenFreeMap</strong> en <strong>MapTiler</strong> — kaarttegels</Li>
             <Li><strong>OpenStreetMap-routering (FOSSGIS)</strong> — routes berekenen</Li>
             <Li><strong>Open-Meteo</strong> — weersverwachting</Li>
+            <Li><strong>Google</strong> (Google Maps) — beoordelingen en reviews van attracties
+                en horeca. Onze server haalt die per plek op, zonder gegevens over jou; in de app
+                laden profielfoto&apos;s van reviewers rechtstreeks bij Google</Li>
             <Li><strong>Anthropic</strong> (Verenigde Staten) — bloemen herkennen met de
                 bloemenscanner. De foto wordt alleen voor de herkenning verstuurd en niet door ons
                 bewaard. Voor de limiet van 10 scans per dag bewaren we 2 dagen het tijdstip van

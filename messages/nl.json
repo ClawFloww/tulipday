@@ -221,7 +221,9 @@
     "feed_empty": "Hier is nog niets te vinden",
     "feed_empty_hint": "Kies een ander dorp of minder filters.",
     "show_more": "Meer tonen ({count})",
-    "weather_open": "Weer van vandaag, bekijk de verwachting"
+    "weather_open": "Weer van vandaag, bekijk de verwachting",
+    "distance_km": "{km} km",
+    "distance_m": "{m} m"
   },
   "map": {
     "filter_peak": "Volle bloei",
@@ -504,7 +506,7 @@
     "privacy_what_store_body": "je opgeslagen plekken en routes, foto's en bloeimeldingen die je deelt, je seizoenspas en anonieme gebruiksstatistieken. Log je in, dan ook je e-mailadres.",
     "privacy_not_store": "Wat we niet opslaan:",
     "privacy_not_store_body": "je locatiegeschiedenis, advertentie-ID's of gegevens om je in andere apps te volgen. We verkopen geen gegevens.",
-    "privacy_p4": "Je locatie wordt op je toestel gebruikt. Voor routes en het weer gaat je positie, zonder account, naar de routeservice van OpenStreetMap en naar Open-Meteo. Kaarten komen van OpenFreeMap. Foto's voor de bloemenscanner gaan naar Anthropic om de bloem te herkennen en worden niet bewaard. In Mijn bloemen bewaren we per vondst de soort, de datum en eventueel het veld bij je account; de foto blijft op je toestel.",
+    "privacy_p4": "Je locatie wordt op je toestel gebruikt. Voor routes en het weer gaat je positie, zonder account, naar de routeservice van OpenStreetMap en naar Open-Meteo. Kaarten komen van OpenFreeMap. Foto's voor de bloemenscanner gaan naar Anthropic om de bloem te herkennen en worden niet bewaard. In Mijn bloemen bewaren we per vondst de soort, de datum en eventueel het veld bij je account; de foto blijft op je toestel. Bij attracties en horeca tonen we de beoordeling en reviews van Google Maps; die haalt onze server op, zonder gegevens over jou.",
     "privacy_p5": "Ben je ingelogd, dan verwijder je je account en alles wat eraan hangt via Account → Account verwijderen. Anders: mail ons.",
     "etiquette_title": "Veldetiquette",
     "etiquette_intro": "Tulpenvelden zijn het inkomen van een boer — behandel ze met respect.",
@@ -1259,5 +1261,12 @@
     "empty_text": "Zodra partners een aanbieding hebben, vind je die hier.",
     "error_title": "Deals laden lukt niet",
     "error_text": "Controleer je verbinding en probeer het opnieuw."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "source": "Google Maps",
+    "count": "{count} reviews",
+    "score_label": "Beoordeling {score} van 5 op Google Maps, {count} reviews",
+    "all_on_google": "Alle reviews op Google Maps"
   }
 }

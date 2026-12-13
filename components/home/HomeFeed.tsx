@@ -4,6 +4,7 @@
 // "Meer tonen".
 
 import { Flower2, SearchX } from "lucide-react";
+import { distanceKm } from "@/lib/geo";
 import { useT } from "@/lib/i18n-context";
 import { isHighlighted, type PartnerListings } from "@/lib/partnerListings";
 import { isInBloom, isNewLocation, villageOf } from "@/lib/homeFeed";
@@ -31,6 +32,8 @@ type Props = {
   photos:       Map<string, string[]>;
   statuses:     Map<string, LocationPartnerStatus>;
   listings:     PartnerListings;
+  /** GPS-positie van de gebruiker; zonder GPS geen afstand op de kaarten */
+  coords:       { lat: number; lng: number } | null;
   onOpen:       (loc: Location) => void;
 };
 
@@ -45,9 +48,17 @@ function FeedSkeleton() {
 }
 
 export function HomeFeed({
-  items, total, loading, error, onRetry, query, onClearFilters, canShowMore, onShowMore, photos, statuses, listings, onOpen,
+  items, total, loading, error, onRetry, query, onClearFilters, canShowMore, onShowMore, photos, statuses, listings, coords, onOpen,
 }: Props) {
-  const { t } = useT();
+  const { t, locale } = useT();
+
+  const distanceLabel = (loc: Location): string | null => {
+    if (!coords || loc.latitude == null || loc.longitude == null) return null;
+    const km = distanceKm(coords.lat, coords.lng, loc.latitude, loc.longitude);
+    return km < 1
+      ? t("home.distance_m", { m: Math.max(50, Math.round(km * 20) * 50) })
+      : t("home.distance_km", { km: km.toLocaleString(locale, { maximumFractionDigits: km < 10 ? 1 : 0 }) });
+  };
 
   if (error) {
     return (
@@ -89,6 +100,7 @@ export function HomeFeed({
                 photos={photos.get(loc.id) ?? []}
                 badge={badge}
                 villageLabel={village ? villageName(village) : null}
+                distanceLabel={distanceLabel(loc)}
                 status={statuses.get(loc.id)}
                 isPartner={isHighlighted(listings.get(loc.id))}
                 priority={i === 0}

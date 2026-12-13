@@ -221,7 +221,9 @@
     "feed_empty": "Aún no hay nada aquí",
     "feed_empty_hint": "Elige otro pueblo o menos filtros.",
     "show_more": "Ver más ({count})",
-    "weather_open": "El tiempo de hoy, ver la previsión"
+    "weather_open": "El tiempo de hoy, ver la previsión",
+    "distance_km": "{km} km",
+    "distance_m": "{m} m"
   },
   "map": {
     "filter_peak": "Plena floración",
@@ -504,7 +506,7 @@
     "privacy_what_store_body": "tus lugares y rutas guardados, las fotos y avisos de floración que compartes, tu pase de temporada y estadísticas de uso anónimas. Si inicias sesión, también tu correo electrónico.",
     "privacy_not_store": "Lo que no almacenamos:",
     "privacy_not_store_body": "tu historial de ubicaciones, identificadores publicitarios ni datos para seguirte en otras apps. No vendemos ningún dato.",
-    "privacy_p4": "Tu ubicación se usa en tu dispositivo. Para rutas y el tiempo, tu posición se envía, sin tu cuenta, al servicio de rutas de OpenStreetMap y a Open-Meteo. Los mapas son de OpenFreeMap. Las fotos del escáner de flores se envían a Anthropic para reconocer la flor y no se guardan. En Mis flores guardamos en tu cuenta la especie, la fecha y, si se conoce, el campo de cada hallazgo; la foto se queda en tu dispositivo.",
+    "privacy_p4": "Tu ubicación se usa en tu dispositivo. Para rutas y el tiempo, tu posición se envía, sin tu cuenta, al servicio de rutas de OpenStreetMap y a Open-Meteo. Los mapas son de OpenFreeMap. Las fotos del escáner de flores se envían a Anthropic para reconocer la flor y no se guardan. En Mis flores guardamos en tu cuenta la especie, la fecha y, si se conoce, el campo de cada hallazgo; la foto se queda en tu dispositivo. En atracciones y restaurantes mostramos valoraciones y reseñas de Google Maps; nuestro servidor las obtiene sin enviar datos sobre ti.",
     "privacy_p5": "Si has iniciado sesión, puedes eliminar tu cuenta y todo lo vinculado a ella en Cuenta → Eliminar cuenta. Si no, escríbenos.",
     "etiquette_title": "Etiqueta en los campos",
     "etiquette_intro": "Los campos de tulipanes son el sustento de un agricultor — por favor trátelos con respeto.",
@@ -1259,5 +1261,12 @@
     "empty_text": "En cuanto los socios tengan una oferta, la encontrarás aquí.",
     "error_title": "No se pudieron cargar las ofertas",
     "error_text": "Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "reviews": {
+    "title": "Reseñas",
+    "source": "Google Maps",
+    "count": "{count} reseñas",
+    "score_label": "Valoración de {score} sobre 5 en Google Maps, {count} reseñas",
+    "all_on_google": "Todas las reseñas en Google Maps"
   }
 }

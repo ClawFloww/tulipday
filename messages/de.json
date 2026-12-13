@@ -221,7 +221,9 @@
     "feed_empty": "Hier gibt es noch nichts",
     "feed_empty_hint": "Wähle einen anderen Ort oder weniger Filter.",
     "show_more": "Mehr zeigen ({count})",
-    "weather_open": "Wetter heute, Vorhersage ansehen"
+    "weather_open": "Wetter heute, Vorhersage ansehen",
+    "distance_km": "{km} km",
+    "distance_m": "{m} m"
   },
   "map": {
     "filter_peak": "Volle Blüte",
@@ -504,7 +506,7 @@
     "privacy_what_store_body": "deine gespeicherten Orte und Routen, Fotos und Blühmeldungen, die du teilst, deinen Saisonpass und anonyme Nutzungsstatistiken. Wenn du dich anmeldest, auch deine E-Mail-Adresse.",
     "privacy_not_store": "Was wir nicht speichern:",
     "privacy_not_store_body": "deinen Standortverlauf, Werbe-IDs oder Daten, um dich in anderen Apps zu verfolgen. Wir verkaufen keine Daten.",
-    "privacy_p4": "Dein Standort wird auf deinem Gerät verwendet. Für Routen und Wetter wird deine Position ohne dein Konto an den Routing-Dienst von OpenStreetMap und an Open-Meteo gesendet. Die Karten stammen von OpenFreeMap. Fotos für den Blumenscanner gehen zur Erkennung an Anthropic und werden nicht gespeichert. In Meine Blumen speichern wir pro Fund die Art, das Datum und ggf. das Feld in deinem Konto; das Foto bleibt auf deinem Gerät.",
+    "privacy_p4": "Dein Standort wird auf deinem Gerät verwendet. Für Routen und Wetter wird deine Position ohne dein Konto an den Routing-Dienst von OpenStreetMap und an Open-Meteo gesendet. Die Karten stammen von OpenFreeMap. Fotos für den Blumenscanner gehen zur Erkennung an Anthropic und werden nicht gespeichert. In Meine Blumen speichern wir pro Fund die Art, das Datum und ggf. das Feld in deinem Konto; das Foto bleibt auf deinem Gerät. Bei Attraktionen und Gastronomie zeigen wir Bewertungen von Google Maps; unser Server ruft sie ab, ohne Daten über dich zu senden.",
     "privacy_p5": "Wenn du angemeldet bist, löschst du dein Konto und alles, was damit verknüpft ist, über Konto → Konto löschen. Sonst schreib uns eine E-Mail.",
     "etiquette_title": "Feldetikette",
     "etiquette_intro": "Tulpenfelder sind die Lebensgrundlage eines Bauern – bitte behandeln Sie sie mit Respekt.",
@@ -1259,5 +1261,12 @@
     "empty_text": "Sobald Partner ein Angebot haben, findest du es hier.",
     "error_title": "Angebote konnten nicht geladen werden",
     "error_text": "Prüfe deine Verbindung und versuche es erneut."
+  },
+  "reviews": {
+    "title": "Bewertungen",
+    "source": "Google Maps",
+    "count": "{count} Bewertungen",
+    "score_label": "Bewertet mit {score} von 5 auf Google Maps, {count} Bewertungen",
+    "all_on_google": "Alle Bewertungen auf Google Maps"
   }
 }

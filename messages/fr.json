@@ -221,7 +221,9 @@
     "feed_empty": "Rien ici pour l'instant",
     "feed_empty_hint": "Choisis un autre village ou moins de filtres.",
     "show_more": "Voir plus ({count})",
-    "weather_open": "Météo du jour, voir les prévisions"
+    "weather_open": "Météo du jour, voir les prévisions",
+    "distance_km": "{km} km",
+    "distance_m": "{m} m"
   },
   "map": {
     "filter_peak": "Pleine floraison",
@@ -504,7 +506,7 @@
     "privacy_what_store_body": "tes lieux et itinéraires enregistrés, les photos et signalements de floraison que tu partages, ton pass saison et des statistiques d'utilisation anonymes. Si tu te connectes, aussi ton adresse e-mail.",
     "privacy_not_store": "Ce que nous ne stockons pas :",
     "privacy_not_store_body": "ton historique de localisation, tes identifiants publicitaires ou des données pour te suivre dans d'autres apps. Nous ne vendons aucune donnée.",
-    "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap. Les photos du scanner de fleurs sont envoyées à Anthropic pour reconnaître la fleur et ne sont pas conservées. Dans Mes fleurs, nous conservons pour chaque trouvaille l'espèce, la date et éventuellement le champ dans votre compte ; la photo reste sur votre appareil.",
+    "privacy_p4": "Ta position est utilisée sur ton appareil. Pour les itinéraires et la météo, elle est envoyée, sans ton compte, au service d'itinéraires d'OpenStreetMap et à Open-Meteo. Les cartes proviennent d'OpenFreeMap. Les photos du scanner de fleurs sont envoyées à Anthropic pour reconnaître la fleur et ne sont pas conservées. Dans Mes fleurs, nous conservons pour chaque trouvaille l'espèce, la date et éventuellement le champ dans votre compte ; la photo reste sur votre appareil. Pour les attractions et la restauration, nous affichons les notes et avis de Google Maps ; notre serveur les récupère sans transmettre de données te concernant.",
     "privacy_p5": "Si tu es connecté, tu peux supprimer ton compte et tout ce qui y est lié via Compte → Supprimer le compte. Sinon, écris-nous.",
     "etiquette_title": "Étiquette des champs",
     "etiquette_intro": "Les champs de tulipes sont le gagne-pain d'un agriculteur – veuillez les traiter avec respect.",
@@ -1259,5 +1261,12 @@
     "empty_text": "Dès que des partenaires proposent une offre, vous la trouverez ici.",
     "error_title": "Impossible de charger les bons plans",
     "error_text": "Vérifiez votre connexion et réessayez."
+  },
+  "reviews": {
+    "title": "Avis",
+    "source": "Google Maps",
+    "count": "{count} avis",
+    "score_label": "Note de {score} sur 5 sur Google Maps, {count} avis",
+    "all_on_google": "Tous les avis sur Google Maps"
   }
 }

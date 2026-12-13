@@ -39,6 +39,8 @@ export interface Location {
   website_url: string | null;
   // Officiële kaartverkoop (migratie 20261213000000); leeg = geen online tickets
   ticket_url?: string | null;
+  // Google place ID voor reviews (migratie 20261213000003); leeg = opzoeken op naam
+  google_place_id?: string | null;
   is_featured: boolean;
   is_active: boolean;
   created_at: string;
