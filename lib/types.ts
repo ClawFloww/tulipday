@@ -35,6 +35,8 @@ export interface Location {
   image_credit_url?: string | null;
   opening_hours: import("./openingHours").OpeningHours | null;
   website_url: string | null;
+  // Officiële kaartverkoop (migratie 20261213000000); leeg = geen online tickets
+  ticket_url?: string | null;
   is_featured: boolean;
   is_active: boolean;
   created_at: string;

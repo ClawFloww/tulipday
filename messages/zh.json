@@ -278,6 +278,7 @@
   "location": {
     "photo_view": "照片",
     "visit_website": "访问网站",
+    "buy_tickets": "购票",
     "save_failed": "保存失败，请重试。",
     "back": "返回",
     "loading": "加载地点中…",

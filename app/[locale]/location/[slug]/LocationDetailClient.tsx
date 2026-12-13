@@ -7,7 +7,7 @@ import {
   ArrowLeft, MapPin, Star, Heart, Navigation,
   ChevronRight, Camera, Clock, Footprints, ParkingCircle,
   ShieldCheck, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
-  Ban, Car, VolumeX, Trash2, type LucideIcon,
+  Ban, Car, VolumeX, Ticket, Trash2, type LucideIcon,
 } from "lucide-react";
 import { fetchBloomForecasts, type BloomForecast } from "@/lib/bloomForecast";
 import { isBloomSeason } from "@/lib/bloomStatus";
@@ -239,7 +239,7 @@ export default function LocationDetailPage() {
 
   return (
     <div className="min-h-screen bg-surface"
-         style={{ paddingBottom: `calc(var(--nav-height) + env(safe-area-inset-bottom) + ${location.website_url ? ACTION_BAR_HEIGHT_SITE : ACTION_BAR_HEIGHT}px)` }}>
+         style={{ paddingBottom: `calc(var(--nav-height) + env(safe-area-inset-bottom) + ${location.website_url || location.ticket_url ? ACTION_BAR_HEIGHT_SITE : ACTION_BAR_HEIGHT}px)` }}>
 
       {/* Street View begint onder de bovenbalk, zodat onze knoppen niet over die van Google vallen */}
       <div className={`relative overflow-hidden bg-surface-3 ${
@@ -458,22 +458,43 @@ export default function LocationDetailPage() {
 
       {/* Actiebalk — boven de navigatiebalk, niet erachter */}
       <div className="fixed left-0 right-0 bottom-nav z-40 px-4 pt-3 pb-3 nav-glass border-t border-line">
-        {location.website_url && (
-          <a
-            href={location.website_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              track("website_click", { location_id: location.id, category: location.category, source: "detail" });
-              trackPartnerEvent(location.id, "cta_clicked", { cta: "website", source: "detail" });
-            }}
-            className="max-w-lg mx-auto mb-2 w-full flex items-center justify-center gap-2 min-h-touch rounded-xl text-label
-                       bg-surface-3 text-ink-2 active:scale-[0.98] transition-transform duration-fast
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <ExternalLink size={15} aria-hidden />
-            {t("location.visit_website")}
-          </a>
+        {(location.website_url || location.ticket_url) && (
+          <div className="max-w-lg mx-auto mb-2 flex gap-2">
+            {location.website_url && (
+              <a
+                href={location.website_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  track("website_click", { location_id: location.id, category: location.category, source: "detail" });
+                  trackPartnerEvent(location.id, "cta_clicked", { cta: "website", source: "detail" });
+                }}
+                className="flex-1 flex items-center justify-center gap-2 min-h-touch rounded-xl text-label
+                           bg-surface-3 text-ink-2 active:scale-[0.98] transition-transform duration-fast
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <ExternalLink size={15} aria-hidden />
+                {t("location.visit_website")}
+              </a>
+            )}
+            {location.ticket_url && (
+              <a
+                href={location.ticket_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  track("ticket_click", { location_id: location.id, category: location.category, source: "detail" });
+                  trackPartnerEvent(location.id, "cta_clicked", { cta: "reserve", source: "detail" });
+                }}
+                className="flex-1 flex items-center justify-center gap-2 min-h-touch rounded-xl text-label font-bold
+                           bg-primary-subtle text-primary active:scale-[0.98] transition-transform duration-fast
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Ticket size={15} aria-hidden />
+                {t("location.buy_tickets")}
+              </a>
+            )}
+          </div>
         )}
         <div className="flex gap-2 max-w-lg mx-auto">
           <Button size="lg" className="flex-1" icon={<Navigation size={18} />}

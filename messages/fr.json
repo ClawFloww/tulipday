@@ -278,6 +278,7 @@
   "location": {
     "photo_view": "Photo",
     "visit_website": "Visiter le site",
+    "buy_tickets": "Acheter des billets",
     "save_failed": "L'enregistrement a échoué. Réessaie.",
     "back": "Retour",
     "loading": "Chargement du lieu…",

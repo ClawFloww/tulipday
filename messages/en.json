@@ -278,6 +278,7 @@
   "location": {
     "photo_view": "Photo",
     "visit_website": "Visit website",
+    "buy_tickets": "Buy tickets",
     "save_failed": "Couldn't save. Please try again.",
     "back": "Back",
     "loading": "Loading location…",
