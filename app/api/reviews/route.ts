@@ -8,8 +8,10 @@ import { createAdminClient } from "@/lib/supabase-admin";
 // Google staan alleen het bewaren van de place ID toe, dus geen cache hier en
 // niets in Supabase. Er gaan geen gegevens van de gebruiker naar Google.
 //
-// Kosten: elke aanroep is één Place Details (Enterprise + Atmosphere); het
-// opzoeken van de place ID (Text Search, alleen ID's) is gratis.
+// Alleen plekken met een gecontroleerde google_place_id krijgen reviews:
+// automatisch zoeken op naam koppelde o.a. Keukenhof aan een verkeerde plek.
+//
+// Kosten: elke aanroep is één Place Details (Enterprise + Atmosphere).
 
 export const dynamic = "force-dynamic";
 
@@ -36,22 +38,6 @@ function json(req: NextRequest, body: unknown, status = 200): NextResponse {
   return withCors(req, res);
 }
 
-async function findPlaceId(key: string, query: string, lat: number, lng: number): Promise<string | null> {
-  const res = await fetch(`${PLACES}/places:searchText`, {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id" },
-    body: JSON.stringify({
-      textQuery: query,
-      pageSize: 1,
-      locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: 300 } },
-    }),
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { places?: { id?: string }[] };
-  return data.places?.[0]?.id ?? null;
-}
-
 export async function GET(req: NextRequest) {
   const key = process.env.GOOGLE_PLACES_API_KEY;
   if (!key) return json(req, { error: "not_configured" }, 503);
@@ -62,20 +48,16 @@ export async function GET(req: NextRequest) {
 
   const { data: loc } = await createAdminClient()
     .from("locations")
-    .select("title, address, category, latitude, longitude, google_place_id")
+    .select("category, google_place_id")
     .eq("id", id)
     .eq("is_active", true)
     .maybeSingle();
-  if (!loc || !REVIEW_CATEGORIES.includes(loc.category) || loc.latitude == null || loc.longitude == null) {
+  if (!loc?.google_place_id || !REVIEW_CATEGORIES.includes(loc.category)) {
     return json(req, { error: "not_found" }, 404);
   }
 
   try {
-    const query = loc.address ? `${loc.title}, ${loc.address}` : loc.title;
-    const placeId = loc.google_place_id ?? (await findPlaceId(key, query, loc.latitude, loc.longitude));
-    if (!placeId) return json(req, { error: "not_found" }, 404);
-
-    const res = await fetch(`${PLACES}/places/${placeId}?languageCode=${language}`, {
+    const res = await fetch(`${PLACES}/places/${loc.google_place_id}?languageCode=${language}`, {
       cache: "no-store",
       headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "rating,userRatingCount,googleMapsUri,reviews" },
     });
