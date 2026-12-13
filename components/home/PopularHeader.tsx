@@ -20,9 +20,11 @@ type Props = {
   onFiltersChange: (f: FeedFilter[]) => void;
   /** Aantal resultaten met de huidige filters, voor de knop in de sheet */
   resultCount:    number;
+  /** Wist filters én dorpkeuze; ontbreekt als er niets te wissen is */
+  onClear?:       () => void;
 };
 
-export function PopularHeader({ title, villageLabel, onVillageClick, filters, onFiltersChange, resultCount }: Props) {
+export function PopularHeader({ title, villageLabel, onVillageClick, filters, onFiltersChange, resultCount, onClear }: Props) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
 
@@ -72,7 +74,7 @@ export function PopularHeader({ title, villageLabel, onVillageClick, filters, on
           ))}
         </div>
         <div className="flex gap-2 pb-4">
-          <Button variant="secondary" className="flex-1" onClick={() => onFiltersChange([])} disabled={filters.length === 0}>
+          <Button variant="secondary" className="flex-1" onClick={onClear} disabled={!onClear}>
             {t("home.filters_clear")}
           </Button>
           <Button variant="primary" className="flex-1" onClick={() => setOpen(false)}>

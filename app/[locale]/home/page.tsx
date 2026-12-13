@@ -160,6 +160,9 @@ export default function HomePage() {
     setScanOpen(true);
   }
 
+  const clearFilters = filters.length > 0 || village !== null
+    ? () => { setFilters([]); chooseVillage(null); }
+    : undefined;
   const villageLabel = village ? t("home.near_village", { village: villageName(village) }) : t("home.all_villages");
   const title = searchResults
     ? t(searchResults.length === 1 ? "home.search_count" : "home.search_count_plural", { count: searchResults.length, query: debouncedSearch })
@@ -238,6 +241,7 @@ export default function HomePage() {
           filters={filters}
           onFiltersChange={setFilters}
           resultCount={feed.length}
+          onClear={clearFilters}
         />
       )}
 
@@ -248,7 +252,7 @@ export default function HomePage() {
         error={error}
         onRetry={reload}
         query={searchResults ? debouncedSearch : undefined}
-        onClearFilters={filters.length > 0 || village !== null ? () => { setFilters([]); chooseVillage(null); } : undefined}
+        onClearFilters={clearFilters}
         canShowMore={feed.length > shown.length && (premium || shown.length < FREE_LOCATION_LIMIT)}
         onShowMore={() => setVisible((v) => v + PAGE_SIZE)}
         photos={photos}
