@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { track } from "@/lib/analytics";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { BLOOM_RANK } from "@/lib/bloomStatus";
+import { isHiddenOutsideCorso } from "@/lib/corsoData";
 import { useT } from "@/lib/i18n-context";
 import { locationPath } from "@/lib/links";
 import { distanceM } from "@/lib/geo";
@@ -79,7 +80,7 @@ export default function DiscoverPage() {
       if (ids.length === 0) return;
       const { data } = await supabase.from("locations").select("*").eq("is_active", true).in("id", ids);
       if (cancelled || !data) return;
-      setFeatured((data as Location[]).map((loc) => ({ ...loc, distanceKm: distanceKmTo(loc, userPos.current) })));
+      setFeatured((data as Location[]).filter((loc) => !isHiddenOutsideCorso(loc.tags)).map((loc) => ({ ...loc, distanceKm: distanceKmTo(loc, userPos.current) })));
     });
     return () => { cancelled = true; };
   }, []);

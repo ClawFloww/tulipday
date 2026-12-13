@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { fetchBloomForecasts, isBestThisWeek, type BloomForecast } from "@/lib/bloomForecast";
 import { isBloomSeason } from "@/lib/bloomStatus";
+import { isHiddenOutsideCorso } from "@/lib/corsoData";
 import { distanceKm } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { difficultyLabel } from "@/lib/routeLabels";
@@ -500,7 +501,9 @@ export default function MapView() {
       isBloomSeason() ? fetchBloomForecasts() : Promise.resolve(new Map<string, BloomForecast>()),
     ]).then(([{ data, error }, forecasts]) => {
       if (error) setLoadFailed(true);
-      else if (data) setLocations((data as MapLocation[]).map((l) => ({ ...l, forecast: forecasts.get(l.id) })));
+      else if (data) setLocations((data as MapLocation[])
+        .filter((l) => !isHiddenOutsideCorso(l.tags))
+        .map((l) => ({ ...l, forecast: forecasts.get(l.id) })));
     });
     supabase
       .from("routes")

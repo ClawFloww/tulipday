@@ -10,6 +10,7 @@ import { Location, Route, OnboardingPrefs, Category, RouteType } from "@/lib/typ
 import { MAX_RECOMMENDED } from "@/lib/constants";
 import { distanceKm } from "@/lib/geo";
 import { getCachedCoords, setCachedCoords } from "@/lib/geolocation";
+import { isHiddenOutsideCorso } from "@/lib/corsoData";
 
 // ── Interne helpers ───────────────────────────────────────────────────────────
 
@@ -133,7 +134,7 @@ export function useHomeData({ searchQuery }: { searchQuery: string }): UseHomeDa
         return;
       }
 
-      const locs = allLocs ?? [];
+      const locs = (allLocs ?? []).filter((l) => !isHiddenOutsideCorso(l.tags));
 
       // Bouw picks-map op per sectie
       const picksMap: Record<string, string[]> = {};

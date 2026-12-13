@@ -3,6 +3,7 @@
 
 import { isPeakSoon } from "@/lib/bloomForecast";
 import { isBloomSeason } from "@/lib/bloomStatus";
+import { isHiddenOutsideCorso } from "@/lib/corsoData";
 import { isClosedAllDay } from "@/lib/openingHours";
 import type { LocationTag } from "@/lib/types";
 import type { LocationCandidate, Need, PlannerProfile, ScoredLocation, Vibe } from "./types";
@@ -24,10 +25,11 @@ export function isCandidate(loc: LocationCandidate, date: Date = new Date()): bo
 /**
  * Voorjaarsplek om te bezoeken (Keukenhof, Corso, pluktuinen) buiten februari t/m mei.
  * Velden langs de weg blijven: buiten het seizoen laat de route zien waar ze liggen.
+ * Ook plekken met `corso_only` buiten de corso-periode.
  */
 export function isOutOfSeason(loc: LocationCandidate, date: Date = new Date()): boolean {
   if (loc.access_type === "roadside_only") return false;
-  return (loc.tags ?? []).includes("spring_only") && !isBloomSeason(date);
+  return ((loc.tags ?? []).includes("spring_only") && !isBloomSeason(date)) || isHiddenOutsideCorso(loc.tags, date);
 }
 
 /**

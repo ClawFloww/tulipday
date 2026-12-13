@@ -63,6 +63,11 @@ export function isCorsoVisible(now = new Date()): boolean {
   return now >= start && now <= end;
 }
 
+/** Plek met label `corso_only` die nu (buiten de corso-periode) verborgen blijft */
+export function isHiddenOutsideCorso(tags: readonly string[] | null | undefined, now = new Date()): boolean {
+  return (tags ?? []).includes("corso_only") && !isCorsoVisible(now);
+}
+
 export function getCorsoDate(year: number): Date {
   if (KNOWN_DATES[year]) return new Date(KNOWN_DATES[year] + "T00:00:00");
   // Third Saturday of April

@@ -7,7 +7,9 @@ export type LocationTag =
   | "nature" | "culture" | "history" | "photogenic" | "beach"
   | "kids" | "dogs" | "free" | "indoor" | "spring_only" | "iconic"
   // Voor de planner (migratie 20261208000000): speeltuin, honden niet toegestaan, drempelvrij
-  | "playground" | "no_dogs" | "step_free";
+  | "playground" | "no_dogs" | "step_free"
+  // Alleen tijdens de Bloemencorso-periode zichtbaar (migratie 20261213000002)
+  | "corso_only";
 
 export type { OpeningHours } from "./openingHours";
 
