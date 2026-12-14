@@ -24,6 +24,7 @@ import { saveCustomRoute } from "@/lib/customRoutes";
 import { CATEGORY_COLOR, MAP_PRIMARY, addMapIcons } from "@/lib/mapIcons";
 import { addRouteLayers, boundsOf, routeLayerIds, setRouteLines } from "@/lib/mapLayers";
 import { MAP_FONT_BOLD, MAP_STYLE, tintMap } from "@/lib/mapStyle";
+import { unsplashLoader } from "@/lib/unsplash";
 import { LocationSheet } from "@/components/map/LocationSheet";
 import { RouteSheet, type RouteSheetDetail, type SheetRoute } from "@/components/map/RouteSheet";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -380,7 +381,7 @@ function RoutesBrowserPanel({
               >
                 {showThumbs && (
                   <span className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-surface-3">
-                    <Image src={route.cover_image_url ?? "/images/route-fallback.jpg"} alt="" fill sizes="56px" className="object-cover" />
+                    <Image src={route.cover_image_url ?? "/images/route-fallback.jpg"} loader={unsplashLoader(route.cover_image_url ?? "/images/route-fallback.jpg")} alt="" fill sizes="56px" className="object-cover" />
                   </span>
                 )}
                 <span className="min-w-0 flex-1">

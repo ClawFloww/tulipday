@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n-context";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { activityLabel, difficultyLabel, formatDuration } from "@/lib/routeLabels";
 import { TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
+import { unsplashLoader } from "@/lib/unsplash";
 import { Badge } from "@/components/ui/Badge";
 import { BloomBadge } from "@/components/ui/BloomBadge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -88,7 +89,7 @@ function LocationRow({ location, onSelect }: { location: SheetLocation; onSelect
     >
       <div className="relative w-12 h-12 flex-shrink-0 rounded-xl overflow-hidden bg-surface-3">
         {location.image_url ? (
-          <Image src={location.image_url} alt="" fill sizes="48px" className="object-cover" />
+          <Image src={location.image_url} loader={unsplashLoader(location.image_url)} alt="" fill sizes="48px" className="object-cover" />
         ) : (
           <MapPin size={18} className="absolute inset-0 m-auto text-ink-3" aria-hidden />
         )}

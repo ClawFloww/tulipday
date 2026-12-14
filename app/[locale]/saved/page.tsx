@@ -23,6 +23,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import type { Location, Route, RouteType } from "@/lib/types";
+import { unsplashLoader } from "@/lib/unsplash";
 
 type Tab = "locations" | "routes" | "custom";
 
@@ -94,7 +95,7 @@ function SavedRow({ savedId, image, title, children, shareUrl, onDelete, onNavig
       <button type="button" onClick={onNavigate} aria-label={`${t("saved_page.open")}: ${title}`}
               className="flex flex-1 min-w-0 items-center gap-3 text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-surface-3">
-          <Image src={image} alt="" fill sizes="64px" className="object-cover" />
+          <Image src={image} loader={unsplashLoader(image)} alt="" fill sizes="64px" className="object-cover" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-body font-extrabold leading-tight line-clamp-1 text-ink">{title}</h3>
@@ -117,7 +118,7 @@ function LocationRow({ location, savedId, onDelete, onNavigate }: {
   location: Location; savedId: string; onDelete: (id: string) => void; onNavigate: () => void;
 }) {
   const { locale } = useT();
-  const fallback = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=400";
+  const fallback = "/images/route-fallback.jpg";
 
   return (
     <SavedRow savedId={savedId} image={location.image_url ?? fallback} title={location.title}

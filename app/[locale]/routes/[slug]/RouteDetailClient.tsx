@@ -12,6 +12,7 @@ import { locationPath, resolveParam } from "@/lib/links";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { CATEGORY_COLOR } from "@/lib/mapIcons";
 import { isHighlighted, loadPartnerListings } from "@/lib/partnerListings";
+import { unsplashLoader } from "@/lib/unsplash";
 import { RouteInteractiveMap, type MapLocation } from "@/components/map/RouteInteractiveMap";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
@@ -198,6 +199,7 @@ export default function RouteDetailClient() {
         {loc.image_url ? (
           <Image
             src={loc.image_url}
+            loader={unsplashLoader(loc.image_url)}
             alt={loc.title}
             fill
             className="object-cover"
@@ -273,6 +275,7 @@ export default function RouteDetailClient() {
       <div className="relative h-64 sm:h-80 overflow-hidden bg-surface-3">
         <Image
           src={imgError ? fallback : (route.cover_image_url ?? fallback)}
+          loader={unsplashLoader(imgError ? fallback : (route.cover_image_url ?? fallback))}
           alt={route.title}
           fill
           className="object-cover"
@@ -407,6 +410,7 @@ export default function RouteDetailClient() {
               <div className="relative h-36 rounded-xl overflow-hidden mb-4">
                 <Image
                   src={selectedLocation.image_url}
+                  loader={unsplashLoader(selectedLocation.image_url)}
                   alt={selectedLocation.title}
                   fill
                   className="object-cover"

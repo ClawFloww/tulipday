@@ -37,6 +37,7 @@ import LocationPhotoGallery, { PendingPhoto } from "@/components/ui/LocationPhot
 import UnsplashPhotoFeed from "@/components/UnsplashPhotoFeed";
 import type { Location, AccessType, Category } from "@/lib/types";
 import type { DayKey } from "@/lib/openingHours";
+import { unsplashLoader } from "@/lib/unsplash";
 
 const CATEGORY_TONE: Record<Category, "primary" | "info" | "warning" | "neutral" | "success"> = {
   flower_field: "primary",
@@ -215,7 +216,7 @@ export default function LocationDetailPage() {
     ? `https://www.google.com/maps/embed/v1/streetview?key=${mapsKey}&location=${location.latitude},${location.longitude}&fov=90&pitch=10`
     : null;
 
-  const fallback = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=1200";
+  const fallback = "/images/route-fallback.jpg";
   const mainPhoto = location.image_url ?? fallback;
   const displayImage = imgError ? fallback : mainPhoto;
 
@@ -267,6 +268,7 @@ export default function LocationDetailPage() {
           <>
             <Image
               src={displayImage}
+              loader={unsplashLoader(displayImage)}
               alt={location.title}
               fill
               className="object-cover transition-opacity duration-300"

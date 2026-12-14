@@ -5,6 +5,7 @@ import { Route } from "@/lib/types";
 import { Clock, Bike, Car, Footprints, Camera, Users } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { formatDuration } from "@/lib/routeLabels";
+import { unsplashLoader } from "@/lib/unsplash";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
 const ROUTE_ICON: Record<string, React.ReactNode> = {
@@ -28,7 +29,7 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
                  hover:shadow-card-hover hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
     >
       <div className="relative h-[200px] w-full flex-shrink-0 overflow-hidden">
-        <Image src={route.cover_image_url ?? fallback} alt={route.title ?? "Route"} fill className="object-cover" />
+        <Image src={route.cover_image_url ?? fallback} loader={unsplashLoader(route.cover_image_url ?? fallback)} alt={route.title ?? "Route"} fill className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         {type && (
           <div className="absolute bottom-2 left-2">

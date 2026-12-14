@@ -9,6 +9,7 @@ import { PhotoCredit } from "./PhotoCredit";
 import { MapPin, Star } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { usePartnerImpression } from "@/lib/tracking/partnerEvents";
+import { unsplashLoader } from "@/lib/unsplash";
 import type { LocationPartnerStatus } from "@/hooks/useLocationStatuses";
 
 interface LocationCardProps {
@@ -22,7 +23,7 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
   const { t } = useT();
   const cardRef = useRef<HTMLButtonElement>(null);
   usePartnerImpression(cardRef, location.id, "list");
-  const fallback = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=600";
+  const fallback = "/images/route-fallback.jpg";
   // "Leeweg, Noordwijkerhout · veld 3": het veldnummer op een eigen regel, zodat
   // het bij lange straatnamen niet wegvalt achter de afkapping.
   const [titleMain, titleSub] = location.title.split(" · ");
@@ -36,7 +37,7 @@ export function LocationCard({ location, onClick, status }: LocationCardProps) {
                  hover:shadow-card-hover hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
     >
       <div className="relative h-[200px] w-full flex-shrink-0 overflow-hidden">
-        <Image src={location.image_url ?? fallback} alt={location.title} fill className="object-cover" />
+        <Image src={location.image_url ?? fallback} loader={unsplashLoader(location.image_url ?? fallback)} alt={location.title} fill className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
         {location.bloom_status && (
           <div className="absolute bottom-2 left-2">

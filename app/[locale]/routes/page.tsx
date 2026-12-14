@@ -14,6 +14,7 @@ import { formatDuration } from "@/lib/routeLabels";
 import { distanceM } from "@/lib/geo";
 import { routePath } from "@/lib/links";
 import { isPremium, refreshPremium, FREE_ROUTE_LIMIT, CAN_BUY_PREMIUM } from "@/lib/premium";
+import { unsplashLoader } from "@/lib/unsplash";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { PremiumGate } from "@/components/ui/PremiumGate";
 import { useWeather } from "@/hooks/useWeather";
@@ -196,6 +197,7 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
       <div className="relative h-52 overflow-hidden">
         <Image
           src={imgError ? fallback : (route.cover_image_url ?? fallback)}
+          loader={unsplashLoader(imgError ? fallback : (route.cover_image_url ?? fallback))}
           alt={route.title ?? "Route"}
           fill
           className="object-cover"

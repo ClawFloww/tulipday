@@ -32,6 +32,7 @@ import type { RouteLine } from "@/lib/mapLayers";
 import type { TravelMode } from "@/lib/navigation/osrm";
 import type { PauseOption } from "@/lib/planner/pause";
 import type { PlannerProfile, DayPlan, LocationCandidate, RouteVariant, RouteVariantId, Vibe } from "@/lib/planner/types";
+import { unsplashLoader } from "@/lib/unsplash";
 
 // MapLibre alleen in de browser
 const PlanMap = dynamic(() => import("@/components/planner/PlanMap"), {
@@ -441,6 +442,7 @@ export default function PlanResultsPage() {
                 {stop.image_url ? (
                   <Image
                     src={stop.image_url}
+                    loader={unsplashLoader(stop.image_url)}
                     alt={stop.name}
                     width={64}
                     height={64}

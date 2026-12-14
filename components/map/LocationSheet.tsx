@@ -21,13 +21,14 @@ import { PartnerOffer } from "@/components/ui/PartnerOffer";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { BloomForecast } from "@/lib/bloomForecast";
 import type { Location } from "@/lib/types";
+import { unsplashLoader } from "@/lib/unsplash";
 
 export type SheetLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" | "category" |
   "bloom_status" | "address" | "image_url" | "image_credit_name" | "image_credit_url" | "opening_hours"
 >;
 
-const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1490750967868-88df5691cc8c?w=800";
+const FALLBACK_IMAGE = "/images/route-fallback.jpg";
 
 export function LocationSheet({
   location,
@@ -59,6 +60,7 @@ export function LocationSheet({
           <div className="relative w-full h-40 rounded-2xl overflow-hidden bg-surface-3">
             <Image
               src={location.image_url ?? FALLBACK_IMAGE}
+              loader={unsplashLoader(location.image_url ?? FALLBACK_IMAGE)}
               alt={location.title}
               fill
               sizes="(max-width: 480px) 100vw, 480px"

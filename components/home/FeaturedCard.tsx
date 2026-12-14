@@ -14,6 +14,7 @@ import { PartnerBadge } from "@/components/ui/PartnerBadge";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { LocationPartnerStatus } from "@/hooks/useLocationStatuses";
 import type { Location } from "@/lib/types";
+import { unsplashLoader } from "@/lib/unsplash";
 
 type Props = {
   location:   Location;
@@ -34,7 +35,7 @@ type Props = {
 function Photo({ src, alt, priority, sizes }: { src: string; alt: string; priority?: boolean; sizes: string }) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-surface-3">
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+      <Image src={src} loader={unsplashLoader(src)} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
     </div>
   );
 }

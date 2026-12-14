@@ -1,6 +1,24 @@
-// Extra foto's van Unsplash op de locatiepagina, via /api/photos.
+// Unsplash: extra foto's op de locatiepagina (via /api/photos) en het
+// rechtstreeks tonen van opgeslagen Unsplash-foto's.
 
 import { apiUrl } from "@/lib/links";
+import type { ImageLoader } from "next/image";
+
+const loadFromUnsplash: ImageLoader = ({ src, width, quality }) => {
+  const url = new URL(src);
+  url.searchParams.set("w", String(Math.min(width, 1600)));
+  url.searchParams.set("q", String(quality ?? 75));
+  return url.toString();
+};
+
+/**
+ * `loader` voor next/image bij foto's uit de database. Unsplash eist dat hun
+ * foto's van hun eigen server komen (met behoud van `ixid`), dus niet via onze
+ * beeldoptimalisatie. Andere foto's: undefined = de gewone optimalisatie.
+ */
+export function unsplashLoader(src: string | null | undefined): ImageLoader | undefined {
+  return src?.startsWith("https://images.unsplash.com/") ? loadFromUnsplash : undefined;
+}
 
 export interface UnsplashPhoto {
   id: string;

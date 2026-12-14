@@ -16,6 +16,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { PartnerBadge } from "@/components/ui/PartnerBadge";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import type { Location } from "@/lib/types";
+import { unsplashLoader } from "@/lib/unsplash";
 
 export type SwipeLocation = Location & { distanceKm: number | null };
 
@@ -112,6 +113,7 @@ export function SwipeCard({ location, saved, onSwipeRight, onSwipeLeft, onSave, 
           {location.image_url ? (
             <Image
               src={location.image_url}
+              loader={unsplashLoader(location.image_url)}
               alt={location.title}
               fill
               sizes="(max-width: 430px) 100vw, 430px"

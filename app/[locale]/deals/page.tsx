@@ -21,6 +21,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { PartnerBadge } from "@/components/ui/PartnerBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Location } from "@/lib/types";
+import { unsplashLoader } from "@/lib/unsplash";
 
 type DealLocation = Pick<Location, "id" | "slug" | "title" | "category" | "image_url" | "bloom_status" | "opening_hours">;
 type Deal = { location: DealLocation; offer: string };
@@ -89,7 +90,7 @@ export default function DealsPage() {
               <div className="flex gap-3 p-3">
                 <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-surface-3">
                   {location.image_url && (
-                    <Image src={location.image_url} alt="" fill sizes="80px" className="object-cover" />
+                    <Image src={location.image_url} loader={unsplashLoader(location.image_url)} alt="" fill sizes="80px" className="object-cover" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
