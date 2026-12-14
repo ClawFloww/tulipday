@@ -411,7 +411,7 @@ export default function LocationDetailPage() {
           </div>
         )}
 
-        <UnsplashPhotoFeed locationName={`${location.title} bloemen`} />
+        <UnsplashPhotoFeed locationId={location.id} locationName={location.title} />
 
         {location.full_description && (
           <div>

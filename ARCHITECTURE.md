@@ -86,7 +86,7 @@ tulipday/
 | `app/[locale]/discover/page.tsx` | Swipe-kaarten (batch van 20). Gefilterd op bloemstatus, afstand, categorie. | Direct als pagina |
 | `app/[locale]/search/page.tsx` | Zoekpagina: realtime zoeken op naam over locaties en routes (219 regels). | Direct als pagina |
 | `components/SwipeCard.tsx` | Individuele swipe-kaart. Accepteer/afwijzen met drag-gesture. | `discover/page.tsx` |
-| `components/UnsplashPhotoFeed.tsx` | Toont Unsplash stockfoto's als galerij-fallback (89 regels). | Locatiedetail |
+| `components/UnsplashPhotoFeed.tsx` | Toont extra Unsplash-foto's via `/api/photos` (sleutel blijft op de server). Foto's rechtstreeks van Unsplash, met links naar fotograaf en Unsplash (API-regels). | Locatiedetail |
 
 ### Locaties
 
@@ -174,7 +174,7 @@ Supabase DB     ──► supabase client          ──► Alle pagina's (loca
 Supabase RT     ──► useLiveBloomSync         ──► Real-time bloom updates
 Supabase RT     ──► useCorsoPhotos           ──► Live corsofeed
 OSRM API        ──► lib/navigation/osrm      ──► Afslagen in de navigatie
-Unsplash API    ──► lib/unsplash             ──► Stockfoto-fallbacks
+Unsplash API    ──► app/api/photos           ──► Stockfoto-fallbacks
 ```
 
 ### Supabase data flow

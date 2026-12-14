@@ -141,6 +141,8 @@ export default function PrivacyPage() {
             <Li><strong>Google</strong> (Google Maps) — ratings and reviews of attractions,
                 restaurants and cafés. Our server fetches them by place, without data about you;
                 in the app, reviewers&apos; profile photos load directly from Google</Li>
+            <Li><strong>Unsplash</strong> — extra photos on location pages. Our server searches
+                by place, without data about you; the photos load directly from Unsplash</Li>
             <Li><strong>Anthropic</strong> (United States) — recognising flowers with the flower
                 scanner. The photo is only sent for recognition and is not stored by us. To limit
                 use to 10 scans a day we keep the time of each scan, without the photo, for 2 days</Li>
@@ -276,6 +278,9 @@ export default function PrivacyPage() {
             <Li><strong>Google</strong> (Google Maps) — beoordelingen en reviews van attracties
                 en horeca. Onze server haalt die per plek op, zonder gegevens over jou; in de app
                 laden profielfoto&apos;s van reviewers rechtstreeks bij Google</Li>
+            <Li><strong>Unsplash</strong> — extra foto&apos;s op locatiepagina&apos;s. Onze server
+                zoekt per plek, zonder gegevens over jou; de foto&apos;s laden rechtstreeks bij
+                Unsplash</Li>
             <Li><strong>Anthropic</strong> (Verenigde Staten) — bloemen herkennen met de
                 bloemenscanner. De foto wordt alleen voor de herkenning verstuurd en niet door ons
                 bewaard. Voor de limiet van 10 scans per dag bewaren we 2 dagen het tijdstip van
