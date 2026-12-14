@@ -230,7 +230,11 @@ export default function LocationDetailPage() {
   };
   // Vrij te betreden, maar met online kaartverkoop en zonder label "gratis": kaartje nodig
   const needsTicket = location.access_type === "public_access" && !!location.ticket_url && !location.tags?.includes("free");
-  const access = needsTicket
+  // "Vrij te betreden" zegt niets bij een winkel, eetgelegenheid of parkeerplaats
+  const hideAccess = location.category === "bike_rental" || location.category === "food" || location.category === "parking";
+  const access = hideAccess
+    ? null
+    : needsTicket
     ? { label: t("access.ticket"), desc: t("access.ticket_desc") }
     : location.access_type ? accessMap[location.access_type] : null;
 
@@ -352,7 +356,7 @@ export default function LocationDetailPage() {
 
         <PartnerOffer listing={partnerListings.get(location.id)} />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 empty:hidden">
           {location.best_visit_time && (
             <InfoCard icon={<Clock size={15} />} label={t("location.best_time")} value={location.best_visit_time} />
           )}
