@@ -24,7 +24,8 @@ export async function fetchUnsplashPhotos(
   query: string,
   count: number,
 ): Promise<UnsplashPhoto[]> {
-  const key = process.env.NEXT_PUBLIC_UNSPLASH_ACCESS_KEY;
+  // trim: een meegekopieerde regelovergang in de variabele geeft anders een 401
+  const key = process.env.NEXT_PUBLIC_UNSPLASH_ACCESS_KEY?.trim();
   if (!key) return [];
 
   try {
