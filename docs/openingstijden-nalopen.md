@@ -11,14 +11,13 @@ WHERE slug = '<slug>';
 
 `null` = gesloten, ontbrekende dag = onbekend. Sluiten om middernacht: `23:59`.
 
-## Horeca: niets of te oud gevonden
-- [ ] `t-zeepaardje` ('t Zeepaardje, De Grent 16-18): geen website of vermelding als zaak; alleen als stop in een literaire route. Bestaat het nog?
-- [ ] `papa-ito-fusion-gastrobar`: geen tijden op noordwijk.info; papaito.nl stuurt door naar een vreemde site (niet linken!)
-- [ ] `de-koele-costa`: alleen spinach.guide (dagelijks 09:00–20:30); volgens Airbnb alleen april–oktober open
-- [ ] `de-bollenstreek-lunch-more`: alleen vergunningen uit 2025, geen tijden
-- [ ] `de-soete-suikerbol` (Hillegom): eet.nu zegt ma dicht, di–do 17:00–22:00, vr–zo 12:00–22:00, maar zonder datum (laatste review 2019); eigen site is desoete.nl
+## Horeca: nog open
+Op 2026-12-14 zijn zeven zaken (aan)gevuld vanaf hun eigen website (migratie `20261214000002_openingstijden_horeca_aanvulling.sql`). Over:
+- [ ] `de-koele-costa`: geen tijden op dekoelecosta.nl; spinach.guide: do 09:00–19:00, vr–za 09:00–20:30; seizoen onduidelijk
 - [ ] `evi-deli`: eigen site zegt "08:00 tot 16:00" zonder dagen; Wanderlog: di–vr 08–16, za 09–16, zo–ma dicht
-- [ ] `op-eigen-wijze` (Sassenheim): geen werkende website, geen tijden
+- [ ] `op-eigen-wijze` (Sassenheim): opeigenwijze.nl heeft een certificaatfout, geen tijden gevonden
+- [ ] `brasserie-hemels` (Sassenheim): alleen maandag ingevuld (12:00–17:00); eigen site niet te lezen; eet.nu: ma 12:00–16:00, di–za 10:00–16:00, zo dicht
+- [ ] `t-zeepaardje`: nu de wintertijden; in het voorjaar de zomertijden invullen (ma–do vanaf 19:00, vr–za vanaf 10:00, zo vanaf 09:00; zeepaardje.nl/openingstijden)
 - [ ] `dorpshart-lisse-vierkant`: plein met meerdere zaken, geen eigen tijden (categorie horeca klopt eigenlijk niet)
 
 ## Attracties: niets gevonden of vraag over de plek zelf
