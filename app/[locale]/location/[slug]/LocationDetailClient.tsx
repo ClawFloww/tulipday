@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   ArrowLeft, MapPin, Star, Heart, Navigation,
   ChevronRight, Camera, Clock, Footprints, ParkingCircle,
-  ShieldCheck, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
+  ShieldCheck, Bike, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
   Ban, Car, VolumeX, Ticket, Trash2, type LucideIcon,
 } from "lucide-react";
 import { fetchBloomForecasts, type BloomForecast } from "@/lib/bloomForecast";
@@ -329,7 +329,7 @@ export default function LocationDetailPage() {
 
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Badge tone={catTone} icon={<Flower2 size={11} />}>{t(`category.${location.category}`)}</Badge>
+            <Badge tone={catTone} icon={location.category === "bike_rental" ? <Bike size={11} /> : <Flower2 size={11} />}>{t(`category.${location.category}`)}</Badge>
             {isHighlighted(partnerListings.get(location.id)) && <PartnerBadge />}
           </div>
           <h1 className="text-display text-ink mb-1">{location.title}</h1>
