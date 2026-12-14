@@ -31,7 +31,7 @@ export type SheetLocation = Pick<Location,
 
 const FALLBACK_IMAGE = "/images/route-fallback.jpg";
 
-const WEBSITE_CATEGORIES: Location["category"][] = ["food", "attraction", "heritage"];
+const WEBSITE_CATEGORIES: Location["category"][] = ["food", "attraction", "heritage", "bike_rental"];
 
 export function LocationSheet({
   location,
