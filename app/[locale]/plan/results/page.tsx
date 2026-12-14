@@ -471,9 +471,9 @@ export default function PlanResultsPage() {
                   </div>
 
                   {/* Bloei, toegang, drukte, fotoscore */}
-                  <div className="mb-1.5 flex flex-wrap gap-1">
+                  <div className="mb-1.5 flex flex-wrap gap-1 empty:hidden">
                     {isBloomStatus(stop.bloom_status) && <BloomBadge status={stop.bloom_status} />}
-                    {stop.access_type && ACCESS[stop.access_type] && (
+                    {stop.category !== "food" && stop.access_type && ACCESS[stop.access_type] && (
                       <Badge tone={ACCESS[stop.access_type].tone}>{t(ACCESS[stop.access_type].key)}</Badge>
                     )}
                     {stop.crowd_score != null && CROWD[stop.crowd_score - 1] && (
