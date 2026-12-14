@@ -231,7 +231,65 @@ Zie wat er bloeit, plan je dag en fiets of wandel langs de bloemenvelden
 See what is blooming, plan your day and cycle or walk past the flower fields
 ```
 
-**Volledige beschrijving (4000)**: dezelfde tekst als bij App Store Connect hieronder (Nederlands en English).
+**Volledige beschrijving (4000)**: nl (1437) en en (1522). Eigen tekst, zonder gesproken aanwijzingen: de
+Android-app heeft geen spraak (de WebView mist `speechSynthesis`). Verder gelijk aan App Store Connect hierboven;
+wijzig je daar iets, werk het dan ook hier bij.
+
+Nederlands:
+```
+TulipDay is je gids voor de Bollenstreek. Zie welke bloemenvelden nu bloeien, plan in een paar tikken je dag en laat je langs de mooiste velden leiden.
+
+ZIEN WAT ER NU BLOEIT
+Bezoekers en kwekers geven de bloei door: net begonnen, in bloei, op z'n mooist of uitgebloeid. Zo weet je voor vertrek waar het de moeite waard is.
+
+VELDEN ONTDEKKEN
+Veeg door foto's van bloemenvelden en bewaar de plekken die je wilt zien. Op de kaart vind je velden, fotoplekken, horeca en parkeerplaatsen rond Lisse, Hillegom, Sassenheim, Noordwijk, Noordwijkerhout, Voorhout en De Zilk.
+
+JE DAG IN VIJF VRAGEN
+Met wie ga je, hoeveel tijd heb je, loop, fiets of rijd je, waar heb je zin in en in welk tempo? De planner maakt er een route van die in je tijd past.
+
+ROUTES EN NAVIGATIE
+Wandel- en fietsroutes langs de velden, met navigatie in de app: afslagen duidelijk in beeld, een nieuwe route als je een afslag mist en een seintje als je een bloemenveld nadert.
+
+FIETSWEER EN MEER
+Zie hoe het fietsweer vandaag en de komende dagen is, vind een fietsverhuur en volg de Bloemencorso.
+
+DEEL WAT JE ZIET
+Upload je eigen foto's van een veld en meld de bloei, zodat anderen weten wat ze kunnen verwachten.
+
+MET RESPECT VOOR DE VELDEN
+Bloemenvelden zijn het werk van kwekers. TulipDay geeft tips om ze te bekijken zonder schade: blijf op de paden en pluk geen bloemen.
+
+In zes talen: Nederlands, Engels, Duits, Frans, Spaans en Chinees. Je hebt geen account nodig.
+```
+
+English:
+```
+TulipDay is your guide to the Dutch bulb region (Bollenstreek). See which flower fields are blooming right now, plan your day in a few taps and let the app lead you past the most beautiful fields.
+
+SEE WHAT'S BLOOMING NOW
+Visitors and growers report the bloom: just starting, blooming, at its peak or fading. So you know before you leave where it's worth going.
+
+DISCOVER FIELDS
+Swipe through photos of flower fields and save the places you want to see. The map shows fields, photo spots, places to eat and parking around Lisse, Hillegom, Sassenheim, Noordwijk, Noordwijkerhout, Voorhout and De Zilk.
+
+YOUR DAY IN FIVE QUESTIONS
+Who are you going with, how much time do you have, will you walk, cycle or drive, what are you in the mood for and at what pace? The planner turns it into a route that fits your time.
+
+ROUTES AND NAVIGATION
+Walking and cycling routes past the fields, with in-app navigation: clear on-screen turns, a new route when you miss a turn and a heads-up when you approach a flower field.
+
+CYCLING WEATHER AND MORE
+Check the cycling weather for today and the coming days, find a bike rental and follow the Flower Parade (Bloemencorso).
+
+SHARE WHAT YOU SEE
+Upload your own photos of a field and report the bloom, so others know what to expect.
+
+RESPECT THE FIELDS
+Flower fields are the work of growers. TulipDay gives tips for enjoying them without damage: stay on the paths and don't pick the flowers.
+
+Available in six languages: Dutch, English, German, French, Spanish and Chinese. No account needed.
+```
 
 **Afbeeldingen**
 - App-pictogram 512 × 512 PNG: `store-assets/android/icon-512.png`
