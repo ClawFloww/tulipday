@@ -31,6 +31,8 @@ export type SheetLocation = Pick<Location,
 
 const FALLBACK_IMAGE = "/images/route-fallback.jpg";
 
+const WEBSITE_CATEGORIES: Location["category"][] = ["food", "attraction", "heritage"];
+
 export function LocationSheet({
   location,
   forecast,
@@ -91,7 +93,7 @@ export function LocationSheet({
             </p>
           )}
 
-          {location.category === "food" && location.website_url && (
+          {WEBSITE_CATEGORIES.includes(location.category) && location.website_url && (
             <a
               href={location.website_url}
               target="_blank"
