@@ -469,13 +469,14 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
 
     // Bloeiend veld vóór je dat geen stop is (stops hebben hun eigen melding)
     if (res.onRoute && Date.now() - lastBloomAt.current > BLOOM_ALERT_COOLDOWN_MS) {
-      const field = nextBloomField(bloomFields, res.along, cfg.approachField, alertedBloom.current);
-      if (field) {
+      const next = nextBloomField(bloomFields, res.along, cfg.approachField, alertedBloom.current);
+      if (next) {
+        const { field, ahead } = next;
         alertedBloom.current.add(field.id);
         if (!navRoute.stops.some((s) => (s.location_id ?? s.id) === field.id)) {
           lastBloomAt.current = Date.now();
           tap();
-          const msg = t("navigation.approaching_field", { name: field.name, distance: spokenDistance(field.along - res.along) });
+          const msg = t("navigation.approaching_field", { name: field.name, distance: spokenDistance(ahead) });
           toast.info(msg);
           if (voiceRef.current) speak(msg, locale);
         }

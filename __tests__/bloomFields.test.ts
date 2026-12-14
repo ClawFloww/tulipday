@@ -104,13 +104,34 @@ describe("nextBloomField", () => {
   const placed = placeBloomFields([field("een", at(30, 300)), field("twee", at(30, 700))], north);
 
   it("kiest het dichtstbijzijnde veld vóór je binnen de afstand", () => {
-    expect(nextBloomField(placed, 150, 200, new Set())?.id).toBe("een");
+    expect(nextBloomField(placed, 150, 200, new Set())?.field.id).toBe("een");
     expect(nextBloomField(placed, 50, 200, new Set())).toBeNull();
   });
 
   it("slaat gemelde en gepasseerde velden over", () => {
     expect(nextBloomField(placed, 150, 200, new Set(["een"]))).toBeNull();
     expect(nextBloomField(placed, 310, 200, new Set())).toBeNull();
+  });
+
+  describe("route die twee keer langs het veld komt", () => {
+    // Heen op 80 m van het veld, ver weg keren, terug op 20 m
+    const loop = buildLine([at(0, 0), at(0, 1000), at(60, 1000), at(60, 0)]);
+    const twice = placeBloomFields([field("f", at(80, 400))], loop);
+
+    it("meldt het veld al bij de eerste keer", () => {
+      const next = nextBloomField(twice, 250, 200, new Set());
+      expect(next?.field.id).toBe("f");
+      expect(next?.ahead).toBeCloseTo(150, 0);
+    });
+
+    it("meldt het op de terugweg aan wie pas na de eerste keer begon", () => {
+      expect(nextBloomField(twice, 450, 200, new Set())).toBeNull();
+      expect(nextBloomField(twice, 1500, 200, new Set())?.ahead).toBeCloseTo(160, 0);
+    });
+
+    it("meldt het niet nog eens op de terugweg", () => {
+      expect(nextBloomField(twice, 1500, 200, new Set(["f"]))).toBeNull();
+    });
   });
 });
 

@@ -23,8 +23,8 @@ export type BloomField = {
   radius:  number;
   /** Vergroting van veld en tulpen, zie placeBloomFields. */
   scale:   number;
-  /** Plek langs de hoofdroute waar je het veld passeert. */
-  along:   number;
+  /** Plekken langs de hoofdroute waar je het veld passeert, op volgorde. */
+  passes:  number[];
   /** Welk deel van de tulpen te zien is (0–1). */
   density: number;
   /** Gesloten ring van het hele veldje. */
@@ -73,10 +73,17 @@ function placeField(field: BloomFieldInput, density: number, line: NavLine, scal
 
   // Alle stukken route in de buurt, ook een tweede keer langskomen
   const local: [XY, XY][] = [];
+  const visits: { from: number; to: number }[] = []; // aaneengesloten binnen de marge
   for (let i = 1; i < line.coords.length; i++) {
     const a = toXY(line.coords[i - 1]), b = toXY(line.coords[i]);
-    if (segmentDistance([0, 0], a, b) < LOCAL_M) local.push([a, b]);
+    const d = segmentDistance([0, 0], a, b);
+    if (d < LOCAL_M) local.push([a, b]);
+    if (d > BLOOM_FIELD_MARGIN_M) continue;
+    const last = visits[visits.length - 1];
+    if (last?.to === line.cum[i - 1]) last.to = line.cum[i];
+    else visits.push({ from: line.cum[i - 1], to: line.cum[i] });
   }
+  const passes = visits.flatMap((v) => project(line, origin, v.from, v.to)?.along ?? []);
 
   // u = langs de weg, n = van de weg af, richting het veld
   const from = toXY(pointAt(line, near.along - 30)), to = toXY(pointAt(line, near.along + 30));
@@ -128,7 +135,7 @@ function placeField(field: BloomFieldInput, density: number, line: NavLine, scal
           }
         }
         return {
-          id: field.id, name: field.name, along: near.along, density, scale,
+          id: field.id, name: field.name, passes, density, scale,
           center: toLngLat(at(0, gap + depth / 2)),
           radius: Math.hypot(half, depth / 2),
           ground: ring(outline), beds, tulips,
@@ -163,15 +170,19 @@ export function bloomStrength(field: BloomField, pos: LngLat, seeFromM: number):
   return t * t * (3 - 2 * t);
 }
 
-/** Het eerstvolgende bloeiende veld vóór je langs de route, of null. */
+/**
+ * Het eerstvolgende bloeiende veld vóór je langs de route, of null. Komt de
+ * route vaker langs een veld, dan telt de eerste keer die nog voor je ligt.
+ */
 export function nextBloomField(
   fields: BloomField[], along: number, withinM: number, alerted: ReadonlySet<string>,
-): BloomField | null {
-  let best: BloomField | null = null;
-  for (const f of fields) {
-    const ahead = f.along - along;
-    if (ahead <= 0 || ahead > withinM || alerted.has(f.id)) continue;
-    if (!best || f.along < best.along) best = f;
+): { field: BloomField; ahead: number } | null {
+  let best: { field: BloomField; ahead: number } | null = null;
+  for (const field of fields) {
+    if (alerted.has(field.id)) continue;
+    const pass = field.passes.find((p) => p > along);
+    if (pass === undefined || pass - along > withinM) continue;
+    if (!best || pass - along < best.ahead) best = { field, ahead: pass - along };
   }
   return best;
 }
