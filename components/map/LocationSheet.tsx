@@ -6,8 +6,9 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { ChevronRight, MapPin, Navigation } from "lucide-react";
+import { ChevronRight, ExternalLink, MapPin, Navigation } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
+import { track } from "@/lib/analytics";
 import { isCurrentlyOpen } from "@/lib/openingHours";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { isHighlighted, usePartnerListings } from "@/lib/partnerListings";
@@ -25,7 +26,7 @@ import { unsplashLoader } from "@/lib/unsplash";
 
 export type SheetLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" | "category" |
-  "bloom_status" | "address" | "image_url" | "image_credit_name" | "image_credit_url" | "opening_hours"
+  "bloom_status" | "address" | "image_url" | "image_credit_name" | "image_credit_url" | "opening_hours" | "website_url"
 >;
 
 const FALLBACK_IMAGE = "/images/route-fallback.jpg";
@@ -88,6 +89,23 @@ export function LocationSheet({
               <MapPin size={14} className="flex-shrink-0" aria-hidden />
               <span className="truncate">{location.address}</span>
             </p>
+          )}
+
+          {location.category === "food" && location.website_url && (
+            <a
+              href={location.website_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                track("website_click", { location_id: location.id, category: location.category, source: "map" });
+                trackPartnerEvent(location.id, "cta_clicked", { cta: "website", source: "map" });
+              }}
+              className="-my-3 flex min-h-touch items-center gap-1.5 self-start rounded-lg text-label text-primary
+                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <ExternalLink size={14} className="flex-shrink-0" aria-hidden />
+              {t("location.visit_website")}
+            </a>
           )}
 
           <PartnerOffer listing={listing} />

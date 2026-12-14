@@ -78,12 +78,12 @@ const OSRM_BACKENDS: Record<string, string> = {
   driving: "https://routing.openstreetmap.de/routed-car",
 };
 
-const MAP_SELECT = "id,title,slug,latitude,longitude,category,bloom_status,address,image_url,image_credit_name,image_credit_url,access_type,crowd_score,opening_hours,tags";
+const MAP_SELECT = "id,title,slug,latitude,longitude,category,bloom_status,address,image_url,image_credit_name,image_credit_url,access_type,crowd_score,opening_hours,website_url,tags";
 
 type MapLocation = Pick<Location,
   "id" | "title" | "slug" | "latitude" | "longitude" |
   "category" | "bloom_status" | "address" | "image_url" |
-  "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours" | "tags"
+  "image_credit_name" | "image_credit_url" | "access_type" | "crowd_score" | "opening_hours" | "website_url" | "tags"
 > & { forecast?: BloomForecast };
 
 type FilterId = "peak" | "best_week" | "nearby" | "quiet" | "photo" | "family" | "free" | "horeca" | "heritage";
