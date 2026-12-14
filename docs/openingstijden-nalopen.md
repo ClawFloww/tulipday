@@ -16,7 +16,7 @@ Op 2026-12-14 zijn zeven zaken (aan)gevuld vanaf hun eigen website (migratie `20
 - [ ] `de-koele-costa`: geen tijden op dekoelecosta.nl; spinach.guide: do 09:00–19:00, vr–za 09:00–20:30; seizoen onduidelijk
 - [ ] `evi-deli`: eigen site zegt "08:00 tot 16:00" zonder dagen; Wanderlog: di–vr 08–16, za 09–16, zo–ma dicht
 - [ ] `op-eigen-wijze` (Sassenheim): opeigenwijze.nl heeft een certificaatfout, geen tijden gevonden
-- [ ] `brasserie-hemels` (Sassenheim): ingevuld met de tijden van eet.nu (migratie `20261214000003_openingstijden_brasserie_hemels.sql`); die pagina heeft geen datum en de nieuwste review is uit 2021, dus nog bevestigen bij de zaak (0252-222803)
+- [ ] `brasserie-hemels` (Sassenheim): ingevuld met de tijden van eet.nu (migratie `20261214000005_openingstijden_brasserie_hemels.sql`); die pagina heeft geen datum en de nieuwste review is uit 2021, dus nog bevestigen bij de zaak (0252-222803)
 - [ ] `t-zeepaardje`: nu de wintertijden; in het voorjaar de zomertijden invullen (ma–do vanaf 19:00, vr–za vanaf 10:00, zo vanaf 09:00; zeepaardje.nl/openingstijden)
 - [ ] `dorpshart-lisse-vierkant`: plein met meerdere zaken, geen eigen tijden (categorie horeca klopt eigenlijk niet)
 
