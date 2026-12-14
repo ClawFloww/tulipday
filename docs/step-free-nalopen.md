@@ -15,7 +15,6 @@ keukenhof · lam-museum · boulevard-noordwijk · vuurtoren-noordwijk · witte-k
 ## Waarschijnlijk drempelvrij — eerst nalopen
 - [ ] tulip-experience
 - [ ] bloemenmozaieken-de-zilk
-- [ ] reuzenrad-bella-vista (kan een rolstoel in de gondel?)
 - [ ] kinderboerderij-saksenhoeve
 - [ ] kinderboerderij-poelepetaat
 - [ ] kinderboerderij-de-klaprooshof

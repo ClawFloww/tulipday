@@ -23,7 +23,6 @@ Op 2026-12-14 zijn zeven zaken (aan)gevuld vanaf hun eigen website (migratie `20
 ## Attracties: niets gevonden of vraag over de plek zelf
 - [ ] `boerhaave-voorhout`: Herenstraat 57 is café-restaurant Boerhaave (wo–do 15:00–24:00, vr–za 15:00–00:30, zo 15:00–21:30, ma–di alleen feesten; boerhaave-voorhout.nl), geen historische plek. Categorie/label `history` nalopen
 - [ ] `jub-holland`: bollenbedrijf zonder bezoekerstijden (adres aangepast naar Robijnslaan 43). Is het een attractie?
-- [ ] `reuzenrad-bella-vista`: stond er t/m september 2026 (dagelijks 11:00–23:00). Komt het in 2027 terug? Anders deactiveren
 - [ ] `kinderboerderij-de-klaprooshof`: website zonder tijden
 - [ ] `kinderboerderij-poelepetaat`: niet genoemd op kasteelkeukenhof.nl (landgoed dagelijks 08:00–19:30, dierenweide niet te betreden)
 - [ ] `kinderboerderij-saksenhoeve`: niets gevonden; Kidsproof noemt een kinderboerderij in Park Rusthoff, dagelijks 13:30–17:00 (oud)
