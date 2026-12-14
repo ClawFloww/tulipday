@@ -23,7 +23,8 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   heritage:     "#8A5A2B",
 };
 
-const CATEGORY_ICON: Record<Category, LucideIcon> = {
+/** Vast icoon per categorie, ook voor het label op de locatiepagina. */
+export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   flower_field: Flower2,
   photo_spot:   Camera,
   attraction:   Ticket,

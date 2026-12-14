@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   ArrowLeft, MapPin, Star, Heart, Navigation,
   ChevronRight, Camera, Clock, Footprints, ParkingCircle,
-  ShieldCheck, Bike, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
+  ShieldCheck, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
   Ban, Car, VolumeX, Ticket, Trash2, type LucideIcon,
 } from "lucide-react";
 import { fetchBloomForecasts, type BloomForecast } from "@/lib/bloomForecast";
@@ -15,6 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { flowerLabels } from "@/lib/routeLabels";
 import { publicUrl, resolveParam } from "@/lib/links";
+import { CATEGORY_ICON } from "@/lib/mapIcons";
 import { isCurrentlyOpen, getWeekSchedule } from "@/lib/openingHours";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { track } from "@/lib/analytics";
@@ -221,6 +222,7 @@ export default function LocationDetailPage() {
   const displayImage = imgError ? fallback : mainPhoto;
 
   const catTone = CATEGORY_TONE[location.category] ?? "neutral";
+  const CategoryIcon = CATEGORY_ICON[location.category] ?? MapPin;
   const crowdIdx = Math.min((location.crowd_score ?? 1) - 1, 4);
 
   const accessMap: Record<AccessType, { label: string; desc: string }> = {
@@ -329,7 +331,7 @@ export default function LocationDetailPage() {
 
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Badge tone={catTone} icon={location.category === "bike_rental" ? <Bike size={11} /> : <Flower2 size={11} />}>{t(`category.${location.category}`)}</Badge>
+            <Badge tone={catTone} icon={<CategoryIcon size={11} />}>{t(`category.${location.category}`)}</Badge>
             {isHighlighted(partnerListings.get(location.id)) && <PartnerBadge />}
           </div>
           <h1 className="text-display text-ink mb-1">{location.title}</h1>
