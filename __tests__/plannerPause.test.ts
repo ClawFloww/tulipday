@@ -96,6 +96,8 @@ describe("suggestPause", () => {
     const voorjaar = place(52.258, 4.523, ["kids", "spring_only"]);
     expect(suggestPause(plan(), [voorjaar], new Date("2026-12-09T10:00:00"))).toBeNull();
     expect(suggestPause(plan(), [voorjaar], new Date("2026-04-15T10:00:00"))).not.toBeNull();
+    const eenDag = place(52.258, 4.523, ["kids", "spring_only", "single_day"]);
+    expect(suggestPause(plan(), [eenDag], new Date("2026-04-15T10:00:00"))).toBeNull();
     const geenHonden = place(52.258, 4.523, ["kids", "no_dogs"]);
     expect(suggestPause(plan({ needs: ["kids", "dog"] }), [geenHonden])).toBeNull();
   });

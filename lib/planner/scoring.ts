@@ -25,9 +25,11 @@ export function isCandidate(loc: LocationCandidate, date: Date = new Date()): bo
 /**
  * Voorjaarsplek om te bezoeken (Keukenhof, Corso, pluktuinen) buiten februari t/m mei.
  * Velden langs de weg blijven: buiten het seizoen laat de route zien waar ze liggen.
- * Ook plekken met `corso_only` buiten de corso-periode.
+ * Ook plekken met `corso_only` buiten de corso-periode, en `single_day` (één dag per
+ * jaar, datum niet bekend in de app) altijd.
  */
 export function isOutOfSeason(loc: LocationCandidate, date: Date = new Date()): boolean {
+  if ((loc.tags ?? []).includes("single_day")) return true;
   if (loc.access_type === "roadside_only") return false;
   return ((loc.tags ?? []).includes("spring_only") && !isBloomSeason(date)) || isHiddenOutsideCorso(loc.tags, date);
 }

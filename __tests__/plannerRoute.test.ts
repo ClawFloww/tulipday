@@ -220,6 +220,11 @@ describe("isCandidate", () => {
     expect(isCandidate(keukenhof, new Date(2026, 5, 1))).toBe(false); // juni
   });
 
+  it("laat een plek die maar één dag per jaar open is altijd weg", () => {
+    const pluktuindag = loc("flower_field", 52.25, 4.55, { access_type: "public_access", tags: ["spring_only", "single_day"] });
+    expect(isCandidate(pluktuindag, new Date(2026, 3, 15))).toBe(false); // april
+  });
+
   it("houdt velden langs de weg ook buiten het seizoen", () => {
     const veld = loc("flower_field", 52.25, 4.55, { access_type: "roadside_only", tags: ["spring_only"] });
     expect(isCandidate(veld, monday)).toBe(true);

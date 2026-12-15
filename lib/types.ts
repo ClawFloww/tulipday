@@ -11,7 +11,9 @@ export type LocationTag =
   // Alleen tijdens de Bloemencorso-periode zichtbaar (migratie 20261213000002)
   | "corso_only"
   // Pluktuin: zelf bloemen plukken mag (migratie 20261215000000)
-  | "pick_garden";
+  | "pick_garden"
+  // Maar één dag per jaar iets te doen; niet in de dagplanner (migratie 20261215000004)
+  | "single_day";
 
 export type { OpeningHours } from "./openingHours";
 
