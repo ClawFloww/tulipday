@@ -24,7 +24,7 @@ keukenhof · lam-museum · boulevard-noordwijk · vuurtoren-noordwijk · witte-k
 - [ ] museum-de-zwarte-tulp
 
 ## Twijfel of waarschijnlijk niet
-ruine-van-teylingen · kasteel-leeuwenhorst · sint-bartholomeuskerk-voorhout · voorhout-bloemendorp · boerhaave-voorhout · hogeveense-molen · windmolen-de-zwaan · the-tulip-barn · keukenhofbos · pluktuin-lisse-centrum · pluktuin-noordwijkerhout · de-tulperij
+ruine-van-teylingen · kasteel-leeuwenhorst · sint-bartholomeuskerk-voorhout · voorhout-bloemendorp · boerhaave-voorhout · hogeveense-molen · windmolen-de-zwaan · the-tulip-barn · keukenhofbos · pluktuin-lisse-centrum · de-tulperij
 
 ## Horeca
 Op Huis ter Duin na heeft geen enkele horecazaak het label. Routes met de chip **Buggy / rolstoel** krijgen daardoor nauwelijks een eetstop. Je kunt de horeca nalopen, of de planner horeca zonder label laten toestaan met een melding. Dat tweede is een ontwerpkeuze die nog open staat.
