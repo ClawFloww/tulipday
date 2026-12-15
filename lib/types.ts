@@ -9,7 +9,9 @@ export type LocationTag =
   // Voor de planner (migratie 20261208000000): speeltuin, honden niet toegestaan, drempelvrij
   | "playground" | "no_dogs" | "step_free"
   // Alleen tijdens de Bloemencorso-periode zichtbaar (migratie 20261213000002)
-  | "corso_only";
+  | "corso_only"
+  // Pluktuin: zelf bloemen plukken mag (migratie 20261215000000)
+  | "pick_garden";
 
 export type { OpeningHours } from "./openingHours";
 

@@ -240,8 +240,10 @@ export default function LocationDetailPage() {
     ? { label: t("access.ticket"), desc: t("access.ticket_desc") }
     : location.access_type ? accessMap[location.access_type] : null;
 
+  // In een pluktuin mag je juist plukken: dan geen regel "Pluk nooit bloemen"
+  const canPick = location.tags?.includes("pick_garden") ?? false;
   const etiquetteRules = [
-    { Icon: Flower2, rule: t("location.etiquette_rule1") },
+    ...(canPick ? [] : [{ Icon: Flower2, rule: t("location.etiquette_rule1") }]),
     { Icon: Ban,     rule: t("location.etiquette_rule2") },
     { Icon: Car,     rule: t("location.etiquette_rule3") },
     { Icon: Camera,  rule: t("location.etiquette_rule4") },

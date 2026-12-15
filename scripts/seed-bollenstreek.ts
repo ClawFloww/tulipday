@@ -96,7 +96,7 @@ const locations = [
     latitude: 52.2176, longitude: 4.5026,
     address: "Oude Herenweg 16B, Voorhout",
     short_description: "Familiebollenbedrijf met showtuin en pluktuin, 4,6/5 op GetYourGuide.",
-    full_description: "De Tulperij is een familiebedrijf in de vierde generatie. Bezokers kunnen door de kleurrijke showtuinen wandelen en eigen tulpen plukken. Kinderen leren hoe bollen worden geplant, gekweekt en geoogst. Het bedrijf ligt midden in de productievelden langs de Oude Herenweg in Voorhout.",
+    full_description: "De Tulperij is een familiebedrijf in de vierde generatie. Bezoekers kunnen door de kleurrijke showtuinen wandelen en eigen tulpen plukken. Kinderen leren hoe bollen worden geplant, gekweekt en geoogst. Het bedrijf ligt midden in de productievelden langs de Oude Herenweg in Voorhout.",
     bloom_status: "peak",
     photo_score: 4,
     crowd_score: 2,
