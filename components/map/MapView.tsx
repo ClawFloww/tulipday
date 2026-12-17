@@ -16,7 +16,7 @@ import { isBloomSeason } from "@/lib/bloomStatus";
 import { isHiddenOutsideCorso } from "@/lib/corsoData";
 import { distanceKm } from "@/lib/geo";
 import { isCurrentlyOpen } from "@/lib/openingHours";
-import { difficultyLabel } from "@/lib/routeLabels";
+import { difficultyLabel, formatDistance } from "@/lib/routeLabels";
 import { useT } from "@/lib/i18n-context";
 import { tap } from "@/lib/haptics";
 import { locationPath, routePath } from "@/lib/links";
@@ -123,11 +123,6 @@ function fmtDuration(sec: number, t: (k: string, p?: Record<string, string | num
   return t("navigation.duration_hm", { h: Math.floor(min / 60), m: min % 60 });
 }
 
-function fmtDistance(m: number): string {
-  if (m < 1000) return `${Math.round(m)} m`;
-  return `${(m / 1000).toFixed(1)} km`;
-}
-
 async function fetchOSRM(
   profile: "foot" | "cycling" | "driving",
   coords: [number, number][],
@@ -228,7 +223,7 @@ function RoutesPanel({
   onSave: () => void;
   onStart: () => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   return (
     <div className="absolute bottom-above-nav left-3 right-3 z-30 overflow-hidden rounded-3xl border border-line bg-surface-2 shadow-sheet animate-slide-up">
       <div className="flex justify-center pt-2.5 pb-1">
@@ -276,7 +271,7 @@ function RoutesPanel({
                   {r ? (
                     <span className="font-mono text-label text-ink">
                       {fmtDuration(r.duration, t)}
-                      <span className="ml-1.5 text-caption text-ink-3">{fmtDistance(r.distance)}</span>
+                      <span className="ml-1.5 text-caption text-ink-3">{formatDistance(r.distance, locale)}</span>
                     </span>
                   ) : (
                     <span className="text-caption text-ink-3">—</span>
@@ -735,11 +730,11 @@ export default function MapView() {
   // ── Save drawn route ──
   const openSaveSheet = useCallback(() => {
     const d = new Date();
-    const label = d.toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+    const label = d.toLocaleDateString(locale, { day: "numeric", month: "short" });
     setSaveName(`${t("map.my_route")} · ${label}`);
     setSaveConfirmed(false);
     setShowSaveSheet(true);
-  }, [t]);
+  }, [t, locale]);
 
   const confirmSave = useCallback(() => {
     if (!routeResult || !saveName.trim()) return;
