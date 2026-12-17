@@ -10,31 +10,7 @@ function getServiceClient() {
   );
 }
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const stopId = searchParams.get("stop_id");
-
-  const sb = getServiceClient();
-  let query = sb
-    .from("corso_photos")
-    .select("*")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  if (stopId) query = query.eq("stop_id", stopId);
-
-  const { data, error } = await query;
-  if (error) return withCors(req, NextResponse.json({ error: error.message }, { status: 500 }));
-  return withCors(req, NextResponse.json(data ?? []));
-}
-
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-
   let body: Record<string, unknown>;
   try { body = await req.json(); }
   catch { return withCors(req, NextResponse.json({ error: "Invalid JSON" }, { status: 400 })); }
@@ -64,13 +40,15 @@ export async function POST(req: NextRequest) {
       stop_naam:   text(stop_naam, 60),
       lat:         num(lat),
       lng:         num(lng),
-      uploader_ip: ip,
       status:      "pending",
     })
-    .select()
+    .select("id, status")
     .single();
 
-  if (error) return withCors(req, NextResponse.json({ error: error.message }, { status: 500 }));
+  if (error) {
+    console.error("[corso] foto opslaan mislukt:", error.message);
+    return withCors(req, NextResponse.json({ error: "Save failed" }, { status: 500 }));
+  }
   return withCors(req, NextResponse.json(data, { status: 201 }));
 }
 

@@ -17,7 +17,6 @@ interface CorsoPhoto {
   lat: number | null;
   lng: number | null;
   status: "pending" | "approved" | "rejected";
-  uploader_ip: string | null;
 }
 
 function timeAgo(iso: string) {
@@ -148,7 +147,6 @@ export default function CorsoAdminPage() {
               <div className="flex items-center gap-3 text-xs text-gray-400 mb-2">
                 <span className="flex items-center gap-1"><MapPin size={11} /> {photo.stop_naam}</span>
                 <span className="flex items-center gap-1"><Clock size={11} /> {timeAgo(photo.created_at)}</span>
-                {photo.uploader_ip && <span className="font-mono">{photo.uploader_ip}</span>}
               </div>
 
               {photo.caption && (

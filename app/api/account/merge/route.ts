@@ -24,7 +24,10 @@ export async function POST(req: NextRequest) {
   const { error } = await sb.rpc("merge_anonymous_user", { p_from: anon.id, p_to: user.id });
   if (error) return withCors(req, NextResponse.json({ error: error.message }, { status: 500 }));
 
-  await sb.auth.admin.deleteUser(anon.id);
+  // De gegevens zijn al overgezet; een mislukte opruiming mag het inloggen niet breken
+  const { error: deleteError } = await sb.auth.admin.deleteUser(anon.id);
+  if (deleteError) console.error("[account/merge] anoniem account verwijderen mislukt:", deleteError.message);
+
   return withCors(req, NextResponse.json({ merged: true }));
 }
 

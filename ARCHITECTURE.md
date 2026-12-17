@@ -37,7 +37,7 @@ tulipday/
 │   │   ├── actions.ts          # Next.js server actions voor database CRUD
 │   │   └── photo-actions.ts    # Fotomodernisering server actions
 │   └── api/                    # Next.js API routes
-│       ├── corso/photos/       # Corso foto upload + ophalen
+│       ├── corso/photos/       # Corso foto upload
 │       ├── premium/checkout/   # Stripe checkout sessie aanmaken
 │       ├── premium/webhook/    # Stripe webhook verwerking
 │       └── push/               # Web Push registratie + versturen

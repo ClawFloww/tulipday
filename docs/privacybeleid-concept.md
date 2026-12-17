@@ -40,7 +40,6 @@ Contact over privacy: hello@tulipday.online.
 | **Opgeslagen plekken en routes** | Je favorieten tonen, ook op andere apparaten | Uitvoering van de overeenkomst |
 | **Seizoenspas-gegevens**: wat je kocht, wanneer, het bedrag en een transactiecode van de betaaldienst | Je premium-functies activeren, terugbetalingen verwerken, boekhouding | Uitvoering van de overeenkomst; wettelijke verplichting (fiscale bewaarplicht) |
 | **Foto's en bijschriften die je uploadt**, met de locatie waarbij je ze plaatst | Tonen aan andere gebruikers na controle; bloeistatus bijhouden | Toestemming (je vinkt dit aan bij uploaden) |
-| **IP-adres bij foto's voor het Bloemencorso** | Misbruik en spam voorkomen | Gerechtvaardigd belang |
 | **Gebruiksstatistieken**: welke schermen en functies worden gebruikt, gekoppeld aan een willekeurige sessiecode (geen naam of e-mail), plus anonieme statistieken via Vercel Analytics en Speed Insights (zonder cookies) | De app verbeteren en fouten opsporen | Gerechtvaardigd belang |
 | **Pushmeldingen** (als je ze aanzet): een technisch adres van je toestel en je taal | Je bloei-meldingen sturen | Toestemming |
 | **Je locatie** (als je dat toestaat) | Velden in de buurt, routes, navigatie en het weer op jouw plek tonen | Toestemming (via de toestemmingsvraag van je telefoon of browser) |
@@ -94,7 +93,6 @@ TulipDay gebruikt **geen tracking- of advertentiecookies**. We bewaren wel funct
 | Anonieme accounts die niet meer gebruikt worden | ⚠️ 12 maanden na laatste gebruik |
 | Aankoopgegevens seizoenspas | 7 jaar (fiscale bewaarplicht) |
 | Foto's en bijschriften | Tot je om verwijdering vraagt, of uiterlijk 2 jaar na uploaden |
-| IP-adressen bij corso-foto's | ⚠️ 3 maanden |
 | Bloeistatus-meldingen | 7 dagen |
 | Gebruiksstatistieken (sessiecode) | ⚠️ 13 maanden |
 | Pushmelding-registratie | Tot je meldingen uitzet of je account verwijdert |
