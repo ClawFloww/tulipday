@@ -559,7 +559,7 @@ export default function PlanResultsPage() {
       {/* Knoppen boven de navigatiebalk */}
       <div className="fixed inset-x-0 bottom-nav z-40 border-t border-line bg-surface px-5 py-3">
         <div className="mx-auto flex max-w-[430px] gap-3">
-          <Button variant="secondary" size="lg" onClick={adjust}>
+          <Button variant="secondary" size="lg" className="shrink-0" onClick={adjust}>
             {t("plan_results.adjust")}
           </Button>
           <Button size="lg" fullWidth onClick={startRoute} icon={<Play size={16} className="fill-current" aria-hidden />}>
