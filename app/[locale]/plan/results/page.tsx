@@ -18,6 +18,7 @@ import { fetchOsrmRoute } from "@/lib/navigation/osrm";
 import { isCandidate, isOffSeason, meetsNeeds, scoreLocation } from "@/lib/planner/scoring";
 import { buildRouteVariants } from "@/lib/planner/routeOptimizer";
 import { insertPause, suggestPause } from "@/lib/planner/pause";
+import { formatDuration } from "@/lib/routeLabels";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { PLANNER_PROFILE_KEY, PLANNER_RESULT_KEY } from "@/lib/planner/types";
 import { Badge } from "@/components/ui/Badge";
@@ -379,11 +380,11 @@ export default function PlanResultsPage() {
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-3">
           <span className="flex items-center gap-1">
             <TravelIcon transport={plan.profile.transport} />
-            {t("plan_results.summary_travel", { min: travelTotal })}
+            {t("plan_results.summary_travel", { time: formatDuration(travelTotal, t) })}
           </span>
           <span className="flex items-center gap-1">
             <MapPin size={12} aria-hidden />
-            {t("plan_results.summary_visit", { min: visitTotal })}
+            {t("plan_results.summary_visit", { time: formatDuration(visitTotal, t) })}
           </span>
           {plan.distanceKm > 0 && (
             <span className="flex items-center gap-1">

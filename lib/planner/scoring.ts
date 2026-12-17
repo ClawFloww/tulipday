@@ -200,11 +200,14 @@ function buildReasons(
   if (hits.includes("fotografie"))  reasons.push("reason_photo");
   if (hits.includes("bloemen") && !bareField) reasons.push("reason_flowers");
   if (hits.includes("natuur"))      reasons.push("reason_nature");
-  if (hits.includes("cultuur"))     reasons.push("reason_culture");
+  // Kinderplek zonder cultuurlabel (kinderboerderij, reuzenrad): wel een stop bij "cultuur", maar geen bezienswaardigheid
+  const tags = loc.tags ?? [];
+  const kidsOnly = tags.includes("kids") && !tags.some((tag) => tag === "culture" || tag === "history" || tag === "iconic");
+  if (hits.includes("cultuur") && !kidsOnly) reasons.push("reason_culture");
   if (hits.includes("eten"))        reasons.push("reason_food");
 
   // Groep
-  const kids = (loc.tags ?? []).includes("kids") || cat === "flower_field";
+  const kids = tags.includes("kids") || cat === "flower_field";
   if (profile.group === "family" && kids && !bareField) reasons.push("reason_kids");
   if (profile.group === "couple"  && cat === "photo_spot")  reasons.push("reason_romantic");
 

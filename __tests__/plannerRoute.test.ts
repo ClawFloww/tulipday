@@ -363,6 +363,15 @@ describe("locatielabels", () => {
     expect(museum.reasons).not.toContain("reason_kids");
   });
 
+  it("noemt een kinderboerderij geen culturele bezienswaardigheid", () => {
+    const fam = profile({ group: "family" });
+    const reasons = (tags: LocationCandidate["tags"]) => scoreLocation(loc("attraction", 52.2, 4.5, { tags }), fam).reasons;
+    expect(reasons(["kids", "free"])).toEqual(["reason_kids"]);
+    expect(reasons(["kids", "history"])).toContain("reason_culture");
+    expect(reasons(["kids", "iconic"])).toContain("reason_culture");
+    expect(reasons([])).toContain("reason_culture");
+  });
+
   it("laat een must-see zwaarder wegen", () => {
     const gewoon = scoreLocation(loc("attraction", 52.2, 4.5, { photo_score: 3 }), profile({}));
     const iconic = scoreLocation(loc("attraction", 52.2, 4.5, { photo_score: 3, tags: ["iconic"] }), profile({}));
