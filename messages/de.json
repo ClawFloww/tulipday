@@ -670,6 +670,8 @@
     "after_that_label": "Danach",
     "continue_label": "Weiter",
     "recenter": "Zentrieren",
+    "compass_enable": "Karte mitdrehen",
+    "compass_denied": "Kein Zugriff auf den Kompass. Die Karte dreht sich mit der Route.",
     "voice_on": "Sprache an",
     "voice_off": "Sprache aus",
     "minute_short": "Min.",

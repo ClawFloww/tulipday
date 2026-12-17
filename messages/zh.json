@@ -670,6 +670,8 @@
     "after_that_label": "随后",
     "continue_label": "继续",
     "recenter": "重新居中",
+    "compass_enable": "地图随手机旋转",
+    "compass_denied": "无法使用指南针，地图将随路线方向旋转。",
     "voice_on": "语音开启",
     "voice_off": "语音关闭",
     "minute_short": "分钟",

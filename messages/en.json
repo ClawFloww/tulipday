@@ -670,6 +670,8 @@
     "after_that_label": "Then",
     "continue_label": "Continue",
     "recenter": "Re-centre",
+    "compass_enable": "Rotate map with phone",
+    "compass_denied": "No access to the compass. The map turns with the route.",
     "voice_on": "Voice on",
     "voice_off": "Voice off",
     "minute_short": "min",

@@ -13,18 +13,19 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUp, ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, CornerUpLeft, CornerUpRight,
-  RotateCcw, RefreshCw, Navigation, Flag, Flower2, Layers, Locate, LocateOff, Volume2, VolumeX, SignalLow,
+  RotateCcw, RefreshCw, Navigation, Compass, Flag, Flower2, Layers, Locate, LocateOff, Volume2, VolumeX, SignalLow,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n-context";
 import { flushNow, track } from "@/lib/analytics";
+import { requestCompass, watchCompass } from "@/lib/compass";
 import { setNavigationActivity } from "@/lib/nativeGeolocation";
 import { trackPartnerEvent } from "@/lib/tracking/partnerEvents";
 import { BLOOM_STATUSES, BLOOM_TONE, isBloomSeason, isBloomStatus, reportBloom } from "@/lib/bloomStatus";
 import { tap, success as hapticSuccess } from "@/lib/haptics";
 import { speak, cancelSpeech, getVoiceEnabled, setVoiceEnabled as persistVoiceEnabled, isVoiceSupported } from "@/lib/speech";
 import { BLOOM_FIELD_MARGIN_M, nextBloomField, placeBloomFields, type BloomFieldInput } from "@/lib/navigation/bloomFields";
-import { bearingAt, bearingDeg, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
+import { angleDiff, bearingAt, bearingDeg, distanceM, pointAt, project, type LngLat, type NavLine } from "@/lib/navigation/geometry";
 import { maneuverKey, nextManeuverIndex, roundDistance, type Maneuver, type ManeuverKind } from "@/lib/navigation/maneuvers";
 import { fetchOsrmRoute, type RoutedLine, type TravelMode } from "@/lib/navigation/osrm";
 import { initialTrackState, trackFix, OFF_ROUTE_M, POOR_ACCURACY_M, type TrackState } from "@/lib/navigation/tracker";
@@ -92,11 +93,12 @@ type Progress = {
 // om een verkeerde afslag aan de richting te herkennen
 // historyAhead: zo ver vooruit langs de route verschijnt een weetje over een plek
 // bloomFrom: vanaf deze afstand wordt een bloeiend veld zichtbaar op de kaart
+// lookAhead: zoveel meter vooruit langs de route bepaalt hoe de kaart draait in bochten
 // bloomScale: grotere veldjes waar de kaart verder uitgezoomd is
 const MODE = {
-  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150, bloomFrom: 250, bloomScale: 1 },
-  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300, bloomFrom: 400, bloomScale: 1 },
-  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500, bloomFrom: 600, bloomScale: 1.6 },
+  walk: { speed: 1.3,  zoom: 17.6, far: 100, near: 20, approachField: 150, courseSpeed: 0.8, historyAhead: 150, lookAhead: 8,  bloomFrom: 250, bloomScale: 1 },
+  bike: { speed: 4.2,  zoom: 17.1, far: 200, near: 40, approachField: 200, courseSpeed: 2,   historyAhead: 300, lookAhead: 12, bloomFrom: 400, bloomScale: 1 },
+  car:  { speed: 10,   zoom: 16.2, far: 500, near: 80, approachField: 400, courseSpeed: 3,   historyAhead: 500, lookAhead: 25, bloomFrom: 600, bloomScale: 1.6 },
 } as const;
 
 const ARRIVE_STOP_M    = 60;   // zo dichtbij een stop telt als aangekomen
@@ -106,6 +108,10 @@ const REJOIN_AHEAD_M   = 40;   // terugleiden naar iets vóór je, niet naar ach
 const REJOIN_SEARCH_M  = 1500; // zo ver vooruit langs de route zoeken naar het terugkeerpunt
 const REROUTE_COOLDOWN = 4_000;  // tussen twee herberekeningen
 const REROUTE_RETRY    = 12_000; // na een mislukte herberekening (geen toast-regen)
+// Zoveel graden anders dan de route, zoveel fixes op rij: je rijdt de andere
+// kant op en de kaart volgt je rijrichting in plaats van de lijn
+const AGAINST_DEG      = 100;
+const AGAINST_FIXES    = 2;
 const COURSE_FROM_FIXES_M = 8;   // koers uit twee fixes als het toestel er geen geeft
 // Gesproken afslag minstens zoveel seconden vooruit (fix-vertraging + uitspreken);
 // bij hoge snelheid schuiven de afstanden uit MODE daarmee op
@@ -173,6 +179,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const [finished,   setFinished]   = useState(false);
   const [gpsStatus,  setGpsStatus]  = useState<"waiting" | "active" | "lost" | "denied" | "unsupported">("waiting");
   const [locked,     setLocked]     = useState(true);
+  // Safari vraagt pas na een tik toestemming voor het kompas
+  const [compassState, setCompassState] = useState<"off" | "ask" | "on">("off");
 
   const [sheetExpanded,   setSheetExpanded]   = useState(false);
   const [showBloom,       setShowBloom]       = useState(false);
@@ -194,6 +202,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   const aliveRef     = useRef(false);   // scherm gemount (StrictMode mount/unmount/mount)
   const progressRef  = useRef<Progress | null>(null);
   const lastBearing  = useRef(0);
+  const againstCount = useRef(0);
+  const compass      = useRef<number | null>(null);
   const prevFix      = useRef<{ pos: LngLat; t: number } | null>(null);
   const lastFixAt    = useRef(0);
   const rerouting    = useRef(false);
@@ -246,6 +256,29 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   }, []);
 
   useEffect(() => { progressRef.current = progress; }, [progress]);
+
+  // ── Kompas: de kaart draait mee met de telefoon (niet in de auto) ───────
+  useEffect(() => {
+    if (navRoute.mode === "car") return;
+    let cancelled = false;
+    requestCompass().then((r) => {
+      if (!cancelled) setCompassState(r === "granted" ? "on" : r === "prompt" ? "ask" : "off");
+    });
+    return () => { cancelled = true; };
+  }, [navRoute.mode]);
+
+  useEffect(() => {
+    if (compassState !== "on" || finished) return;
+    const stop = watchCompass((heading) => { compass.current = heading; });
+    return () => { stop(); compass.current = null; };
+  }, [compassState, finished]);
+
+  async function enableCompass() {
+    tap();
+    const granted = await requestCompass() === "granted";
+    setCompassState(granted ? "on" : "off");
+    if (!granted) toast.info(t("navigation.compass_denied"));
+  }
 
   // ── Historische weetjes rond de route laden ──────────────────────────────
   useEffect(() => {
@@ -382,6 +415,19 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
   useEffect(() => { voiceRef.current = voiceEnabled; }, [voiceEnabled]);
   const handlerRef = useRef<(pos: GeolocationPosition) => void>(() => undefined);
 
+  /** Kaartrichting bij een fix: de lijn, of je rijrichting als je ernaast of ertegenin rijdt. */
+  function headingFor(line: NavLine, along: number, onRoute: boolean, course: number | null) {
+    const lineBearing = bearingAt(line, along, cfg.lookAhead);
+    const opposite = onRoute && course !== null && Math.abs(angleDiff(lineBearing, course)) > AGAINST_DEG;
+    // Zonder koers (stilstand) blijft het zoals het was
+    if (opposite) againstCount.current += 1;
+    else if (course !== null || !onRoute) againstCount.current = 0;
+    const against = onRoute && againstCount.current >= AGAINST_FIXES;
+    const bearing = onRoute && !against ? lineBearing : course ?? lastBearing.current;
+    lastBearing.current = bearing;
+    return { bearing, against, course };
+  }
+
   handlerRef.current = (geo: GeolocationPosition) => {
     if (finishedRef.current) return;
     const pos: LngLat = [geo.coords.longitude, geo.coords.latitude];
@@ -420,9 +466,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
       } else if (legRes) {
         legTrack.current = legRes.state;
         if (legRes.offRoute) reroute(pos, currentLeg, course);
-        const bearing = legRes.onRoute ? bearingAt(currentLeg.line, legRes.along) : course ?? lastBearing.current;
-        lastBearing.current = bearing;
-        setFix({ point: legRes.onRoute ? legRes.point : pos, bearing, accuracy: acc, speed: spd, along: legRes.onRoute ? legRes.along : null, onLeg: true, time: geo.timestamp });
+        const direction = headingFor(currentLeg.line, legRes.along, legRes.onRoute, course);
+        setFix({ point: legRes.onRoute ? legRes.point : pos, ...direction, accuracy: acc, speed: spd, along: legRes.onRoute ? legRes.along : null, onLeg: true, time: geo.timestamp });
         setProgress({ onLeg: true, along: legRes.along, mainAlong: currentLeg.joinAlong, offset: legRes.offset, rerouting: rerouting.current });
         checkHistory(pos, acc, spd, null, Date.now());
         return;
@@ -435,9 +480,8 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
     mainTrack.current = res.state;
     if (res.offRoute) reroute(pos, null, course);
 
-    const bearing = res.onRoute ? bearingAt(main, res.along) : course ?? lastBearing.current;
-    lastBearing.current = bearing;
-    setFix({ point: res.onRoute ? res.point : pos, bearing, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false, time: geo.timestamp });
+    const direction = headingFor(main, res.along, res.onRoute, course);
+    setFix({ point: res.onRoute ? res.point : pos, ...direction, accuracy: acc, speed: spd, along: res.onRoute ? res.along : null, onLeg: false, time: geo.timestamp });
     setProgress({ onLeg: false, along: res.along, mainAlong: res.along, offset: res.offset, rerouting: rerouting.current });
     checkHistory(pos, acc, spd, res.onRoute ? { line: main, along: res.along } : null, Date.now());
 
@@ -701,6 +745,9 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
           bloomFields={bloomFields}
           bloomFrom={cfg.bloomFrom}
           fix={fix}
+          compass={compass}
+          mode={navRoute.mode}
+          lookAhead={cfg.lookAhead}
           zoom={zoom}
           locked={locked}
           onUserPan={() => setLocked(false)}
@@ -775,6 +822,11 @@ export default function NavigationView({ navRoute, locale }: { navRoute: NavRout
         {!locked && fix && (
           <Button className="pointer-events-auto shadow-lg" icon={<Navigation size={16} aria-hidden />} onClick={() => { tap(); setLocked(true); }}>
             {t("navigation.recenter")}
+          </Button>
+        )}
+        {locked && fix && compassState === "ask" && (
+          <Button variant="secondary" className="pointer-events-auto shadow-lg" icon={<Compass size={16} aria-hidden />} onClick={enableCompass}>
+            {t("navigation.compass_enable")}
           </Button>
         )}
       </div>

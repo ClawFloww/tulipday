@@ -2,10 +2,12 @@
 
 // MapLibre-navigatiekaart in Google Maps-stijl. GPS levert ongeveer één fix per
 // seconde; tussen twee fixes schuift de locatiestip per frame langs de route en
-// draait de camera mee (heading-up). De stip loopt niet achter de fixes aan
-// maar wordt vooruit voorspeld (laatste fix + snelheid × tijd sinds de fix) en
-// zacht bijgestuurd als de volgende fix binnenkomt. Al het gladmaken gaat op
-// tijd, niet per frame, zodat het op 30, 60 en 120 Hz hetzelfde voelt.
+// draait de camera mee (heading-up). De stip rijdt door op de laatste snelheid
+// (ook naast de route) en wordt zacht bijgestuurd als de volgende fix
+// binnenkomt (lib/navigation/motion). Boven op de kaart is de rijrichting, of
+// het kompas van de telefoon (lopend, en stilstaand op de fiets). Al het
+// gladmaken gaat op tijd, niet per frame, zodat het op 30, 60 en 120 Hz
+// hetzelfde voelt.
 // Zoom en kanteling volgen de snelheid en komende afslag (prop `zoom`).
 
 import { useEffect, useRef } from "react";
@@ -17,6 +19,9 @@ import { addMapIcons, CATEGORY_COLOR, categoryIconId, ICON_FINISH } from "@/lib/
 import { bloomStrength, type BloomField } from "@/lib/navigation/bloomFields";
 import { addBloomLayers, setBloomFields, setBloomStrength } from "@/lib/navigation/bloomLayers";
 import { angleDiff, bearingAt, distanceM, pointAt, type LngLat, type NavLine } from "@/lib/navigation/geometry";
+import { compassTau, followsCompass } from "@/lib/navigation/heading";
+import { advanceAlong, advanceFree, movePoint, smooth } from "@/lib/navigation/motion";
+import type { TravelMode } from "@/lib/navigation/osrm";
 import type { Category } from "@/lib/types";
 
 export type MapStyle = "streets" | "satellite";
@@ -24,6 +29,10 @@ export type MapStyle = "streets" | "satellite";
 export type PuckFix = {
   point:    LngLat;
   bearing:  number;
+  /** Je rijdt over de route maar de andere kant op: `bearing` gaat voor de richting van de lijn. */
+  against:  boolean;
+  /** Gemeten rijrichting; null = onbekend (dan naast de route niet voorspellen). */
+  course:   number | null;
   accuracy: number | null;
   /** GPS-snelheid in m/s; null = onbekend (dan uit de vorige fix geschat). */
   speed:    number | null;
@@ -43,14 +52,15 @@ const STYLE_URLS: Record<MapStyle, string> = {
 
 const NAV_PITCH  = 55;
 // Tijdconstanten (ms) voor het gladmaken: na deze tijd is ~63% van het verschil weg
-const POS_TAU     = 300;
 const BEARING_TAU = 300;
 const ZOOM_TAU    = 400;
 const PITCH_TAU   = 200;
 const MAX_PREDICT_S = 2;    // niet verder vooruit voorspellen dan dit na de laatste fix
 const MAX_FIX_AGE_MS = 1500; // ouder dan dit bij binnenkomst: klok niet te vertrouwen
 const MIN_SPEED     = 0.5;  // langzamer = stilstaan, niet voorspellen
-const HOLD_BACK_M   = 15;   // kleine fout naar achteren: stip wacht in plaats van terug te schuiven
+// Schermen met 3 beeldpunten per px tekenen anders 2,25× zoveel als nodig is
+const MAX_PIXEL_RATIO = 2;
+const COMPASS_STEP = 1;     // graden; kleinere verandering is ruis, dan blijft de kaart stil
 const BLOOM_STEP  = 0.02;   // kleinere verandering van een veld is niet te zien
 const JUMP_M        = 250;  // grotere sprong langs de lijn: rechtstreeks glijden
 const ROUTES_SRC = "nav-routes";
@@ -72,6 +82,11 @@ interface Props {
   /** Vanaf deze afstand (m) wordt een bloeiend veld zichtbaar. */
   bloomFrom:     number;
   fix:           PuckFix | null;
+  /** Kompaskoers van de telefoon; null = geen (bruikbaar) kompas. Een ref: verandert vaak per seconde. */
+  compass:       React.RefObject<number | null>;
+  mode:          TravelMode;
+  /** Zoveel meter vooruit langs de lijn bepaalt de richting in bochten. */
+  lookAhead:     number;
   zoom:          number;
   locked:        boolean;
   onUserPan:     () => void;
@@ -156,8 +171,6 @@ function createPuck(): { el: HTMLDivElement; accuracy: HTMLDivElement; cone: HTM
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-/** Deel van het verschil dat na `dt` ms weg is, los van de framerate. */
-const smooth = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
 
 type Target = PuckFix & {
   /** Lijn waar `along` op slaat; null als de fix niet op een lijn ligt. */
@@ -165,18 +178,21 @@ type Target = PuckFix & {
   at:    number;
   /** Snelheid langs de lijn voor de voorspelling, m/s. */
   speed: number;
+  /** Echte snelheid, ook als je tegen de route in rijdt, m/s. */
+  moving: number;
 };
 type Shown = { point: LngLat; along: number | null; line: NavLine | null; bearing: number };
 
 export default function NavigationMap({
-  route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, fix, zoom, locked, onUserPan, mapStyle, insets,
+  route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, fix, compass, mode, lookAhead,
+  zoom, locked, onUserPan, mapStyle, insets,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef       = useRef<maplibregl.Map | null>(null);
 
   // Laatste props voor de animatielus en voor herstel na een stijlwissel
-  const live = useRef({ route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, zoom, locked, onUserPan, insets });
-  live.current = { route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, zoom, locked, onUserPan, insets };
+  const live = useRef({ route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, mode, lookAhead, zoom, locked, onUserPan, insets });
+  live.current = { route, leg, stops, activeStopIdx, visitedStops, bloomFields, bloomFrom, mode, lookAhead, zoom, locked, onUserPan, insets };
 
   // Laatste fix (doel) en wat er nu getoond wordt
   const target     = useRef<Target | null>(null);
@@ -209,6 +225,7 @@ export default function NavigationMap({
       style:     STYLE_URLS[mapStyle],
       center:    first,
       zoom:      15,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
       attributionControl: false,
     });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
@@ -247,6 +264,8 @@ export default function NavigationMap({
 
     let frame = 0;
     let lastFrame = 0;
+    let onCompass = false;
+    let compassGoal: number | null = null;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       // Na een pauze (scherm uit, tab weg) niet in één keer een grote stap
@@ -261,29 +280,41 @@ export default function NavigationMap({
       if (!prev) {
         next = { point: tg.point, along: tg.along, line: tg.line, bearing: tg.bearing };
       } else {
-        const k = smooth(dt, POS_TAU);
+        // Na MAX_PREDICT_S zonder nieuwe fix niet verder doorrijden
+        const since = (now - tg.at) / 1000;
+        const ahead = tg.speed * Math.min(MAX_PREDICT_S, since);
+        const drive = since < MAX_PREDICT_S ? tg.speed : 0;
         let goalBearing = tg.bearing;
         if (tg.line && tg.along !== null) {
           // Op de lijn: vooruit voorspellen met de snelheid sinds de fix
-          const ahead = tg.speed * Math.min(MAX_PREDICT_S, (now - tg.at) / 1000);
           const predicted = Math.min(tg.line.length, tg.along + ahead);
           if (prev.line === tg.line && prev.along !== null && Math.abs(predicted - prev.along) < JUMP_M) {
-            const err = predicted - prev.along;
-            const along = err < 0 && err > -HOLD_BACK_M ? prev.along : prev.along + err * k;
+            const along = Math.min(tg.line.length, advanceAlong(prev.along, predicted, drive, dt));
             next = { point: pointAt(tg.line, along), along, line: tg.line, bearing: prev.bearing };
           } else {
             // Andere lijn of grote sprong: rechtstreeks erheen glijden, dan weer langs de lijn
             const goal = pointAt(tg.line, predicted);
-            const point: LngLat = [lerp(prev.point[0], goal[0], k), lerp(prev.point[1], goal[1], k)];
+            // Met de rijsnelheid erbij, anders haalt de stip de lijn in de auto nooit in
+            const point = advanceFree(prev.point, goal, bearingAt(tg.line, predicted), drive, dt);
             const close = distanceM(point, goal) < 3;
             next = { point: close ? goal : point, along: close ? predicted : null, line: close ? tg.line : null, bearing: prev.bearing };
           }
           // Richting van de lijn op de getoonde plek: draait mee door bochten
-          if (next.along !== null) goalBearing = bearingAt(tg.line, next.along);
+          if (next.along !== null && !tg.against) goalBearing = bearingAt(tg.line, next.along, p.lookAhead);
         } else {
-          next = { point: [lerp(prev.point[0], tg.point[0], k), lerp(prev.point[1], tg.point[1], k)], along: null, line: null, bearing: prev.bearing };
+          // Naast de route: doorrijden in de gemeten rijrichting
+          const predicted = tg.course === null ? tg.point : movePoint(tg.point, tg.course, ahead);
+          const point = advanceFree(prev.point, predicted, tg.course ?? 0, tg.course === null ? 0 : drive, dt);
+          next = { point, along: null, line: null, bearing: prev.bearing };
         }
-        next.bearing = (prev.bearing + angleDiff(prev.bearing, goalBearing) * smooth(dt, BEARING_TAU) + 360) % 360;
+
+        // Kompas of rijrichting boven
+        const heading = compass.current;
+        onCompass = heading !== null && followsCompass(p.mode, tg.moving, onCompass);
+        if (!onCompass || heading === null) compassGoal = null;
+        else if (compassGoal === null || Math.abs(angleDiff(compassGoal, heading)) >= COMPASS_STEP) compassGoal = heading;
+        const turn = angleDiff(prev.bearing, compassGoal ?? goalBearing);
+        next.bearing = (prev.bearing + turn * smooth(dt, compassGoal === null ? BEARING_TAU : compassTau(turn)) + 360) % 360;
       }
       shown.current = next;
       const { point, bearing } = next;
@@ -361,7 +392,7 @@ export default function NavigationMap({
       else if (alongSpeed < -MIN_SPEED) speed = 0;
     }
     speed = speed < MIN_SPEED ? 0 : Math.min(speed, 45);
-    target.current = { ...fix, line, at: now, speed };
+    target.current = { ...fix, line, at: now, speed, moving: fix.speed ?? speed };
   }, [fix]);
 
   // ── Routes en stops bijwerken ───────────────────────────────────────────

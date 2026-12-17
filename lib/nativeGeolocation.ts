@@ -17,11 +17,17 @@ type NativePosition = {
   timestamp:        number;
 };
 
+/** Richting van de bovenkant van het scherm; accuracy in graden, negatief = ongeldig. */
+type NativeHeading = { heading: number; accuracy: number };
+
 type NativeLocationPlugin = {
   startUpdates(): Promise<void>;
   stopUpdates(): Promise<void>;
   getCurrentPosition(): Promise<NativePosition>;
   setActivity(options: { mode: string | null }): Promise<void>;
+  startHeading(): Promise<void>;
+  stopHeading(): Promise<void>;
+  addListener(event: "heading", fn: (h: NativeHeading) => void): Promise<PluginListenerHandle>;
   addListener(event: "position", fn: (p: NativePosition) => void): Promise<PluginListenerHandle>;
   addListener(event: "error", fn: (e: { code: number; message: string }) => void): Promise<PluginListenerHandle>;
 };
@@ -118,6 +124,21 @@ function getCurrentPosition(ok: PositionCallback, err?: PositionErrorCallback | 
 export function setNavigationActivity(mode: "car" | "bike" | "walk" | null) {
   if (Capacitor.getPlatform() !== "ios" || !Capacitor.isPluginAvailable("NativeLocation")) return;
   NativeLocation.setActivity({ mode }).catch(() => undefined);
+}
+
+/** Heeft de app een eigen kompas (iOS-app)? Elders leest lib/compass.ts de browser uit. */
+export function hasNativeHeading(): boolean {
+  return Capacitor.getPlatform() === "ios" && Capacitor.isPluginAvailable("NativeLocation");
+}
+
+/** Volgt het kompas van CoreLocation; geeft een stopfunctie terug. */
+export function watchNativeHeading(onHeading: (h: NativeHeading) => void): () => void {
+  const handle = NativeLocation.addListener("heading", onHeading);
+  NativeLocation.startHeading().catch(() => undefined);
+  return () => {
+    void handle.then((h) => h.remove());
+    NativeLocation.stopHeading().catch(() => undefined);
+  };
 }
 
 /** Zet navigator.geolocation in de iOS-app om naar CoreLocation; elders niets. */

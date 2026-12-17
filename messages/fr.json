@@ -670,6 +670,8 @@
     "after_that_label": "Ensuite",
     "continue_label": "Continuer",
     "recenter": "Recentrer",
+    "compass_enable": "Faire pivoter la carte",
+    "compass_denied": "Pas d’accès à la boussole. La carte suit l’orientation de l’itinéraire.",
     "voice_on": "Voix activée",
     "voice_off": "Voix désactivée",
     "minute_short": "min",

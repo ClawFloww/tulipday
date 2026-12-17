@@ -670,6 +670,8 @@
     "after_that_label": "Luego",
     "continue_label": "Continuar",
     "recenter": "Centrar",
+    "compass_enable": "Girar el mapa con el móvil",
+    "compass_denied": "Sin acceso a la brújula. El mapa gira con la ruta.",
     "voice_on": "Voz activada",
     "voice_off": "Voz desactivada",
     "minute_short": "min",

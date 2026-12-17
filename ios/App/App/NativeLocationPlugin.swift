@@ -9,6 +9,7 @@ import CoreLocation
 ///   startUpdates() / stopUpdates()  → fixes via listener "position", fouten via "error"
 ///   getCurrentPosition()            → één fix
 ///   setActivity({ mode })           → "car" | "bike" | "walk" | anders: algemeen
+///   startHeading() / stopHeading()  → kompas via listener "heading"
 @objc(NativeLocationPlugin)
 public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate {
 
@@ -19,6 +20,8 @@ public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManage
         CAPPluginMethod(name: "stopUpdates", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCurrentPosition", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setActivity", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startHeading", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopHeading", returnType: CAPPluginReturnPromise),
     ]
 
     /// Oudere fixes zijn een bewaarde plek van CoreLocation, niet waar je nu bent
@@ -69,6 +72,25 @@ public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManage
             case "bike", "walk": self.locationManager().activityType = .fitness
             default:             self.locationManager().activityType = .otherNavigation
             }
+            call.resolve()
+        }
+    }
+
+    /// Kompas; de app staat altijd rechtop, dus de koers van de bovenkant. Heeft geen eigen toestemming nodig; het ware noorden volgt uit de locatie.
+    @objc func startHeading(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let m = self.locationManager()
+            if CLLocationManager.headingAvailable() {
+                m.headingFilter = 1
+                m.startUpdatingHeading()
+            }
+            call.resolve()
+        }
+    }
+
+    @objc func stopHeading(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.manager?.stopUpdatingHeading()
             call.resolve()
         }
     }
@@ -136,6 +158,14 @@ public class NativeLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManage
         if watching && -loc.timestamp.timeIntervalSinceNow <= maxFixAge {
             notifyListeners("position", data: data)
         }
+    }
+
+    public func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        notifyListeners("heading", data: [
+            // Zonder locatie is het ware noorden onbekend (negatief); magnetisch scheelt hier ~2 graden
+            "heading": newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading,
+            "accuracy": newHeading.headingAccuracy,
+        ])
     }
 
     public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

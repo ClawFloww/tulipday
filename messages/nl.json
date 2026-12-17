@@ -670,6 +670,8 @@
     "after_that_label": "Daarna",
     "continue_label": "Doorgaan",
     "recenter": "Hercentreer",
+    "compass_enable": "Kaart laten meedraaien",
+    "compass_denied": "Geen toegang tot het kompas. De kaart draait mee met de route.",
     "voice_on": "Spraak aan",
     "voice_off": "Spraak uit",
     "minute_short": "min",
