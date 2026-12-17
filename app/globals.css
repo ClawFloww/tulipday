@@ -141,6 +141,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Tekstvelden minimaal 16px: bij een kleinere letter zoomt iOS bij het aantikken
+   in op de hele pagina en blijft dat zo, waardoor de navigatiebalk van het scherm valt. */
+:is(input, textarea, select):is(.text-body, .text-label, .text-caption):not(.text-title) {
+  font-size: 16px;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    SOEPELE THEMA-OVERGANG
    Alleen tijdens het wisselen van thema (useTheme zet .theme-transition
