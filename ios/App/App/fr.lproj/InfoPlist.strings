@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "Prenez un champ de fleurs en photo pour le partager avec les autres utilisateurs de TulipDay, ou une fleur pour l'identifier.";
+NSLocationWhenInUseUsageDescription = "TulipDay utilise votre position pour vous guider vers les champs de fleurs et afficher la distance jusqu'aux champs en fleurs.";
+NSPhotoLibraryUsageDescription = "Choisissez une photo de votre photothèque à partager sur TulipDay.";

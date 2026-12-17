@@ -64,7 +64,7 @@ export function useCorsoUpload() {
       setProgress(100);
       return true;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Upload mislukt";
+      const msg = err instanceof Error ? err.message : "";
       setError(msg);
       return false;
     } finally {

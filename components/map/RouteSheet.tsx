@@ -7,9 +7,10 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Bike, ChevronRight, Footprints, MapPin, Play, Ruler } from "lucide-react";
+import { useTranslated } from "@/hooks/useTranslated";
 import { useT } from "@/lib/i18n-context";
 import { isCurrentlyOpen } from "@/lib/openingHours";
-import { activityLabel, difficultyLabel, formatDuration } from "@/lib/routeLabels";
+import { activityLabel, difficultyLabel, formatDuration, formatKm } from "@/lib/routeLabels";
 import { TRAVEL_MIN_PER_KM } from "@/lib/planner/routeOptimizer";
 import { unsplashLoader } from "@/lib/unsplash";
 import { Badge } from "@/components/ui/Badge";
@@ -133,7 +134,9 @@ export function RouteSheet({
   onStart:          () => void;
   onLocationSelect: (location: SheetLocation) => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const translate   = useTranslated("route", route ? [route.id] : []);
+  const description = route && detail ? translate({ id: route.id, description: detail.description }).description : null;
   const [descExpanded, setDescExpanded] = useState(false);
 
   const along = useMemo(() => alongRoute(coords, locations), [coords, locations]);
@@ -154,7 +157,7 @@ export function RouteSheet({
           {km !== null && (
             <div className="grid grid-cols-3 gap-2">
               {[
-                { Icon: Ruler,      label: t("route_detail.distance"), value: `${km.toFixed(1)} km` },
+                { Icon: Ruler,      label: t("route_detail.distance"), value: formatKm(km, locale) },
                 { Icon: Bike,       label: t("map.by_bike"),     value: formatDuration(km * TRAVEL_MIN_PER_KM.cycling, t) },
                 { Icon: Footprints, label: t("map.on_foot"),     value: formatDuration(km * TRAVEL_MIN_PER_KM.walking, t) },
               ].map(({ Icon, label, value }) => (
@@ -182,10 +185,10 @@ export function RouteSheet({
 
           {loading ? (
             <Skeleton variant="text" lines={3} />
-          ) : detail?.description ? (
+          ) : description ? (
             <div>
-              <p className={`text-body text-ink-2 ${descExpanded ? "" : "line-clamp-3"}`}>{detail.description}</p>
-              {detail.description.length > 150 && (
+              <p className={`text-body text-ink-2 ${descExpanded ? "" : "line-clamp-3"}`}>{description}</p>
+              {description.length > 150 && (
                 <button
                   type="button"
                   onClick={() => setDescExpanded((p) => !p)}

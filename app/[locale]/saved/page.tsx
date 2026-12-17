@@ -11,7 +11,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { ensureUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n-context";
-import { formatDuration } from "@/lib/routeLabels";
+import { formatDistance, formatDuration, formatKm } from "@/lib/routeLabels";
 import { locationPath, publicUrl, routePath } from "@/lib/links";
 import { getCustomRoutes, deleteCustomRoute, updateCustomRoute, type CustomRoute } from "@/lib/customRoutes";
 import { shareCustomRoute } from "@/lib/sharedRoutes";
@@ -149,17 +149,13 @@ function RouteRow({ route, savedId, onDelete, onNavigate }: {
         </div>
       )}
       <div className="flex items-center gap-3 mt-1 text-caption text-ink-3 font-mono">
-        {route.distance_km != null && <span>{route.distance_km} km</span>}
+        {route.distance_km != null && <span>{formatKm(route.distance_km, locale)}</span>}
         {route.duration_minutes != null && (
           <span className="flex items-center gap-0.5"><Clock size={10} /> {formatDuration(route.duration_minutes, t)}</span>
         )}
       </div>
     </SavedRow>
   );
-}
-
-function fmtDist(m: number) {
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
 }
 
 function CustomRouteRow({ route, onDelete }: { route: CustomRoute; onDelete: (id: string) => void }) {
@@ -236,7 +232,7 @@ function CustomRouteRow({ route, onDelete }: { route: CustomRoute; onDelete: (id
             {data ? (
               <>
                 <p className="text-label font-extrabold text-ink font-mono">{formatDuration(data.duration / 60, t)}</p>
-                <p className="text-caption text-ink-3 font-mono">{fmtDist(data.distance)}</p>
+                <p className="text-caption text-ink-3 font-mono">{formatDistance(data.distance, locale)}</p>
               </>
             ) : (
               <p className="text-label text-ink-3" aria-hidden>—</p>

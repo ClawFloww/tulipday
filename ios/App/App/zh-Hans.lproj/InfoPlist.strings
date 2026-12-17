@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "拍摄花田照片与其他 TulipDay 用户分享，或拍摄花朵进行识别。";
+NSLocationWhenInUseUsageDescription = "TulipDay 使用你的位置，为你导航前往花田，并显示到盛开花田的距离。";
+NSPhotoLibraryUsageDescription = "从你的照片图库中选择一张照片，分享到 TulipDay。";

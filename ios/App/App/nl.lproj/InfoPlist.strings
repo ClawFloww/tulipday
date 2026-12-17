@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "Maak een foto van een bloemenveld om te delen met andere TulipDay-gebruikers, of van een bloem om te laten herkennen.";
+NSLocationWhenInUseUsageDescription = "TulipDay gebruikt je locatie om je naar bloemenvelden te navigeren en de afstand tot bloeiende velden te tonen.";
+NSPhotoLibraryUsageDescription = "Kies een foto uit je bibliotheek om te delen op TulipDay.";

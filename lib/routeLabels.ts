@@ -65,6 +65,16 @@ export function flowerLabels(value: string | null, t: T): string[] {
     });
 }
 
+/** "17 km" of "87,3 km", met het decimaalteken van de taal */
+export function formatKm(km: number, locale: string): string {
+  return `${km.toLocaleString(locale, { maximumFractionDigits: 1 })} km`;
+}
+
+/** "350 m" of "2,4 km" */
+export function formatDistance(m: number, locale: string): string {
+  return m < 1000 ? `${Math.round(m)} m` : formatKm(m / 1000, locale);
+}
+
 /** "45 min", "2 u", "1 u 36 min" (per taal) */
 export function formatDuration(minutes: number, t: T): string {
   const total = Math.round(minutes);

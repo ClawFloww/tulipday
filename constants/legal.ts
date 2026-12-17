@@ -4,6 +4,7 @@
 
 export const TERMS_VERSION = "1.4";
 export const TERMS_DATE    = "8 december 2026";
+export const TERMS_DATE_ISO = "2026-12-08"; // zelfde datum, voor weergave per taal
 
 export const GEBRUIKSVOORWAARDEN = `1. Wie zijn wij?
 TulipDay is een app en website (tulipday.online) voor het ontdekken van bloemenvelden en routes in de Bollenstreek, Nederland.

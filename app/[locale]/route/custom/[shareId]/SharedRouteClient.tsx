@@ -12,22 +12,13 @@ import { addRouteLayers, setRouteLines } from "@/lib/mapLayers";
 import { MAP_STYLE, tintMap } from "@/lib/mapStyle";
 import { publicUrl, resolveParam } from "@/lib/links";
 import { useT } from "@/lib/i18n-context";
+import { formatDistance, formatDuration } from "@/lib/routeLabels";
 import { MAP_PRIMARY } from "@/lib/mapIcons";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 
-
-function fmtDur(sec: number) {
-  const min = Math.round(sec / 60);
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60), m = min % 60;
-  return m === 0 ? `${h}u` : `${h}u ${m}m`;
-}
-function fmtDist(m: number) {
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
-}
 
 export default function SharedRoutePage() {
   const params       = useParams<{ shareId: string; locale: string }>();
@@ -214,8 +205,8 @@ export default function SharedRoutePage() {
                 <p className="text-caption text-ink-3">{label}</p>
                 {data ? (
                   <>
-                    <p className="mt-0.5 font-mono text-label text-ink">{fmtDur(data.duration)}</p>
-                    <p className="font-mono text-caption text-ink-3">{fmtDist(data.distance)}</p>
+                    <p className="mt-0.5 font-mono text-label text-ink">{formatDuration(data.duration / 60, t)}</p>
+                    <p className="font-mono text-caption text-ink-3">{formatDistance(data.distance, locale)}</p>
                   </>
                 ) : (
                   <p className="mt-0.5 text-label text-ink-3">—</p>

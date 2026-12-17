@@ -147,7 +147,7 @@ export default function WeatherCard({
             {current.precipitation > 0 && (
               <span className="flex items-center gap-1">
                 <Droplets size={12} className="text-info" aria-hidden />
-                {current.precipitation.toFixed(1)} mm
+                {current.precipitation.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm
               </span>
             )}
           </div>

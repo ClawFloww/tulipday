@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
@@ -9,6 +9,7 @@ import {
   ShieldCheck, Flower2, Users, Plus, Share2, Check, ExternalLink, SearchX,
   Ban, Car, VolumeX, Ticket, Trash2, type LucideIcon,
 } from "lucide-react";
+import { useTranslated } from "@/hooks/useTranslated";
 import { fetchBloomForecasts, type BloomForecast } from "@/lib/bloomForecast";
 import { isBloomSeason } from "@/lib/bloomStatus";
 import { supabase } from "@/lib/supabase";
@@ -94,7 +95,7 @@ export default function LocationDetailPage() {
   const router       = useRouter();
   const { t }        = useT();
 
-  const [location, setLocation] = useState<Location | null>(null);
+  const [row, setRow] = useState<Location | null>(null);
   const [loading,  setLoading]  = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [saved,    setSaved]    = useState(false);
@@ -114,12 +115,15 @@ export default function LocationDetailPage() {
       .then(({ data, error }) => {
         if (error || !data) setNotFound(true);
         else {
-          setLocation(data);
+          setRow(data);
           track("location_detail", { location_id: data.id, slug, bloom_status: data.bloom_status ?? null, category: data.category });
         }
         setLoading(false);
       });
   }, [slug]);
+
+  const translate = useTranslated("location", row ? [row.id] : []);
+  const location  = useMemo(() => (row ? translate(row) : null), [row, translate]);
 
   const forecastFor = location?.category === "flower_field" ? location.id : null;
   useEffect(() => {

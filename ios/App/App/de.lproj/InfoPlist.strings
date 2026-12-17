@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "Mach ein Foto von einem Blumenfeld, um es mit anderen TulipDay-Nutzern zu teilen, oder von einer Blume, um sie bestimmen zu lassen.";
+NSLocationWhenInUseUsageDescription = "TulipDay verwendet deinen Standort, um dich zu Blumenfeldern zu führen und die Entfernung zu blühenden Feldern anzuzeigen.";
+NSPhotoLibraryUsageDescription = "Wähle ein Foto aus deiner Mediathek, um es auf TulipDay zu teilen.";

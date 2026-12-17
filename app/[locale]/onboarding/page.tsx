@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CalendarDays, Map, Navigation, type LucideIcon } from "lucide-react";
 import { tap } from "@/lib/haptics";
 import { useT } from "@/lib/i18n-context";
-import { TERMS_VERSION, TERMS_DATE, getLegalDocs } from "@/constants/legal";
+import { TERMS_VERSION, TERMS_DATE_ISO, getLegalDocs } from "@/constants/legal";
 import { PLANNER_PROFILE_KEY } from "@/lib/planner/types";
 import PlannerFlow from "@/components/planner/PlannerFlow";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -262,7 +262,7 @@ export default function OnboardingPage() {
                 {tl("continue")}
               </Button>
               <p className="text-center text-caption pb-4 text-ink-3">
-                v{TERMS_VERSION} · {TERMS_DATE} · hello@tulipday.online
+                v{TERMS_VERSION} · {new Date(`${TERMS_DATE_ISO}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} · hello@tulipday.online
               </p>
             </motion.div>
 

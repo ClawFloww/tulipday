@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft, Bike, Car, Footprints, Camera, Users, Clock, MapPin, Heart, ChevronRight, MapPinOff } from "lucide-react";
+import { useTranslated } from "@/hooks/useTranslated";
 import { supabase } from "@/lib/supabase";
 import type { Category, Route, RouteStop, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
-import { formatDuration } from "@/lib/routeLabels";
+import { formatDuration, formatKm } from "@/lib/routeLabels";
 import { locationPath, resolveParam } from "@/lib/links";
 import { currentUserId, ensureUser } from "@/lib/auth";
 import { CATEGORY_COLOR } from "@/lib/mapIcons";
@@ -74,7 +75,7 @@ export default function RouteDetailClient() {
   const slug             = resolveParam(params.slug, searchParams, "slug");
   const locale           = params.locale;
   const router           = useRouter();
-  const { t }    = useT();
+  const { t, locale: lang } = useT();
 
   const [route,            setRoute]           = useState<Route | null>(null);
   const [stops,            setStops]           = useState<RouteStop[]>([]);
@@ -88,6 +89,10 @@ export default function RouteDetailClient() {
   const [nearbyLocations,  setNearbyLocations] = useState<MapLocation[]>([]);
   const [partnerLocations, setPartnerLocations] = useState<MapLocation[]>([]);
   const mapLocations = useMemo(() => [...nearbyLocations, ...partnerLocations], [nearbyLocations, partnerLocations]);
+
+  const translateRoute    = useTranslated("route", route ? [route.id] : []);
+  const description       = route && translateRoute(route).description;
+  const translateLocation = useTranslated("location", mapLocations.map((l) => l.id));
 
   const fallback = "/images/route-fallback.jpg";
 
@@ -230,9 +235,9 @@ export default function RouteDetailClient() {
         <p className="text-body font-bold leading-snug line-clamp-1 text-ink">
           {loc.title}
         </p>
-        {loc.short_description && (
+        {translateLocation(loc).short_description && (
           <p className="text-label font-normal leading-relaxed mt-0.5 line-clamp-2 text-ink-3">
-            {loc.short_description}
+            {translateLocation(loc).short_description}
           </p>
         )}
       </div>
@@ -308,7 +313,7 @@ export default function RouteDetailClient() {
             {route.distance_km != null && (
               <span className="flex items-center gap-1.5 text-label px-3 py-1.5 rounded-full shadow-sm bg-surface-2 text-ink-2"
                     >
-                {type ? ROUTE_ICON[type] : <Bike size={13} />} {route.distance_km} km
+                {type ? ROUTE_ICON[type] : <Bike size={13} />} {route.distance_km != null && formatKm(route.distance_km, lang)}
               </span>
             )}
             {route.duration_minutes != null && (
@@ -326,8 +331,8 @@ export default function RouteDetailClient() {
           </div>
         </div>
 
-        {route.description && (
-          <p className="text-body leading-relaxed text-ink-2" >{route.description}</p>
+        {description && (
+          <p className="text-body leading-relaxed text-ink-2" >{description}</p>
         )}
 
         {route.attribution && (
@@ -438,8 +443,8 @@ export default function RouteDetailClient() {
               )}
             </div>
 
-            {selectedLocation.short_description && (
-              <p className="text-body mb-4 text-ink-2">{selectedLocation.short_description}</p>
+            {translateLocation(selectedLocation).short_description && (
+              <p className="text-body mb-4 text-ink-2">{translateLocation(selectedLocation).short_description}</p>
             )}
 
             <Button fullWidth onClick={() => router.push(locationPath(locale, selectedLocation.slug))}>
@@ -457,6 +462,7 @@ export default function RouteDetailClient() {
             {t("common.navigate")}
           </Button>
           <Button size="lg" variant={saved ? "primary" : "secondary"} loading={saving} onClick={handleSave}
+                  className="shrink-0 whitespace-nowrap"
                   aria-pressed={saved} icon={<Heart size={17} className={saved ? "fill-current" : ""} aria-hidden />}>
             {saved ? t("common.saved") : t("common.save")}
           </Button>

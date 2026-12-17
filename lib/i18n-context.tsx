@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
 import en from "@/messages/en.json";
 import nl from "@/messages/nl.json";
 import de from "@/messages/de.json";
@@ -48,8 +50,21 @@ const I18nContext = createContext<I18nCtx>({
   setLocale: () => {},
 });
 
+/** Taal uit de link (/de/routes → de); zonder taal in de link Nederlands. */
+function localeFromPath(pathname: string | null): Locale {
+  const first = pathname?.split("/")[1] as Locale;
+  return VALID_LOCALES.includes(first) ? first : "nl";
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("nl");
+  // Een zelfgekozen taal (localStorage) gaat voor; zonder keuze telt de link
+  const pathname = usePathname();
+  const [locale, setLocaleState] = useState<Locale>(() => localeFromPath(pathname));
+
+  // Voor schermlezers, afbreken van woorden en Chinese lettertekens
+  useEffect(() => {
+    document.documentElement.lang = locale === "zh" ? "zh-Hans" : locale;
+  }, [locale]);
 
   useEffect(() => {
     const stored = localStorage.getItem("tulipday_locale") as Locale | null;

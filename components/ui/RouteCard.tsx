@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Route } from "@/lib/types";
 import { Clock, Bike, Car, Footprints, Camera, Users } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
-import { formatDuration } from "@/lib/routeLabels";
+import { formatDuration, formatKm } from "@/lib/routeLabels";
 import { unsplashLoader } from "@/lib/unsplash";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 
@@ -17,7 +17,7 @@ const ROUTE_ICON: Record<string, React.ReactNode> = {
 };
 
 export function RouteCard({ route, onClick }: { route: Route; onClick?: () => void }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const fallback = "/images/route-fallback.jpg";
   const type = route.route_type;
 
@@ -47,7 +47,7 @@ export function RouteCard({ route, onClick }: { route: Route; onClick?: () => vo
         </h3>
         <div className="flex items-center gap-3 text-caption text-ink-3"
              >
-          {route.distance_km != null && <span className="font-medium">{route.distance_km} km</span>}
+          {route.distance_km != null && <span className="font-medium">{formatKm(route.distance_km, locale)}</span>}
           {route.duration_minutes != null && (
             <span className="flex items-center gap-0.5">
               <Clock size={10} /> {formatDuration(route.duration_minutes, t)}

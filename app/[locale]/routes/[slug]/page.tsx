@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
+import { OG_LOCALE, fetchTranslations, withTranslation } from "@/lib/contentTranslations";
 import RouteDetailClient from "./RouteDetailClient";
 
 export function generateStaticParams() {
@@ -17,14 +18,17 @@ export async function generateMetadata(
   );
   const { data } = await sb
     .from("routes")
-    .select("title, description, cover_image_url, distance_km, duration_minutes")
+    .select("id, title, description, cover_image_url, distance_km, duration_minutes")
     .eq("slug", slug)
     .single();
 
   if (!data) return { title: "TulipDay Routes" };
 
+  const translated = await fetchTranslations(sb, "route", [data.id], locale);
+  const texts      = withTranslation("route", data, translated.get(data.id));
+
   const title       = `${data.title} · TulipDay`;
-  const description = data.description ?? `Ontdek de ${data.title} route door de Bollenstreek.`;
+  const description = texts.description ?? `Ontdek de ${data.title} route door de Bollenstreek.`;
   const image       = data.cover_image_url ?? "https://tulipday.online/og-default.jpg";
 
   return {
@@ -34,7 +38,7 @@ export async function generateMetadata(
       title,
       description,
       images:   [{ url: image, width: 1200, height: 630, alt: data.title }],
-      locale:   locale === "nl" ? "nl_NL" : "en_US",
+      locale:   OG_LOCALE[locale] ?? "nl_NL",
       type:     "website",
       siteName: "TulipDay",
     },

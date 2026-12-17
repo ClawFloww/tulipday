@@ -7,10 +7,11 @@ import {
   Car, Bike, Footprints, Camera, Users, Clock, ArrowLeft, ChevronRight,
   Mountain, Zap, Map, SlidersHorizontal, Star, WifiOff, Navigation, Lock,
 } from "lucide-react";
+import { useTranslated } from "@/hooks/useTranslated";
 import { supabase } from "@/lib/supabase";
 import { Route, RouteType } from "@/lib/types";
 import { useT } from "@/lib/i18n-context";
-import { formatDuration } from "@/lib/routeLabels";
+import { formatDuration, formatKm } from "@/lib/routeLabels";
 import { distanceM } from "@/lib/geo";
 import { routePath } from "@/lib/links";
 import { isPremium, refreshPremium, FREE_ROUTE_LIMIT, CAN_BUY_PREMIUM } from "@/lib/premium";
@@ -184,7 +185,7 @@ function SkeletonRouteCard() {
 // ─── Route card ───────────────────────────────────────────────────────────────
 
 function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const fallback = "/images/route-fallback.jpg";
   const type = route.route_type as RouteType | undefined;
   const [imgError, setImgError] = useState(false);
@@ -224,7 +225,7 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
         <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2">
           {route.distance_km != null && (
             <span className="flex items-center gap-1.5 bg-black/40 backdrop-blur-sm text-white text-label px-2.5 py-1 rounded-full">
-              {type ? ROUTE_ICON[type] : <Bike size={12} />} {route.distance_km} km
+              {type ? ROUTE_ICON[type] : <Bike size={12} />} {formatKm(route.distance_km, locale)}
             </span>
           )}
           {route.duration_minutes != null && (
@@ -249,7 +250,7 @@ function RouteListCard({ route, onClick }: { route: Route; onClick: () => void }
           <div className="flex items-center gap-2">
             {route.distance_km != null && (
               <span className="rounded-full bg-surface-3 px-2.5 py-1 font-mono text-caption font-semibold text-ink-2">
-                {route.distance_km} km
+                {formatKm(route.distance_km, locale)}
               </span>
             )}
             {route.duration_minutes != null && (
@@ -356,7 +357,7 @@ function NearbySheet({ items, onClose, onPick }: {
                   <span className={`block text-label font-bold truncate ${locked ? "text-ink-2" : "text-ink"}`}>{route.title}</span>
                   <span className="block text-caption text-ink-3">
                     {t("routes.nearby_start_at", { distance: formatMeters(distM, locale) })}
-                    {route.distance_km != null && <> · <span className="font-mono">{route.distance_km} km</span></>}
+                    {route.distance_km != null && <> · <span className="font-mono">{formatKm(route.distance_km, locale)}</span></>}
                     {route.duration_minutes != null && <> · {formatDuration(route.duration_minutes, t)}</>}
                   </span>
                 </span>
@@ -408,6 +409,8 @@ export default function RoutesPage() {
   }, []);
 
   useEffect(() => { loadRoutes(); }, [loadRoutes]);
+
+  const translate = useTranslated("route", routes.map((r) => r.id));
 
   const filtered       = routes.filter((r) => matchesFilters(r, filters));
   const secondaryCount = countSecondary(filters);
@@ -544,13 +547,13 @@ export default function RoutesPage() {
               </Button>
             )}
             {filtered.slice(0, FREE_ROUTE_LIMIT).map((route) => (
-              <RouteListCard key={route.id} route={route} onClick={() => router.push(routePath(locale, route.slug))} />
+              <RouteListCard key={route.id} route={translate(route)} onClick={() => router.push(routePath(locale, route.slug))} />
             ))}
             {filtered.length > FREE_ROUTE_LIMIT && (
               <PremiumGate>
                 <div className="space-y-4">
                   {filtered.slice(FREE_ROUTE_LIMIT).map((route) => (
-                    <RouteListCard key={route.id} route={route} onClick={premium ? () => router.push(routePath(locale, route.slug)) : () => {}} />
+                    <RouteListCard key={route.id} route={translate(route)} onClick={premium ? () => router.push(routePath(locale, route.slug)) : () => {}} />
                   ))}
                 </div>
               </PremiumGate>

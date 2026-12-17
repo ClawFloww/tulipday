@@ -86,6 +86,7 @@ Fonts: **Inter** (tekst, cijfers) en **Plus Jakarta Sans** (`font-display`, alle
 ### Data (Supabase)
 - **277 locaties** in de `locations` tabel (bloemenvelden, attracties, horeca, fietsverhuur, parkeren)
 - **Locatielabels** (`locations.tags`, type `LocationTag`, migratie `20261206000002`): vaste lijst naast `category` (onderwerp, `kids`, `dogs`, `free`, `indoor`, `spring_only`, `iconic`). Nieuwe label = CHECK-regel én type bijwerken
+- **Vertaalde beschrijvingen** (`location_translations`, `route_translations`, migraties `20261215000005`–`…10`): `locations`/`routes` bevatten het Nederlands, deze tabellen de vijf andere talen. Lezen met `useTranslated` (client) of `fetchTranslations`/`withTranslation` (`lib/contentTranslations.ts`); ontbreekt een vertaling, dan blijft het Nederlands staan. Wijzigt de Nederlandse tekst, dan maakt een trigger de vertaling van dat veld leeg: **lever bij elke nieuwe of gewijzigde beschrijving de vijf vertalingen mee in dezelfde migratie, ná de wijziging**. Titels en straatnamen blijven Nederlands
 - **Routes** in de `routes` tabel met BRouter-gesnapped `geometry_points` (`[lat, lng][]`)
 - **Google-reviews** (`components/ui/GoogleReviews.tsx`, `app/api/reviews`): alleen attracties en horeca, alleen op de locatiepagina. Live via Places API (New) met `GOOGLE_PLACES_API_KEY` (server); Google staat alleen opslag van de place ID toe (`locations.google_place_id`, migratie `20261213000003`, leeg = geen reviews; alleen invullen na controle van naam en adres, automatisch zoeken koppelt verkeerd). Nooit score of reviews opslaan of cachen; vermelding "Google Maps" en naam van de schrijver verplicht
 - **UGC foto-upload** systeem — gebruikers kunnen veldfotos uploaden
@@ -202,6 +203,7 @@ import type { Route, Location } from "@/lib/types";
 ### i18n
 - Gebruik altijd `const { t } = useT()` voor zichtbare tekst in de UI.
 - Voeg nieuwe sleutels toe aan `messages/nl.json` (leading taal) én de andere 5 JSON-bestanden.
+- Afstanden, getallen en datums in de taal van de app: `formatKm`/`formatDistance` (`lib/routeLabels.ts`) en `toLocaleDateString(locale)`, nooit vast `nl-NL`.
 - Hardcoded Nederlandse tekst is toegestaan in admin (`/admin`) — dat paneel is niet vertaald.
 
 ### Iconen

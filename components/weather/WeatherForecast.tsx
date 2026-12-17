@@ -69,7 +69,7 @@ export default function WeatherForecast({ daily, failed = false, className = "" 
                   {day.precipitationSum > 0.1 && (
                     <span className="flex items-center gap-0.5 font-mono text-caption font-bold text-info">
                       <Droplets size={10} aria-hidden />
-                      {day.precipitationSum.toFixed(1)}
+                      {day.precipitationSum.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                     </span>
                   )}
 
