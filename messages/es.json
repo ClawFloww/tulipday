@@ -62,16 +62,16 @@
     "transport": {
       "question": "¿Cómo vas a viajar?",
       "car": "Coche",
-      "car_sub": "Conducir entre los spots",
+      "car_sub": "Conducir entre los lugares",
       "bike": "Bicicleta",
-      "bike_sub": "Pedalear por los campos",
+      "bike_sub": "En bici entre los campos",
       "walking": "A pie",
       "walking_sub": "Sin prisas"
     },
     "time": {
       "question": "¿Cuánto tiempo tienes?",
       "short": "1–2 horas",
-      "short_sub": "Lo más destacado rápidamente",
+      "short_sub": "Lo esencial en poco tiempo",
       "half_day": "Medio día",
       "half_day_sub": "Una mañana o tarde relajada",
       "full_day": "Todo el día",
@@ -117,7 +117,7 @@
     "flower_field": "Campo de flores",
     "photo_spot": "Lugar para fotos",
     "attraction": "Atracción",
-    "food": "Comida y bebida",
+    "food": "Comer y beber",
     "parking": "Aparcamiento",
     "bike_rental": "Alquiler de bicis",
     "heritage": "Lugar histórico"
@@ -739,7 +739,7 @@
     "open_saved": "Ver tu ruta del día guardada",
     "group": {
       "solo": "Solo",
-      "solo_sub": "Yo solo",
+      "solo_sub": "Por mi cuenta",
       "couple": "En pareja",
       "couple_sub": "Salida romántica",
       "family": "En familia",
@@ -749,7 +749,7 @@
     },
     "time": {
       "short": "~2 horas",
-      "short_sub": "Lo más destacado rápido",
+      "short_sub": "Lo esencial en poco tiempo",
       "half": "Medio día",
       "half_sub": "Mañana o tarde tranquila",
       "full": "Todo el día",
@@ -759,7 +759,7 @@
       "walking": "A pie",
       "walking_sub": "Paseo tranquilo",
       "cycling": "Bicicleta",
-      "cycling_sub": "Pedalear por los campos",
+      "cycling_sub": "En bici entre los campos",
       "car": "Coche",
       "car_sub": "Conducir entre los lugares"
     },
@@ -767,21 +767,21 @@
       "flowers": "Flores",
       "flowers_sub": "Campos de flores coloridos",
       "photography": "Fotografía",
-      "photography_sub": "Capturar fotos perfectas",
+      "photography_sub": "Hacer fotos perfectas",
       "culture": "Cultura",
       "culture_sub": "Lugares de interés",
-      "food": "Comida y bebida",
+      "food": "Comer y beber",
       "food_sub": "Buen almuerzo o cena",
       "nature": "Naturaleza",
-      "nature_sub": "Al aire libre en el verde"
+      "nature_sub": "Al aire libre, en plena naturaleza"
     },
     "pace": {
       "relaxed": "Relajado",
-      "relaxed_sub": "Realmente desconectar",
+      "relaxed_sub": "Desconectar de verdad",
       "normal": "Normal",
       "normal_sub": "Buen equilibrio",
       "active": "Activo",
-      "active_sub": "Ver tanto como sea posible"
+      "active_sub": "Ver todo lo posible"
     },
     "needs_title": "Ten en cuenta",
     "need": {
@@ -921,8 +921,8 @@
     "reason_unique": "Lugar único, pocos visitantes",
     "notice_off_season": "Ahora no hay campos de flores en floración; la temporada va aproximadamente de marzo a mediados de mayo. Tu ruta muestra dónde están los campos y qué lugares merecen la pena ahora.",
     "notice_few_bloom": "En esta ruta no hay ahora ningún campo en plena floración. Con más tiempo o un transporte más rápido llegarás a campos que sí lo están.",
-    "notice_vibe_no_time": "No cupo en tu tiempo: {vibes}. Elige más tiempo o un transporte más rápido para incluirlo.",
-    "notice_vibe_unavailable": "Hoy no está abierto ni disponible en ningún sitio: {vibes}.",
+    "notice_vibe_no_time": "No dio tiempo para: {vibes}. Elige más tiempo o un transporte más rápido para incluirlo.",
+    "notice_vibe_unavailable": "Hoy no hay nada abierto o disponible para: {vibes}.",
     "variants_label": "Elige una variante",
     "variant_recommended": "Recomendada",
     "variant_compact": "Menos trayecto",
@@ -930,7 +930,7 @@
     "notice_needs_few": "Con estos deseos encontramos pocos lugares. Busca sin ellos para un día más completo.",
     "search_without_needs": "Buscar sin estos deseos",
     "pause_title": "¿Un rato para los niños?",
-    "pause_sub": "Una pausa justo en tu ruta. Elige lo que más os guste.",
+    "pause_sub": "Una pausa justo en tu ruta. Elegid lo que más os guste.",
     "pause_play": "A correr",
     "pause_experience": "Experiencia",
     "pause_extra": "+{min} min",

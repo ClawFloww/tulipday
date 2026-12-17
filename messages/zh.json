@@ -727,7 +727,7 @@
     "kmh": "公里/时"
   },
   "planner": {
-    "header_eyebrow": "你的当日路线",
+    "header_eyebrow": "你的一日路线",
     "header_title": "规划完美的郁金香一日游",
     "step_group": "你和谁一起？",
     "step_time": "你有多少时间？",
@@ -778,9 +778,9 @@
     "pace": {
       "relaxed": "悠闲",
       "relaxed_sub": "真正放松",
-      "normal": "正常",
-      "normal_sub": "良好平衡",
-      "active": "活跃",
+      "normal": "适中",
+      "normal_sub": "张弛有度",
+      "active": "紧凑",
       "active_sub": "尽可能多看"
     },
     "needs_title": "请考虑",

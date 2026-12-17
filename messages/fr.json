@@ -55,16 +55,16 @@
       "family_trip": "Sortie en famille",
       "family_trip_sub": "Du plaisir pour tous",
       "flowers_lunch": "Fleurs + déjeuner",
-      "flowers_lunch_sub": "Champs et une bouchée",
+      "flowers_lunch_sub": "Champs et pause gourmande",
       "flowers_beach": "Fleurs + plage",
       "flowers_beach_sub": "Dunes & tulipes"
     },
     "transport": {
       "question": "Comment voyagez-vous ?",
       "car": "Voiture",
-      "car_sub": "Conduire entre les spots",
+      "car_sub": "Conduire entre les lieux",
       "bike": "Vélo",
-      "bike_sub": "Pédaler à travers les champs",
+      "bike_sub": "À vélo à travers les champs",
       "walking": "À pied",
       "walking_sub": "Prendre son temps"
     },
@@ -73,7 +73,7 @@
       "short": "1–2 heures",
       "short_sub": "L'essentiel en bref",
       "half_day": "Demi-journée",
-      "half_day_sub": "Matinée ou après-midi détendu(e)",
+      "half_day_sub": "Matinée ou après-midi tranquille",
       "full_day": "Journée entière",
       "full_day_sub": "Tout voir"
     },
@@ -751,7 +751,7 @@
       "short": "~2 heures",
       "short_sub": "L'essentiel en bref",
       "half": "Demi-journée",
-      "half_sub": "Matinée ou après-midi détendu",
+      "half_sub": "Matinée ou après-midi tranquille",
       "full": "Journée entière",
       "full_sub": "Tout voir"
     },

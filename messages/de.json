@@ -45,7 +45,7 @@
     "feature_nav_body": "Gesprochene Anweisungen und Wissenswertes über das, was du passierst",
     "step_of": "{n} / {total}",
     "intent": {
-      "question": "Was suchen Sie heute?",
+      "question": "Was suchst du heute?",
       "blooming_fields": "Blühende Felder",
       "blooming_fields_sub": "Jetzt in voller Pracht",
       "photo_spots": "Fotospots",
@@ -60,7 +60,7 @@
       "flowers_beach_sub": "Dünen & Tulpen"
     },
     "transport": {
-      "question": "Wie reisen Sie?",
+      "question": "Wie bist du unterwegs?",
       "car": "Auto",
       "car_sub": "Zwischen den Spots fahren",
       "bike": "Fahrrad",
@@ -69,9 +69,9 @@
       "walking_sub": "Gemächliches Tempo"
     },
     "time": {
-      "question": "Wie viel Zeit haben Sie?",
+      "question": "Wie viel Zeit hast du?",
       "short": "1–2 Stunden",
-      "short_sub": "Kurze Highlights",
+      "short_sub": "Die Highlights in Kürze",
       "half_day": "Halber Tag",
       "half_day_sub": "Entspannter Morgen oder Nachmittag",
       "full_day": "Ganzer Tag",
@@ -749,7 +749,7 @@
     },
     "time": {
       "short": "~2 Stunden",
-      "short_sub": "Kurze Highlights",
+      "short_sub": "Die Highlights in Kürze",
       "half": "Halber Tag",
       "half_sub": "Entspannter Morgen oder Nachmittag",
       "full": "Ganzer Tag",
