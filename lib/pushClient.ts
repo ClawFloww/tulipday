@@ -24,6 +24,8 @@ export async function registerPushSubscription(locale = "nl"): Promise<boolean> 
     body:    JSON.stringify({ subscription: sub.toJSON(), locale }),
   });
 
+  // Niet opgeslagen: ook in de browser afmelden, anders staat de knop onterecht op aan
+  if (!res.ok) await sub.unsubscribe();
   return res.ok;
 }
 
