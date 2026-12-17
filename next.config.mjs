@@ -15,6 +15,10 @@ const nextConfig = {
 
   images: {
     unoptimized: isMobile, // Capacitor heeft geen image optimizer
+    // Supabase stuurt foto's met no-cache; zonder ondergrens haalt Vercel elke 60 s
+    // het grote origineel opnieuw op. Niet langer dan een dag: ook corsofoto's van
+    // gebruikers en profielfoto's van Google-reviewers lopen hierlangs.
+    minimumCacheTTL: 60 * 60 * 24,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "*.unsplash.com" },
