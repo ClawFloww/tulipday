@@ -747,7 +747,7 @@
     },
     "time": {
       "short": "~2 heures",
-      "short_sub": "Points forts rapides",
+      "short_sub": "L'essentiel en bref",
       "half": "Demi-journée",
       "half_sub": "Matinée ou après-midi détendu",
       "full": "Journée entière",
@@ -757,7 +757,7 @@
       "walking": "À pied",
       "walking_sub": "Marche tranquille",
       "cycling": "Vélo",
-      "cycling_sub": "Pédaler dans les champs",
+      "cycling_sub": "À vélo à travers les champs",
       "car": "Voiture",
       "car_sub": "Conduire entre les lieux"
     },
@@ -768,10 +768,10 @@
       "photography_sub": "Capturer de belles photos",
       "culture": "Culture",
       "culture_sub": "Sites et monuments",
-      "food": "Nourriture & boissons",
+      "food": "Manger et boire",
       "food_sub": "Bon déjeuner ou dîner",
       "nature": "Nature",
-      "nature_sub": "Dehors dans la verdure"
+      "nature_sub": "Au grand air, en pleine nature"
     },
     "pace": {
       "relaxed": "Tranquille",
@@ -920,7 +920,7 @@
     "notice_off_season": "Aucun champ de fleurs n'est en floraison pour le moment ; la saison va environ de mars à mi-mai. Votre itinéraire montre où se trouvent les champs et les lieux qui valent la visite maintenant.",
     "notice_few_bloom": "Aucun champ en pleine floraison sur cet itinéraire pour le moment. Avec plus de temps ou un moyen de transport plus rapide, vous atteindrez des champs en pleine floraison.",
     "notice_vibe_no_time": "Pas assez de temps pour : {vibes}. Choisissez plus de temps ou un transport plus rapide pour l'inclure.",
-    "notice_vibe_unavailable": "Ouvert ou disponible nulle part aujourd'hui : {vibes}.",
+    "notice_vibe_unavailable": "Rien d'ouvert ou de disponible aujourd'hui pour : {vibes}.",
     "variants_label": "Choisir une variante",
     "variant_recommended": "Recommandé",
     "variant_compact": "Moins de trajet",
