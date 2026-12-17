@@ -25,6 +25,7 @@ import { CATEGORY_COLOR, MAP_PRIMARY, addMapIcons } from "@/lib/mapIcons";
 import { addRouteLayers, boundsOf, routeLayerIds, setRouteLines } from "@/lib/mapLayers";
 import { MAP_FONT_BOLD, MAP_STYLE, tintMap } from "@/lib/mapStyle";
 import { unsplashLoader } from "@/lib/unsplash";
+import { CategorySheet } from "@/components/map/CategorySheet";
 import { LocationSheet } from "@/components/map/LocationSheet";
 import { RouteSheet, type RouteSheetDetail, type SheetRoute } from "@/components/map/RouteSheet";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -430,6 +431,8 @@ export default function MapView() {
   const [locations,    setLocations]    = useState<MapLocation[]>([]);
   const [loadFailed,   setLoadFailed]   = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterId | null>(null);
+  // Lijst met de plekken van het filter; sluiten laat het filter op de kaart staan
+  const [filterListOpen, setFilterListOpen] = useState(false);
   const [selected,     setSelected]     = useState<MapLocation | null>(null);
   const [userCoords,   setUserCoords]   = useState<{ lat: number; lng: number } | null>(null);
   const [locating,     setLocating]     = useState(false);
@@ -1054,7 +1057,10 @@ export default function MapView() {
   const handleFilter = useCallback((id: FilterId) => {
     const next = activeFilter === id ? null : id;
     setActiveFilter(next);
+    setFilterListOpen(next !== null);
     setSelected(null);
+    setSelectedMapRoute(null);
+    setRoutePanelOpen(false);
 
     if (next === "nearby" && navigator.geolocation) {
       setLocating(true);
@@ -1077,6 +1083,14 @@ export default function MapView() {
   // Stabiele callbacks: BottomSheet herstart zijn effect bij een nieuwe onClose
   const closeRouteSheet    = useCallback(() => setSelectedMapRoute(null), []);
   const closeLocationSheet = useCallback(() => setSelected(null), []);
+  const closeFilterList    = useCallback(() => setFilterListOpen(false), []);
+
+  const filterPlaces = useMemo(
+    () => (activeFilter ? locations.filter((l) => l.latitude != null && l.longitude != null && matchesFilter(l, activeFilter, userCoords)) : []),
+    [locations, activeFilter, userCoords],
+  );
+  // Nooit twee sheets over elkaar: na het sluiten van een plek of route komt de lijst terug
+  const showFilterList = filterListOpen && activeFilter !== null && !selected && !selectedMapRoute && !drawMode && !scanOpen;
 
   const filters = FILTER_IDS.filter((f) => f.id !== "best_week" || isBloomSeason()).map((f) => ({ ...f, label: t(`map.filter_${f.id}`) }));
   const showRoutePanel = drawMode && waypoints.length >= 2;
@@ -1135,6 +1149,7 @@ export default function MapView() {
       {/* ── Routes browser handle (op de telefoon weg zolang de sheet open is) ── */}
       {!(narrow && routePanelOpen) && <button
         onClick={() => {
+          setFilterListOpen(false);
           setRoutePanelOpen((p) => {
             if (!p) dismissHint();
             return !p;
@@ -1244,13 +1259,13 @@ export default function MapView() {
       <IconButton
         aria-label={t("map.my_location")}
         onClick={locateUser}
-        className={`absolute bottom-44 right-4 z-20 shadow-lg ${userCoords ? "text-info" : "text-primary"}`}
+        className={`absolute right-4 z-20 shadow-lg ${showFilterList ? "bottom-[calc(34dvh+1rem)]" : "bottom-44"} ${userCoords ? "text-info" : "text-primary"}`}
       >
         {locating ? <Loader2 size={20} className="animate-spin" /> : <Locate size={20} />}
       </IconButton>
 
       {/* ── Zoomen ── */}
-      <div className="absolute bottom-60 right-4 z-20 flex flex-col gap-1">
+      <div className={`absolute right-4 z-20 flex flex-col gap-1 ${showFilterList ? "bottom-[calc(34dvh+5rem)]" : "bottom-60"}`}>
         {([["in", Plus, 1], ["out", Minus, -1]] as const).map(([key, Icon, delta]) => (
           <IconButton
             key={key}
@@ -1344,6 +1359,21 @@ export default function MapView() {
           const full = locations.find((l) => l.id === loc.id);
           if (full) selectLocation(full);
         }}
+      />
+
+      {/* ── Plekken van het gekozen filter ── */}
+      <CategorySheet
+        open={showFilterList}
+        title={activeFilter ? t(`map.filter_${activeFilter}`) : ""}
+        places={filterPlaces}
+        userCoords={userCoords}
+        loading={(locations.length === 0 && !loadFailed) || (activeFilter === "nearby" && !userCoords && locating)}
+        failed={locations.length === 0 && loadFailed}
+        emptyText={t(activeFilter === "nearby" && !userCoords ? "routes.nearest_no_location" : "home.no_locations_found")}
+        partnersFirst={activeFilter === "horeca"}
+        onRetry={loadMapData}
+        onSelect={selectLocation}
+        onClose={closeFilterList}
       />
 
       {/* ── Locatiesheet (niet in tekenmodus) ── */}

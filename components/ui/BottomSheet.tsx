@@ -7,14 +7,14 @@ import { X } from "lucide-react";
 import { useT } from "@/lib/i18n-context";
 import { IconButton } from "@/components/ui/IconButton";
 
-type Size = "auto" | "half" | "full";
+type Size = "auto" | "third" | "half" | "full";
 
 export type BottomSheetProps = {
   open:       boolean;
   onClose:    () => void;
   title?:     React.ReactNode;
   children:   React.ReactNode;
-  /** auto = hoogte van de inhoud (max 90%), half = 50%, full = 92%. */
+  /** auto = hoogte van de inhoud (max 90%), third = 34%, half = 50%, full = 92%. */
   size?:      Size;
   /** Toont een sluitknop rechts in de kop. */
   showClose?: boolean;
@@ -25,6 +25,7 @@ export type BottomSheetProps = {
 
 const HEIGHTS: Record<Size, string> = {
   auto: "max-h-[90dvh]",
+  third: "h-[34dvh]",
   half: "h-[50dvh]",
   full: "h-[92dvh]",
 };
