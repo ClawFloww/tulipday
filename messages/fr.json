@@ -71,7 +71,7 @@
     "time": {
       "question": "Combien de temps avez-vous ?",
       "short": "1–2 heures",
-      "short_sub": "Points forts rapides",
+      "short_sub": "L'essentiel en bref",
       "half_day": "Demi-journée",
       "half_day_sub": "Matinée ou après-midi détendu(e)",
       "full_day": "Journée entière",
@@ -117,7 +117,7 @@
     "flower_field": "Champ de fleurs",
     "photo_spot": "Spot photo",
     "attraction": "Attraction",
-    "food": "Nourriture & boissons",
+    "food": "Manger et boire",
     "parking": "Parking",
     "bike_rental": "Location de vélos",
     "heritage": "Site historique"
